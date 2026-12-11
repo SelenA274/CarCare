@@ -1,0 +1,209 @@
+// End-to-end authentication tests against the Firebase Authentication
+// Emulator (decision D6). No real accounts are created and production data
+// is never touched.
+//
+// Run (see docs/phase1.md):
+//   firebase emulators:start --only auth --project carcare-f449a
+//   flutter test integration_test -d <android-emulator-id>
+//
+// Traceability: PRD FR-001 / US-01 AC-1, AC-2; FR-002 / AC-3;
+// FR-003 / AC-4; §4; Milestone 1 exit condition.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:car_care/app/app.dart';
+import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/firebase_options.dart';
+import 'package:car_care/l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+/// 10.0.2.2 is the host machine as seen from the Android emulator.
+const String _host = String.fromEnvironment(
+  'AUTH_EMULATOR_HOST',
+  defaultValue: '10.0.2.2',
+);
+const int _port = 9099;
+const String _projectId = 'carcare-f449a';
+
+const _email = 'phase1.tester@example.com';
+const _password = 'secret123';
+
+/// Calls the emulator's REST API (test setup only).
+Future<Map<String, dynamic>> _emulator(String method, String path) async {
+  final client = HttpClient();
+  try {
+    final request = await client.openUrl(
+      method,
+      Uri.parse('http://$_host:$_port/emulator/v1/projects/$_projectId/$path'),
+    );
+    final response = await request.close();
+    final body = await response.transform(utf8.decoder).join();
+    return body.isEmpty ? {} : jsonDecode(body) as Map<String, dynamic>;
+  } finally {
+    client.close();
+  }
+}
+
+/// Emails for which the emulator has generated a password-reset link.
+Future<List<String>> _passwordResetEmails() async {
+  final codes = (await _emulator('GET', 'oobCodes'))['oobCodes'] as List? ?? [];
+  return [
+    for (final c in codes.cast<Map<String, dynamic>>())
+      if (c['requestType'] == 'PASSWORD_RESET') c['email'] as String,
+  ];
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  late AppLocalizations he;
+
+  setUpAll(() async {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    await FirebaseAuth.instance.useAuthEmulator(_host, _port);
+    he = await AppLocalizations.delegate.load(const Locale('he'));
+  });
+
+  /// Clean state for each test: no session, no emulator accounts.
+  Future<void> resetState({bool keepAccounts = false}) async {
+    await FirebaseAuth.instance.signOut();
+    if (!keepAccounts) await _emulator('DELETE', 'accounts');
+  }
+
+  Future<void> startApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      CarCareApp(authRepository: FirebaseAuthRepository()),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> submit(
+    WidgetTester tester, {
+    required bool register,
+    required String email,
+    required String password,
+  }) async {
+    if (register) {
+      await tester.tap(find.byKey(const Key('auth.switchMode')));
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(find.byKey(const Key('auth.email')), email);
+    await tester.enterText(find.byKey(const Key('auth.password')), password);
+    await tester.tap(find.byKey(const Key('auth.submit')));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 20),
+    );
+  }
+
+  testWidgets(
+    'AC-1: registration creates an account and opens the empty SCR-02',
+    (tester) async {
+      await resetState();
+      await startApp(tester);
+      await submit(tester, register: true, email: _email, password: _password);
+
+      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(FirebaseAuth.instance.currentUser?.email, _email);
+    },
+  );
+
+  testWidgets(
+    'AC-2: duplicate email is rejected and no second account exists',
+    (tester) async {
+      await resetState(keepAccounts: true);
+      await startApp(tester);
+      await submit(tester, register: true, email: _email, password: _password);
+
+      expect(find.text(he.errorEmailAlreadyInUse), findsOneWidget);
+      expect(find.byType(DashboardEmptyScreen), findsNothing);
+      expect(FirebaseAuth.instance.currentUser, isNull);
+    },
+  );
+
+  testWidgets(
+    'AC-2: a too-short password is rejected by the server policy too',
+    (tester) async {
+      await resetState(keepAccounts: true);
+      // Bypass client validation to prove server-side enforcement (D5).
+      await expectLater(
+        FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: 'short@example.com',
+          password: '12345',
+        ),
+        throwsA(
+          isA<FirebaseAuthException>().having(
+            (e) => e.code,
+            'code',
+            'weak-password',
+          ),
+        ),
+      );
+    },
+  );
+
+  testWidgets(
+    'AC-3: wrong password and unknown account show the same message',
+    (tester) async {
+      await resetState(keepAccounts: true);
+      await startApp(tester);
+
+      await submit(
+        tester,
+        register: false,
+        email: _email,
+        password: 'wrong-password',
+      );
+      expect(find.text(he.errorInvalidCredentials), findsOneWidget);
+
+      await submit(
+        tester,
+        register: false,
+        email: 'nobody@example.com',
+        password: 'wrong-password',
+      );
+      expect(find.text(he.errorInvalidCredentials), findsOneWidget);
+      expect(find.byType(DashboardEmptyScreen), findsNothing);
+    },
+  );
+
+  testWidgets('Milestone 1 exit: an existing user signs in', (tester) async {
+    await resetState(keepAccounts: true);
+    await startApp(tester);
+    await submit(tester, register: false, email: _email, password: _password);
+
+    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+  });
+
+  testWidgets('AC-4: reset shows the same neutral confirmation for known and '
+      'unknown emails, and only the known one gets a link', (tester) async {
+    await resetState(keepAccounts: true);
+    await startApp(tester);
+
+    for (final email in [_email, 'nobody@example.com']) {
+      await tester.enterText(find.byKey(const Key('auth.email')), email);
+      await tester.tap(find.byKey(const Key('auth.forgotPassword')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reset.send')));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 20),
+      );
+      expect(find.text(he.resetConfirmation), findsOneWidget, reason: email);
+      await tester.tap(find.byKey(const Key('reset.close')));
+      await tester.pumpAndSettle();
+    }
+
+    final sentTo = await _passwordResetEmails();
+    expect(sentTo, contains(_email));
+    expect(sentTo, isNot(contains('nobody@example.com')));
+  });
+}

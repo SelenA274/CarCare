@@ -1,0 +1,46 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "CarCare",
+  "appTagline": "Smart vehicle management",
+
+  "authTabSignIn": "Sign in",
+  "authTabRegister": "Register",
+  "authEmailLabel": "Email",
+  "authPasswordLabel": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authForgotPasswordLink": "Forgot password?",
+  "authSignInButton": "Sign in",
+  "authRegisterButton": "Create account",
+  "authNoAccountPrompt": "Don't have an account?",
+  "authRegisterLink": "Register",
+  "authHaveAccountPrompt": "Already have an account?",
+  "authSignInLink": "Sign in",
+  "authInternetNotice": "CarCare requires an internet connection. Your data is saved in your account and available on any device.",
+  "authSubmitting": "Working, please wait",
+
+  "validationEmailRequired": "Enter an email address",
+  "validationEmailInvalid": "Enter a valid email address",
+  "validationPasswordRequired": "Enter a password",
+  "validationPasswordTooShort": "Password must be at least {minLength} characters",
+
+  "errorInvalidCredentials": "Incorrect email or password. Please try again.",
+  "errorEmailAlreadyInUse": "An account with this email already exists. You can sign in or reset your password.",
+  "errorWeakPassword": "This password does not meet the requirements. Please choose another one.",
+  "errorNetwork": "No internet connection. Check your connection and try again.",
+  "errorTooManyRequests": "Too many attempts. Please try again later.",
+  "errorUnknown": "Something went wrong. Please try again.",
+
+  "resetTitle": "Reset password",
+  "resetDescription": "Enter your account email and we will send you a link to reset your password.",
+  "resetSendButton": "Send link",
+  "resetCancelButton": "Cancel",
+  "resetConfirmation": "If an account exists for this email, a password reset link has been sent to it. If the link expires, you can request a new one here.",
+  "resetCloseButton": "Close",
+
+  "dashboardTitle": "Dashboard",
+  "dashboardEmptyTitle": "No vehicles yet",
+  "dashboardEmptyBody": "To get started, add a vehicle.",
+  "dashboardAddVehicle": "Add vehicle"
+}

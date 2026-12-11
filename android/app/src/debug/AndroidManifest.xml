@@ -4,4 +4,11 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- DEBUG BUILDS ONLY. Lets the app reach the local Firebase Auth
+         Emulator over plain HTTP (decision D6). Cleartext is allowed only for
+         the emulator host addresses; see res/xml/network_security_config.xml.
+         Release builds do not include this file and keep Android's default
+         (cleartext blocked). -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>

@@ -1,0 +1,8 @@
+# Flutter gen-l10n configuration (PRD NFR-17, §12).
+# Hebrew is the template file, so any untranslated string falls back to
+# Hebrew, as required by PRD §12 ("מחרוזת ללא תרגום מוצגת בעברית").
+arb-dir: lib/l10n
+template-arb-file: app_he.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
