@@ -1,17 +1,58 @@
-# car_care
+# CarCare 🚗
 
-A new Flutter project.
+**Smart Car Management Mobile Application**
 
-## Getting Started
+CarCare is a mobile application designed to help car owners manage their vehicles, track maintenance, monitor fuel consumption and expenses, and receive maintenance reminders.
 
-This project is a starting point for a Flutter application.
+## 🎯 Project Goals
 
-A few resources to get you started if this is your first Flutter project:
+- Organize vehicle information.
+- Track maintenance history.
+- Manage vehicle expenses.
+- Monitor fuel consumption.
+- Receive maintenance reminders.
+- Explore AI-powered features in future development.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## 🛠️ Technologies
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter
+- Dart
+- Firebase (planned)
+
+## 👥 Team Members
+
+| Member | Responsibilities |
+|---|---|
+| Selen Amasha | Frontend and application development |
+| Lana Safadi | Backend and database development |
+
+## 📱 Project Status
+
+Currently in the initial development stage.
+
+Features will be implemented incrementally throughout the project sprints.
+
+## 🚀 Getting Started
+
+1. Clone the repository.
+2. Open the project folder.
+3. Install dependencies:
+
+```bash
+flutter pub get
+```
+
+4. Run the application:
+
+```bash
+flutter run
+```
+
+## 📌 Course
+
+Smart Mobile App Development with AI  
+Kinneret Academic College
+
+---
+
+*CarCare – Making car management easier.*
