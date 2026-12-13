@@ -20,6 +20,7 @@ class FakeAuthRepository implements AuthRepository {
   AuthFailure? signInFailure;
   AuthFailure? registerFailure;
   AuthFailure? resetFailure;
+  AuthFailure? signOutFailure;
 
   /// When set, operations wait for this completer before finishing.
   Completer<void>? gate;
@@ -27,6 +28,7 @@ class FakeAuthRepository implements AuthRepository {
   int signInCalls = 0;
   int registerCalls = 0;
   int resetCalls = 0;
+  int signOutCalls = 0;
   String? lastResetLanguageCode;
 
   @override
@@ -67,6 +69,17 @@ class FakeAuthRepository implements AuthRepository {
     await gate?.future;
     if (resetFailure != null) throw AuthException(resetFailure!);
   }
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+    await gate?.future;
+    if (signOutFailure != null) throw AuthException(signOutFailure!);
+    _setUser(null);
+  }
+
+  /// The signed-in account, if any.
+  AuthUser? get currentUser => _user;
 
   void _setUser(AuthUser? user) {
     _user = user;

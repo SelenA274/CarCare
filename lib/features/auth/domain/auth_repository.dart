@@ -12,8 +12,6 @@ class AuthUser {
 /// authentication, so a provider change affects one implementation only
 /// (PRD §14, "Repository/Service layer" mitigation).
 ///
-/// Sign-out (FR-004) is intentionally absent: it belongs to a later
-/// milestone (SCR-13).
 abstract interface class AuthRepository {
   /// Emits the current account, or `null` when no one is signed in.
   /// Emits immediately on subscription with the persisted session state.
@@ -41,4 +39,13 @@ abstract interface class AuthRepository {
     required String email,
     required String languageCode,
   });
+
+  /// Ends the session on this device (FR-004).
+  ///
+  /// Only the local session is cleared: the account, its stored data and
+  /// local app preferences (such as the appearance choice) are kept.
+  /// [authStateChanges] then emits `null`, so the auth gate shows SCR-01.
+  ///
+  /// Throws [AuthException] if the session could not be ended.
+  Future<void> signOut();
 }
