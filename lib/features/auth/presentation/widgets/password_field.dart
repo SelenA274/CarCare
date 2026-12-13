@@ -51,6 +51,8 @@ class _PasswordFieldState extends State<PasswordField> {
             : AutofillHints.password,
       ],
       validator: widget.validator,
+      // See EmailField: re-validates while typing only after an error.
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       forceErrorText: widget.serverErrorText,
       onChanged: widget.onChanged,
       onFieldSubmitted: (_) => widget.onSubmitted(),

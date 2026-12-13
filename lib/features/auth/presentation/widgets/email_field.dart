@@ -39,6 +39,10 @@ class EmailField extends StatelessWidget {
       textInputAction: textInputAction,
       autofillHints: const [AutofillHints.email],
       validator: validator,
+      // No validation while the user first types; once a submit has shown
+      // an error, the field re-validates on every change, so the message
+      // updates or disappears as soon as the input is fixed.
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       forceErrorText: serverErrorText,
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
