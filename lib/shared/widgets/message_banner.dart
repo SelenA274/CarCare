@@ -1,48 +1,66 @@
 import 'package:flutter/material.dart';
 
-/// An inline message with an icon, so meaning is never conveyed by colour
-/// alone (PRD NFR-07). Announced to screen readers as a live region.
+import '../../app/theme_tokens.dart';
+
+enum _BannerKind { error, success, info }
+
+/// Inline feedback message with an icon, so meaning is never conveyed by
+/// colour alone (PRD NFR-07). Error and success messages are live regions,
+/// so screen readers announce them when they appear.
 class MessageBanner extends StatelessWidget {
   const MessageBanner.error({super.key, required this.message})
-    : _isError = true,
+    : _kind = _BannerKind.error,
       icon = Icons.error_outline;
+
+  const MessageBanner.success({
+    super.key,
+    required this.message,
+    this.icon = Icons.check_circle_outline,
+  }) : _kind = _BannerKind.success;
 
   const MessageBanner.info({
     super.key,
     required this.message,
     required this.icon,
-  }) : _isError = false;
+  }) : _kind = _BannerKind.info;
 
   final String message;
   final IconData icon;
-  final bool _isError;
+  final _BannerKind _kind;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final background = _isError
-        ? scheme.errorContainer
-        : scheme.surfaceContainerHighest;
-    final foreground = _isError
-        ? scheme.onErrorContainer
-        : scheme.onSurfaceVariant;
+    final tokens = AppColorTokens.of(context);
+    final (background, foreground) = switch (_kind) {
+      _BannerKind.error => (scheme.errorContainer, scheme.onErrorContainer),
+      _BannerKind.success => (
+        tokens.successContainer,
+        tokens.onSuccessContainer,
+      ),
+      _BannerKind.info => (tokens.infoContainer, tokens.onInfoContainer),
+    };
 
     return Semantics(
-      liveRegion: _isError,
+      liveRegion: _kind != _BannerKind.info,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md + 2),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadii.card)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: foreground, size: 20),
-            const SizedBox(width: 8),
+            ExcludeSemantics(child: Icon(icon, color: foreground, size: 22)),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Text(message, style: TextStyle(color: foreground)),
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: foreground),
+              ),
             ),
           ],
         ),
