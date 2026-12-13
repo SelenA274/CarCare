@@ -13,15 +13,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get appTitle => 'CarCare';
 
   @override
-  String get appTagline => 'ניהול חכם של הרכב';
-
-  @override
-  String get authTabSignIn => 'כניסה';
-
-  @override
-  String get authTabRegister => 'הרשמה';
-
-  @override
   String get authEmailLabel => 'דוא״ל';
 
   @override
@@ -106,17 +97,18 @@ class AppLocalizationsHe extends AppLocalizations {
       'יש להזין את כתובת הדוא״ל של החשבון, ונשלח אליה קישור לאיפוס הסיסמה.';
 
   @override
-  String get resetSendButton => 'שליחת קישור';
-
-  @override
-  String get resetCancelButton => 'ביטול';
+  String get resetSendButton => 'שליחת קישור לאיפוס';
 
   @override
   String get resetConfirmation =>
-      'אם קיים חשבון עם כתובת זו, נשלח אליה קישור לאיפוס הסיסמה. אם הקישור פג תוקף, אפשר לבקש קישור חדש כאן.';
+      'אם קיים חשבון עם כתובת זו, נשלח אליה קישור לאיפוס הסיסמה. אם הקישור פג תוקף, אפשר לבקש קישור חדש דרך ״שכחת סיסמה?״ במסך הכניסה.';
 
   @override
-  String get resetCloseButton => 'סגירה';
+  String get resetSentTitle => 'כדאי לבדוק את הדוא״ל';
+
+  @override
+  String get resetSentDescription =>
+      'יש לפתוח את הקישור שבהודעה כדי לבחור סיסמה חדשה. ייתכן שההודעה תגיע תוך כמה דקות, ולכן כדאי לבדוק גם בתיקיית הספאם.';
 
   @override
   String get dashboardTitle => 'לוח מחוונים';
@@ -125,8 +117,60 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboardEmptyTitle => 'עדיין אין רכבים';
 
   @override
-  String get dashboardEmptyBody => 'כדי להתחיל, יש להוסיף רכב.';
+  String get dashboardEmptyBody =>
+      'כאן יוצגו פרטי הרכב שלך. כדי להתחיל, יש להוסיף רכב.';
 
   @override
   String get dashboardAddVehicle => 'הוספת רכב';
+
+  @override
+  String get authSignInTitle => 'ברוכים השבים';
+
+  @override
+  String get authSignInSubtitle => 'כניסה לחשבון CarCare שלך';
+
+  @override
+  String get authRegisterTitle => 'יצירת חשבון';
+
+  @override
+  String get authRegisterSubtitle => 'כל המידע על הרכב שלך, במקום אחד';
+
+  @override
+  String get resetBackToSignIn => 'חזרה לכניסה';
+
+  @override
+  String get dashboardAddVehicleComingSoon => 'הוספת רכב תהיה זמינה בקרוב.';
+
+  @override
+  String get appearanceSystem => 'לפי המכשיר';
+
+  @override
+  String get appearanceLight => 'בהיר';
+
+  @override
+  String get appearanceDark => 'כהה';
+
+  @override
+  String appearanceTooltip(String mode) {
+    return 'מראה: $mode';
+  }
+
+  @override
+  String get accountMenuTooltip => 'חשבון';
+
+  @override
+  String get signOutMenuItem => 'התנתקות';
+
+  @override
+  String get signOutDialogTitle => 'להתנתק מהחשבון?';
+
+  @override
+  String get signOutDialogBody =>
+      'אפשר להיכנס שוב בכל עת עם הדוא״ל והסיסמה. החשבון והנתונים נשמרים.';
+
+  @override
+  String get signOutCancel => 'ביטול';
+
+  @override
+  String get signOutConfirm => 'התנתקות';
 }

@@ -1,86 +1,213 @@
 {
   "@@locale": "he",
-
   "appTitle": "CarCare",
-  "@appTitle": { "description": "Product name. Not translated." },
-  "appTagline": "ניהול חכם של הרכב",
-  "@appTagline": { "description": "Subtitle under the product name on SCR-01 (W-01)." },
-
-  "authTabSignIn": "כניסה",
-  "@authTabSignIn": { "description": "SCR-01 tab: sign in." },
-  "authTabRegister": "הרשמה",
-  "@authTabRegister": { "description": "SCR-01 tab: register." },
+  "@appTitle": {
+    "description": "Product name. Not translated."
+  },
   "authEmailLabel": "דוא״ל",
-  "@authEmailLabel": { "description": "Email field label." },
+  "@authEmailLabel": {
+    "description": "Email field label."
+  },
   "authPasswordLabel": "סיסמה",
-  "@authPasswordLabel": { "description": "Password field label." },
+  "@authPasswordLabel": {
+    "description": "Password field label."
+  },
   "authShowPassword": "הצגת הסיסמה",
-  "@authShowPassword": { "description": "Tooltip / screen-reader label for the show-password button." },
+  "@authShowPassword": {
+    "description": "Tooltip / screen-reader label for the show-password button."
+  },
   "authHidePassword": "הסתרת הסיסמה",
-  "@authHidePassword": { "description": "Tooltip / screen-reader label for the hide-password button." },
+  "@authHidePassword": {
+    "description": "Tooltip / screen-reader label for the hide-password button."
+  },
   "authForgotPasswordLink": "שכחת סיסמה?",
-  "@authForgotPasswordLink": { "description": "Opens the password-reset flow (FR-003)." },
+  "@authForgotPasswordLink": {
+    "description": "Opens the password-reset flow (FR-003)."
+  },
   "authSignInButton": "כניסה",
-  "@authSignInButton": { "description": "Primary button in sign-in mode." },
+  "@authSignInButton": {
+    "description": "Primary button in sign-in mode."
+  },
   "authRegisterButton": "יצירת חשבון",
-  "@authRegisterButton": { "description": "Primary button in register mode." },
+  "@authRegisterButton": {
+    "description": "Primary button in register mode."
+  },
   "authNoAccountPrompt": "אין לך חשבון?",
-  "@authNoAccountPrompt": { "description": "Text before the switch-to-register link." },
+  "@authNoAccountPrompt": {
+    "description": "Text before the switch-to-register link."
+  },
   "authRegisterLink": "להרשמה",
-  "@authRegisterLink": { "description": "Switches SCR-01 to register mode." },
+  "@authRegisterLink": {
+    "description": "Switches SCR-01 to register mode."
+  },
   "authHaveAccountPrompt": "כבר יש לך חשבון?",
-  "@authHaveAccountPrompt": { "description": "Text before the switch-to-sign-in link." },
+  "@authHaveAccountPrompt": {
+    "description": "Text before the switch-to-sign-in link."
+  },
   "authSignInLink": "לכניסה",
-  "@authSignInLink": { "description": "Switches SCR-01 to sign-in mode." },
+  "@authSignInLink": {
+    "description": "Switches SCR-01 to sign-in mode."
+  },
   "authInternetNotice": "השימוש באפליקציה דורש חיבור לאינטרנט. הנתונים נשמרים בחשבון שלך וזמינים בכל מכשיר.",
-  "@authInternetNotice": { "description": "Connectivity notice at the bottom of SCR-01 (W-01, FR-032)." },
+  "@authInternetNotice": {
+    "description": "Connectivity notice at the bottom of SCR-01 (W-01, FR-032)."
+  },
   "authSubmitting": "מתבצעת פעולה, נא להמתין",
-  "@authSubmitting": { "description": "Screen-reader label for the loading indicator." },
-
+  "@authSubmitting": {
+    "description": "Screen-reader label for the loading indicator."
+  },
   "validationEmailRequired": "יש להזין כתובת דוא״ל",
-  "@validationEmailRequired": { "description": "Email field is empty." },
+  "@validationEmailRequired": {
+    "description": "Email field is empty."
+  },
   "validationEmailInvalid": "כתובת הדוא״ל אינה תקינה",
-  "@validationEmailInvalid": { "description": "Email field has an invalid format." },
+  "@validationEmailInvalid": {
+    "description": "Email field has an invalid format."
+  },
   "validationPasswordRequired": "יש להזין סיסמה",
-  "@validationPasswordRequired": { "description": "Password field is empty." },
+  "@validationPasswordRequired": {
+    "description": "Password field is empty."
+  },
   "validationPasswordTooShort": "הסיסמה חייבת לכלול לפחות {minLength} תווים",
   "@validationPasswordTooShort": {
     "description": "Password shorter than the minimum length (D5: Firebase default).",
-    "placeholders": { "minLength": { "type": "int" } }
+    "placeholders": {
+      "minLength": {
+        "type": "int"
+      }
+    }
   },
-
   "errorInvalidCredentials": "הדוא״ל או הסיסמה שגויים. נא לנסות שוב.",
-  "@errorInvalidCredentials": { "description": "Generic sign-in error. Must not reveal whether the account exists (FR-002, US-01 AC-3)." },
+  "@errorInvalidCredentials": {
+    "description": "Generic sign-in error. Must not reveal whether the account exists (FR-002, US-01 AC-3)."
+  },
   "errorEmailAlreadyInUse": "כבר קיים חשבון עם כתובת דוא״ל זו. אפשר להיכנס או לאפס סיסמה.",
-  "@errorEmailAlreadyInUse": { "description": "Registration with a taken email (FR-001, US-01 AC-2)." },
+  "@errorEmailAlreadyInUse": {
+    "description": "Registration with a taken email (FR-001, US-01 AC-2)."
+  },
   "errorWeakPassword": "הסיסמה אינה עומדת בדרישות. נא לבחור סיסמה אחרת.",
-  "@errorWeakPassword": { "description": "Server rejected the password (FR-001, US-01 AC-2)." },
+  "@errorWeakPassword": {
+    "description": "Server rejected the password (FR-001, US-01 AC-2)."
+  },
   "errorNetwork": "אין חיבור לאינטרנט. נא לבדוק את החיבור ולנסות שוב.",
-  "@errorNetwork": { "description": "Network failure (FR-032, US-01 AC-6)." },
+  "@errorNetwork": {
+    "description": "Network failure (FR-032, US-01 AC-6)."
+  },
   "errorTooManyRequests": "בוצעו יותר מדי ניסיונות. נא לנסות שוב מאוחר יותר.",
-  "@errorTooManyRequests": { "description": "Rate-limited by the authentication service." },
+  "@errorTooManyRequests": {
+    "description": "Rate-limited by the authentication service."
+  },
   "errorUnknown": "משהו השתבש. נא לנסות שוב.",
-  "@errorUnknown": { "description": "Any other failure. Never shows internal details (NFR-12)." },
-
+  "@errorUnknown": {
+    "description": "Any other failure. Never shows internal details (NFR-12)."
+  },
   "resetTitle": "איפוס סיסמה",
-  "@resetTitle": { "description": "Password-reset dialog title (FR-003)." },
+  "@resetTitle": {
+    "description": "Password-reset dialog title (FR-003)."
+  },
   "resetDescription": "יש להזין את כתובת הדוא״ל של החשבון, ונשלח אליה קישור לאיפוס הסיסמה.",
-  "@resetDescription": { "description": "Password-reset dialog explanation." },
-  "resetSendButton": "שליחת קישור",
-  "@resetSendButton": { "description": "Sends the password-reset email." },
-  "resetCancelButton": "ביטול",
-  "@resetCancelButton": { "description": "Closes the password-reset dialog without sending." },
-  "resetConfirmation": "אם קיים חשבון עם כתובת זו, נשלח אליה קישור לאיפוס הסיסמה. אם הקישור פג תוקף, אפשר לבקש קישור חדש כאן.",
-  "@resetConfirmation": { "description": "Neutral confirmation (FR-003, US-01 AC-4). Must not reveal whether the account exists." },
-  "resetCloseButton": "סגירה",
-  "@resetCloseButton": { "description": "Closes the dialog after the confirmation." },
-
+  "@resetDescription": {
+    "description": "Password-reset dialog explanation."
+  },
+  "resetSendButton": "שליחת קישור לאיפוס",
+  "@resetSendButton": {
+    "description": "Sends the password-reset email."
+  },
+  "resetConfirmation": "אם קיים חשבון עם כתובת זו, נשלח אליה קישור לאיפוס הסיסמה. אם הקישור פג תוקף, אפשר לבקש קישור חדש דרך ״שכחת סיסמה?״ במסך הכניסה.",
+  "@resetConfirmation": {
+    "description": "Neutral confirmation (FR-003, US-01 AC-4). Must not reveal whether the account exists."
+  },
+  "resetSentTitle": "כדאי לבדוק את הדוא״ל",
+  "@resetSentTitle": {
+    "description": "Reset screen hero title after the request was sent. Must not imply that the account exists."
+  },
+  "resetSentDescription": "יש לפתוח את הקישור שבהודעה כדי לבחור סיסמה חדשה. ייתכן שההודעה תגיע תוך כמה דקות, ולכן כדאי לבדוק גם בתיקיית הספאם.",
+  "@resetSentDescription": {
+    "description": "Reset screen hero subtitle after the request was sent (replaces resetDescription)."
+  },
   "dashboardTitle": "לוח מחוונים",
-  "@dashboardTitle": { "description": "SCR-02 title." },
+  "@dashboardTitle": {
+    "description": "SCR-02 title."
+  },
   "dashboardEmptyTitle": "עדיין אין רכבים",
-  "@dashboardEmptyTitle": { "description": "SCR-02 empty state heading (US-01 AC-1)." },
-  "dashboardEmptyBody": "כדי להתחיל, יש להוסיף רכב.",
-  "@dashboardEmptyBody": { "description": "SCR-02 empty state text (US-01 AC-1)." },
+  "@dashboardEmptyTitle": {
+    "description": "SCR-02 empty state heading (US-01 AC-1)."
+  },
+  "dashboardEmptyBody": "כאן יוצגו פרטי הרכב שלך. כדי להתחיל, יש להוסיף רכב.",
+  "@dashboardEmptyBody": {
+    "description": "SCR-02 empty state text (US-01 AC-1)."
+  },
   "dashboardAddVehicle": "הוספת רכב",
-  "@dashboardAddVehicle": { "description": "SCR-02 empty-state action (US-01 AC-1). Disabled in Phase 1 (D1)." }
+  "@dashboardAddVehicle": {
+    "description": "SCR-02 empty-state action (US-01 AC-1). Disabled in Phase 1 (D1)."
+  },
+  "authSignInTitle": "ברוכים השבים",
+  "@authSignInTitle": {
+    "description": "SCR-01 hero title in sign-in mode."
+  },
+  "authSignInSubtitle": "כניסה לחשבון CarCare שלך",
+  "@authSignInSubtitle": {
+    "description": "SCR-01 hero subtitle in sign-in mode."
+  },
+  "authRegisterTitle": "יצירת חשבון",
+  "@authRegisterTitle": {
+    "description": "SCR-01 hero title in register mode."
+  },
+  "authRegisterSubtitle": "כל המידע על הרכב שלך, במקום אחד",
+  "@authRegisterSubtitle": {
+    "description": "SCR-01 hero subtitle in register mode."
+  },
+  "resetBackToSignIn": "חזרה לכניסה",
+  "@resetBackToSignIn": {
+    "description": "Returns from the password-reset screen to SCR-01."
+  },
+  "dashboardAddVehicleComingSoon": "הוספת רכב תהיה זמינה בקרוב.",
+  "@dashboardAddVehicleComingSoon": {
+    "description": "Explains why \"Add vehicle\" is disabled in Phase 1 (D1)."
+  },
+  "appearanceSystem": "לפי המכשיר",
+  "@appearanceSystem": {
+    "description": "Appearance option: follow the device setting."
+  },
+  "appearanceLight": "בהיר",
+  "@appearanceLight": {
+    "description": "Appearance option: light."
+  },
+  "appearanceDark": "כהה",
+  "@appearanceDark": {
+    "description": "Appearance option: dark."
+  },
+  "appearanceTooltip": "מראה: {mode}",
+  "@appearanceTooltip": {
+    "description": "Tooltip and screen-reader label of the appearance button; names the current choice.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "accountMenuTooltip": "חשבון",
+  "@accountMenuTooltip": {
+    "description": "Tooltip / screen-reader label of the account menu in the SCR-02 app bar."
+  },
+  "signOutMenuItem": "התנתקות",
+  "@signOutMenuItem": {
+    "description": "Account menu item that signs out (FR-004)."
+  },
+  "signOutDialogTitle": "להתנתק מהחשבון?",
+  "@signOutDialogTitle": {
+    "description": "Sign-out confirmation dialog title."
+  },
+  "signOutDialogBody": "אפשר להיכנס שוב בכל עת עם הדוא״ל והסיסמה. החשבון והנתונים נשמרים.",
+  "@signOutDialogBody": {
+    "description": "Sign-out confirmation text. States that nothing is deleted."
+  },
+  "signOutCancel": "ביטול",
+  "@signOutCancel": {
+    "description": "Closes the sign-out dialog without signing out."
+  },
+  "signOutConfirm": "התנתקות",
+  "@signOutConfirm": {
+    "description": "Confirms sign-out."
+  }
 }

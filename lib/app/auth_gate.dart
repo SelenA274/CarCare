@@ -24,6 +24,18 @@ class _AuthGateState extends State<AuthGate> {
   late final Stream<AuthUser?> _authState = widget.repository
       .authStateChanges();
 
+  bool _wasSignedIn = false;
+
+  /// After sign-out (FR-004) or session loss, removes every screen pushed
+  /// above the gate (dialogs, detail screens), so no signed-in screen stays
+  /// reachable, e.g. with the back button.
+  void _closeSignedInRoutes() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<AuthUser?>(
@@ -37,9 +49,15 @@ class _AuthGateState extends State<AuthGate> {
         // An auth stream error is treated as signed out: the visitor sees
         // SCR-01 and never data (PRD §4).
         final user = snapshot.hasError ? null : snapshot.data;
+        if (user == null && _wasSignedIn) _closeSignedInRoutes();
+        _wasSignedIn = user != null;
         return user == null
             ? AuthScreen(repository: widget.repository)
-            : const DashboardEmptyScreen();
+            : DashboardEmptyScreen(
+                // A new account never reuses the previous account's state.
+                key: ValueKey(user.uid),
+                authRepository: widget.repository,
+              );
       },
     );
   }

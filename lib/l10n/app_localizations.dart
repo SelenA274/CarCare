@@ -104,24 +104,6 @@ abstract class AppLocalizations {
   /// **'CarCare'**
   String get appTitle;
 
-  /// Subtitle under the product name on SCR-01 (W-01).
-  ///
-  /// In he, this message translates to:
-  /// **'ניהול חכם של הרכב'**
-  String get appTagline;
-
-  /// SCR-01 tab: sign in.
-  ///
-  /// In he, this message translates to:
-  /// **'כניסה'**
-  String get authTabSignIn;
-
-  /// SCR-01 tab: register.
-  ///
-  /// In he, this message translates to:
-  /// **'הרשמה'**
-  String get authTabRegister;
-
   /// Email field label.
   ///
   /// In he, this message translates to:
@@ -275,26 +257,26 @@ abstract class AppLocalizations {
   /// Sends the password-reset email.
   ///
   /// In he, this message translates to:
-  /// **'שליחת קישור'**
+  /// **'שליחת קישור לאיפוס'**
   String get resetSendButton;
-
-  /// Closes the password-reset dialog without sending.
-  ///
-  /// In he, this message translates to:
-  /// **'ביטול'**
-  String get resetCancelButton;
 
   /// Neutral confirmation (FR-003, US-01 AC-4). Must not reveal whether the account exists.
   ///
   /// In he, this message translates to:
-  /// **'אם קיים חשבון עם כתובת זו, נשלח אליה קישור לאיפוס הסיסמה. אם הקישור פג תוקף, אפשר לבקש קישור חדש כאן.'**
+  /// **'אם קיים חשבון עם כתובת זו, נשלח אליה קישור לאיפוס הסיסמה. אם הקישור פג תוקף, אפשר לבקש קישור חדש דרך ״שכחת סיסמה?״ במסך הכניסה.'**
   String get resetConfirmation;
 
-  /// Closes the dialog after the confirmation.
+  /// Reset screen hero title after the request was sent. Must not imply that the account exists.
   ///
   /// In he, this message translates to:
-  /// **'סגירה'**
-  String get resetCloseButton;
+  /// **'כדאי לבדוק את הדוא״ל'**
+  String get resetSentTitle;
+
+  /// Reset screen hero subtitle after the request was sent (replaces resetDescription).
+  ///
+  /// In he, this message translates to:
+  /// **'יש לפתוח את הקישור שבהודעה כדי לבחור סיסמה חדשה. ייתכן שההודעה תגיע תוך כמה דקות, ולכן כדאי לבדוק גם בתיקיית הספאם.'**
+  String get resetSentDescription;
 
   /// SCR-02 title.
   ///
@@ -311,7 +293,7 @@ abstract class AppLocalizations {
   /// SCR-02 empty state text (US-01 AC-1).
   ///
   /// In he, this message translates to:
-  /// **'כדי להתחיל, יש להוסיף רכב.'**
+  /// **'כאן יוצגו פרטי הרכב שלך. כדי להתחיל, יש להוסיף רכב.'**
   String get dashboardEmptyBody;
 
   /// SCR-02 empty-state action (US-01 AC-1). Disabled in Phase 1 (D1).
@@ -319,6 +301,102 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הוספת רכב'**
   String get dashboardAddVehicle;
+
+  /// SCR-01 hero title in sign-in mode.
+  ///
+  /// In he, this message translates to:
+  /// **'ברוכים השבים'**
+  String get authSignInTitle;
+
+  /// SCR-01 hero subtitle in sign-in mode.
+  ///
+  /// In he, this message translates to:
+  /// **'כניסה לחשבון CarCare שלך'**
+  String get authSignInSubtitle;
+
+  /// SCR-01 hero title in register mode.
+  ///
+  /// In he, this message translates to:
+  /// **'יצירת חשבון'**
+  String get authRegisterTitle;
+
+  /// SCR-01 hero subtitle in register mode.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המידע על הרכב שלך, במקום אחד'**
+  String get authRegisterSubtitle;
+
+  /// Returns from the password-reset screen to SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה לכניסה'**
+  String get resetBackToSignIn;
+
+  /// Explains why "Add vehicle" is disabled in Phase 1 (D1).
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת רכב תהיה זמינה בקרוב.'**
+  String get dashboardAddVehicleComingSoon;
+
+  /// Appearance option: follow the device setting.
+  ///
+  /// In he, this message translates to:
+  /// **'לפי המכשיר'**
+  String get appearanceSystem;
+
+  /// Appearance option: light.
+  ///
+  /// In he, this message translates to:
+  /// **'בהיר'**
+  String get appearanceLight;
+
+  /// Appearance option: dark.
+  ///
+  /// In he, this message translates to:
+  /// **'כהה'**
+  String get appearanceDark;
+
+  /// Tooltip and screen-reader label of the appearance button; names the current choice.
+  ///
+  /// In he, this message translates to:
+  /// **'מראה: {mode}'**
+  String appearanceTooltip(String mode);
+
+  /// Tooltip / screen-reader label of the account menu in the SCR-02 app bar.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון'**
+  String get accountMenuTooltip;
+
+  /// Account menu item that signs out (FR-004).
+  ///
+  /// In he, this message translates to:
+  /// **'התנתקות'**
+  String get signOutMenuItem;
+
+  /// Sign-out confirmation dialog title.
+  ///
+  /// In he, this message translates to:
+  /// **'להתנתק מהחשבון?'**
+  String get signOutDialogTitle;
+
+  /// Sign-out confirmation text. States that nothing is deleted.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר להיכנס שוב בכל עת עם הדוא״ל והסיסמה. החשבון והנתונים נשמרים.'**
+  String get signOutDialogBody;
+
+  /// Closes the sign-out dialog without signing out.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get signOutCancel;
+
+  /// Confirms sign-out.
+  ///
+  /// In he, this message translates to:
+  /// **'התנתקות'**
+  String get signOutConfirm;
 }
 
 class _AppLocalizationsDelegate

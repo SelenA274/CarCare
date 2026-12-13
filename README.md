@@ -65,6 +65,13 @@ flutter run --dart-define=USE_AUTH_EMULATOR=true
 > ⚠️ A plain `flutter run` connects to the **real** Firebase project
 > (`carcare-f449a`). Registering there creates a real account.
 
+> 🔎 **Every sign-in / registration shows "Something went wrong"?** A build
+> made with `USE_AUTH_EMULATOR=true` talks only to the local emulator
+> (`10.0.2.2:9099`). If the emulator is not running, every request fails with
+> `unknown` / "Failed to connect to /10.0.2.2:9099". Start the emulator, or
+> run without the flag. Debug builds log the backend and the raw Firebase
+> error code: `adb logcat | grep "\[CarCare\]\[auth\]"`.
+
 6. Run the integration tests (the Auth Emulator must be running):
 
 ```bash
@@ -80,13 +87,14 @@ Full details: [docs/phase1.md](docs/phase1.md#7-how-to-run).
   Network errors are shown without crashing.
 - After registration or sign-in: the SCR-02 dashboard **empty state only**.
   The "Add vehicle" button is visible but **disabled** until Milestone 2.
+- Sign-out (FR-004) from the account menu on the dashboard, with a
+  confirmation. Only the session on the device ends; the account, its data and
+  the saved appearance are kept.
 - Hebrew (RTL, default) and English (LTR). There is no language selector
   yet; it arrives with the Settings screen (SCR-13).
 
 ## ⚠️ Current limitations
 
-- **No sign-out yet** (FR-004, Milestone 2). To test sign-in again, clear the
-  app's data: `adb shell pm clear com.carcare.car_care`.
 - **The password-reset web page opened from the email is in English**, even
   when the app is in Hebrew. It's Firebase's hosted page, which states that
   the link has expired or was already used. A new link can be requested from
@@ -100,7 +108,7 @@ Full details: [docs/phase1.md](docs/phase1.md#7-how-to-run).
 ## ⏭️ Deferred to later milestones (not implemented)
 
 Vehicles, maintenance history, expenses, fuel tracking, reminders and
-notifications, dashboard content, settings and profile, sign-out, account
+notifications, dashboard content, settings and profile, account
 deletion, the AI assistant and invoice scanning, and Google/Apple sign-in.
 
 ## 📌 Course

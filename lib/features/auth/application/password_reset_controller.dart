@@ -18,6 +18,13 @@ class PasswordResetController extends ChangeNotifier {
   PasswordResetStatus get status => _status;
   AuthFailure? get failure => _failure;
 
+  /// Clears a shown failure, for example when the user edits the email.
+  void clearFailure() {
+    if (_failure == null) return;
+    _failure = null;
+    notifyListeners();
+  }
+
   /// Requests a reset email. The result is the same whether or not an
   /// account exists, so the confirmation is neutral (US-01 AC-4).
   Future<void> send({

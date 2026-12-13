@@ -198,7 +198,7 @@ void main() {
         const Duration(seconds: 20),
       );
       expect(find.text(he.resetConfirmation), findsOneWidget, reason: email);
-      await tester.tap(find.byKey(const Key('reset.close')));
+      await tester.tap(find.byKey(const Key('reset.backToSignIn')));
       await tester.pumpAndSettle();
     }
 

@@ -65,7 +65,7 @@ void main() {
 
         final context = tester.element(find.byType(AuthScreen));
         expect(Directionality.of(context), direction);
-        expect(find.text(l10n.appTagline), findsOneWidget);
+        expect(find.text(l10n.authSignInTitle), findsOneWidget);
         expect(find.text(l10n.authInternetNotice), findsOneWidget);
         expect(
           find.widgetWithText(FilledButton, l10n.authSignInButton),
@@ -144,7 +144,7 @@ void main() {
       locale: const Locale('fr'),
     );
 
-    expect(find.text(he.appTagline), findsOneWidget);
+    expect(find.text(he.authSignInTitle), findsOneWidget);
     expect(
       Directionality.of(tester.element(find.byType(AuthScreen))),
       TextDirection.rtl,
