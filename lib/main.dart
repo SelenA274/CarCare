@@ -2,8 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/appearance/theme_preference.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'firebase_options.dart';
 
@@ -29,10 +31,43 @@ Future<void> main() async {
   if (kDebugMode && _useAuthEmulator) {
     await FirebaseAuth.instance.useAuthEmulator(_authEmulatorHost, 9099);
   }
+  if (kDebugMode) {
+    // Makes the backend of a debug build visible in logcat: a build made
+    // with USE_AUTH_EMULATOR=true fails every auth request (generic error)
+    // when the local emulator is not running.
+    debugPrint(
+      _useAuthEmulator
+          ? '[CarCare][auth] Using the LOCAL Auth Emulator at '
+                '$_authEmulatorHost:9099 (start it with '
+                '"firebase emulators:start --only auth").'
+          : '[CarCare][auth] Using the REAL Firebase project '
+                '${DefaultFirebaseOptions.currentPlatform.projectId}.',
+    );
+  }
 
   final locale = kDebugMode && _devLocale.isNotEmpty
       ? Locale(_devLocale)
       : CarCareApp.defaultLocale;
 
-  runApp(CarCareApp(authRepository: FirebaseAuthRepository(), locale: locale));
+  runApp(
+    CarCareApp(
+      authRepository: FirebaseAuthRepository(),
+      locale: locale,
+      // Loaded before the first frame, so the saved appearance is applied
+      // without a flash of the wrong theme.
+      themeController: ThemeController(await _themePreferenceStore()),
+    ),
+  );
+}
+
+/// Persistent store for the appearance choice; falls back to a
+/// non-persistent store if device storage is unavailable.
+Future<ThemePreferenceStore> _themePreferenceStore() async {
+  try {
+    return SharedPreferencesThemePreferenceStore(
+      await SharedPreferences.getInstance(),
+    );
+  } catch (_) {
+    return InMemoryThemePreferenceStore();
+  }
 }
