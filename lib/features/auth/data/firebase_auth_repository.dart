@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
@@ -49,6 +50,18 @@ class FirebaseAuthRepository implements AuthRepository {
     await _auth.sendPasswordResetEmail(email: email.trim());
   });
 
+  @override
+  Future<void> signOut() async {
+    // Clears the cached session only; the account is not deleted. Sign-out
+    // is local and needs no network, so any failure is reported as a
+    // generic, retryable error (the sign-in error mapping is not involved).
+    try {
+      await _auth.signOut();
+    } on FirebaseException {
+      throw const AuthException(AuthFailure.unknown);
+    }
+  }
+
   Future<void> _run(
     AuthOperation operation,
     Future<void> Function() action,
@@ -56,12 +69,25 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       await action();
     } on FirebaseAuthException catch (e) {
+      _logFailure(operation, e);
       final failure = mapFirebaseAuthErrorCode(e.code, operation);
       if (failure != null) throw AuthException(failure);
     } on FirebaseException catch (e) {
+      _logFailure(operation, e);
       throw AuthException(
         mapFirebaseAuthErrorCode(e.code, operation) ?? AuthFailure.unknown,
       );
     }
+  }
+
+  /// Debug builds only: records the raw Firebase code and message, which the
+  /// UI deliberately replaces with a friendly text. Never logs the email or
+  /// password. Release builds log nothing.
+  static void _logFailure(AuthOperation operation, FirebaseException e) {
+    if (!kDebugMode) return;
+    debugPrint(
+      '[CarCare][auth] ${operation.name} failed: '
+      'code=${e.code} message=${e.message}',
+    );
   }
 }
