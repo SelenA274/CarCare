@@ -22,6 +22,20 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // ------------------------------------------------------ User account
+    // users/{uid} – the account document (User entity, master PRD §11).
+    // Holds only the consent to send invoices to the AI service
+    // (INV-FR-07/08): yes/no and the server date of the answer. The owner
+    // can change the answer; nothing else is stored here yet.
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && request.resource.data.keys().hasOnly([
+             'invoiceAiConsent', 'invoiceAiConsentAt'])
+        && request.resource.data.invoiceAiConsent is bool
+        && request.resource.data.invoiceAiConsentAt == request.time;
+    }
+
     // ---------------------------------------------------------------- F1
     // users/{uid}/vehicles/{vehicleId} – My Garage (GAR §9.1).
     //
@@ -79,12 +93,23 @@ service cloud.firestore {
           && (vehicleIsBeingDeleted(uid, vehicleId)
               || !existsAfter(nextServiceReminder(uid, vehicleId, recordId)));
 
+        // A manual record from the form, or a record created from a
+        // scanned invoice when the user confirms it (INV-FR-05/06): it has
+        // the invoice's id, has no attachment (the file stays with the
+        // invoice), and is written together with the invoice's approval.
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
           && isValidMaintenance(request.resource.data, uid, vehicleId, recordId)
-          && request.resource.data.source == 'manual'
-          && request.resource.data.get('invoiceId', null) == null;
+          && ((request.resource.data.source == 'manual'
+               && request.resource.data.get('invoiceId', null) == null)
+            || (request.resource.data.source == 'invoice'
+               && request.resource.data.get('invoiceId', null) == recordId
+               && request.resource.data.get('attachmentPath', null) == null
+               && isApprovalOf(
+                    get(invoicePath(uid, vehicleId, recordId)),
+                    getAfter(invoicePath(uid, vehicleId, recordId)),
+                    recordId)));
 
         allow update: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
@@ -156,6 +181,89 @@ service cloud.firestore {
           && isValidNextServiceReminder(
                request.resource.data, uid, vehicleId, reminderId);
       }
+
+      // ------------------------------------------------- Invoice Scanning
+      // users/{uid}/vehicles/{vehicleId}/invoices/{invoiceId} (INV §9.1).
+      //
+      // status: 'pending' -> 'approved'  (with its maintenance record,
+      //                                   in the same write, INV-FR-06)
+      //         'pending' -> 'rejected'  (left without confirming,
+      //                                   INV-FR-05)
+      // A decided invoice never changes again, so an invoice is linked to
+      // at most one maintenance record (master PRD §11).
+      match /invoices/{invoiceId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
+
+        allow create: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && isValidInvoice(request.resource.data, uid, vehicleId, invoiceId)
+          && request.resource.data.status == 'pending';
+
+        allow update: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && isValidInvoice(request.resource.data, uid, vehicleId, invoiceId)
+          && invoiceFileUnchanged(resource.data, request.resource.data)
+          && resource.data.status == 'pending'
+          && (request.resource.data.status in ['pending', 'rejected']
+            // Approval only together with the record created from it.
+            || isInvoiceRecordOf(
+                 getAfter(/databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/maintenance/$(invoiceId)),
+                 uid, vehicleId, invoiceId));
+      }
+    }
+
+    function invoicePath(uid, vehicleId, invoiceId) {
+      return /databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/invoices/$(invoiceId);
+    }
+
+    // [before] (pending) and [after] (approved) are the same invoice, now
+    // linked to the maintenance record [recordId].
+    function isApprovalOf(before, after, recordId) {
+      return before != null
+        && after != null
+        && before.data.status == 'pending'
+        && after.data.status == 'approved'
+        && after.data.maintenanceRecordId == recordId;
+    }
+
+    // Invoice files: one JPG/PNG/PDF of at most 10 MB in the invoice's own
+    // folder: users/{uid}/vehicles/{vehicleId}/invoices/{invoiceId}/{name}.
+    function isValidInvoice(data, uid, vehicleId, invoiceId) {
+      return data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'status', 'filePath', 'fileType',
+          'fileSize', 'fileName', 'maintenanceRecordId',
+          'createdAt', 'updatedAt'])
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.fileType in ['jpg', 'png', 'pdf']
+        && data.filePath is string
+        && isFilePath(data.filePath, [
+             'users', uid, 'vehicles', vehicleId, 'invoices', invoiceId],
+             [data.fileType])
+        && data.fileSize is int
+        && data.fileSize > 0 && data.fileSize <= 10485760
+        && isOptionalText(data.get('fileName', null), 120)
+        && (data.status == 'approved'
+            ? data.get('maintenanceRecordId', null) == invoiceId
+            : data.get('maintenanceRecordId', null) == null);
+    }
+
+    function isInvoiceRecordOf(record, uid, vehicleId, invoiceId) {
+      return record != null
+        && record.data.source == 'invoice'
+        && record.data.invoiceId == invoiceId
+        && record.data.ownerId == uid
+        && record.data.vehicleId == vehicleId;
+    }
+
+    // The file of an invoice never changes; only its review state does.
+    function invoiceFileUnchanged(before, after) {
+      return after.filePath == before.filePath
+        && after.fileType == before.fileType
+        && after.fileSize == before.fileSize
+        && after.get('fileName', null) == before.get('fileName', null);
     }
 
     function vehiclePath(uid, vehicleId) {

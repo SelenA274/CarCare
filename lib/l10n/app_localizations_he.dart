@@ -1036,4 +1036,330 @@ class AppLocalizationsHe extends AppLocalizations {
   String recordTextTooLong(int max) {
     return 'הטקסט ארוך מדי (עד $max). אימוג׳י וחלק מהסמלים נספרים כ-2 או יותר.';
   }
+
+  @override
+  String get dashboardScanInvoice => 'סריקת חשבונית';
+
+  @override
+  String get invoiceScanTitle => 'סריקת חשבונית';
+
+  @override
+  String get invoiceVehicleLabel => 'רכב';
+
+  @override
+  String get invoiceChooseIntro =>
+      'אפשר לצלם חשבונית טיפול או לבחור קובץ. נקרא ממנה את התאריך, הסוג, התיאור והעלות, והפרטים ייבדקו על ידך לפני שמשהו נשמר.';
+
+  @override
+  String get invoiceTakePhoto => 'צילום חשבונית';
+
+  @override
+  String get invoiceFileHint => 'JPG, PNG או PDF, עד 10MB.';
+
+  @override
+  String get invoiceEnterManually => 'הזנה ידנית';
+
+  @override
+  String get invoiceCameraDenied =>
+      'המצלמה אינה זמינה או שההרשאה נדחתה. אפשר לבחור קובץ או להזין את הפרטים ידנית.';
+
+  @override
+  String get invoiceUnavailable =>
+      'סריקת חשבוניות אינה זמינה כרגע, כי אחסון הקבצים המאובטח לא הוגדר. אפשר להזין את הפרטים ידנית.';
+
+  @override
+  String get invoicePrivacyTitle => 'לפני הסריקה הראשונה';
+
+  @override
+  String get invoicePrivacyBody =>
+      'כדי לקרוא את החשבונית, התמונה או הקובץ שלה נשלחים לשירות AI חיצוני (Google Gemini). נשלחת רק החשבונית – לא פרטי החשבון ולא מספר הרישוי. החשבונית נשמרת גם באופן פרטי בחשבון שלך, ורק לך יש גישה אליה. שום דבר לא נשמר בהיסטוריית הטיפולים לפני הבדיקה והאישור שלך.';
+
+  @override
+  String get invoicePrivacyAgree => 'הסכמה ושליחה';
+
+  @override
+  String get invoicePrivacyDecline => 'לא לשלוח';
+
+  @override
+  String get invoiceDeclinedTitle => 'החשבונית לא נשלחה';
+
+  @override
+  String get invoiceDeclinedBody =>
+      'ללא הסכמה החשבונית אינה נשלחת לשירות ה-AI. אפשר להזין את פרטי הטיפול ידנית.';
+
+  @override
+  String get invoiceChooseAnother => 'בחירת חשבונית אחרת';
+
+  @override
+  String get invoiceUploading => 'שומרים את החשבונית באופן מאובטח…';
+
+  @override
+  String get invoiceReading => 'קוראים את החשבונית…';
+
+  @override
+  String get invoiceReadingHint => 'זה לוקח בדרך כלל כמה שניות.';
+
+  @override
+  String invoiceUploadFailed(String reason) {
+    return 'לא ניתן היה לשמור את החשבונית. $reason';
+  }
+
+  @override
+  String invoiceReadFailed(String reason) {
+    return 'לא ניתן היה לקרוא את החשבונית. $reason';
+  }
+
+  @override
+  String get invoiceReviewIntro =>
+      'כדאי לבדוק את הפרטים שנקראו מהחשבונית ולתקן לפי הצורך. שום דבר לא נשמר לפני לחיצה על ״אישור ושמירה״.';
+
+  @override
+  String get invoiceAiNotice =>
+      'הפרטים נקראו אוטומטית בעזרת AI ועשויים להכיל טעויות.';
+
+  @override
+  String invoiceMissingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שדות לא נקראו מהחשבונית ומסומנים להזנה ידנית.',
+      one: 'שדה אחד לא נקרא מהחשבונית ומסומן להזנה ידנית.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invoiceFieldNotRead => 'לא נקרא מהחשבונית – יש להזין ידנית';
+
+  @override
+  String get invoiceConfirmSave => 'אישור ושמירה';
+
+  @override
+  String get invoiceCancelReview => 'ביטול ללא שמירה';
+
+  @override
+  String get invoiceSaved => 'הטיפול נשמר בהיסטוריה עם התווית ״מחשבונית״';
+
+  @override
+  String get invoiceDiscardTitle => 'לצאת בלי לשמור?';
+
+  @override
+  String get invoiceDiscardBody => 'לא תיווצר רשומת טיפול מהחשבונית הזו.';
+
+  @override
+  String get invoiceDiscardConfirm => 'יציאה בלי שמירה';
+
+  @override
+  String get invoiceKeepReviewing => 'המשך בדיקה';
+
+  @override
+  String get invoicePreviewLabel => 'החשבונית';
+
+  @override
+  String get aiErrorNetwork =>
+      'אין חיבור לשירות ה-AI. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.';
+
+  @override
+  String get aiErrorTimeout => 'שירות ה-AI לא ענה בזמן. אפשר לנסות שוב.';
+
+  @override
+  String get aiErrorUnavailable =>
+      'שירות ה-AI אינו זמין כרגע. אפשר לנסות שוב מאוחר יותר.';
+
+  @override
+  String get aiErrorQuota =>
+      'שירות ה-AI הגיע למגבלת השימוש שלו כרגע. אפשר לנסות שוב מאוחר יותר.';
+
+  @override
+  String get aiErrorRateLimited =>
+      'נשלחו יותר מדי בקשות בזמן קצר. כדאי להמתין דקה ולנסות שוב.';
+
+  @override
+  String get aiErrorBlocked => 'שירות ה-AI לא יכול היה לעבד את הבקשה הזו.';
+
+  @override
+  String get aiErrorInvalidResponse =>
+      'לא ניתן היה להשתמש בתשובה של שירות ה-AI. אפשר לנסות שוב.';
+
+  @override
+  String get aiErrorNotConfigured =>
+      'שירות ה-AI אינו מוגדר בגרסה הזו של האפליקציה.';
+
+  @override
+  String get maintenanceInvoiceOriginal => 'החשבונית המקורית';
+
+  @override
+  String get invoiceViewOriginal => 'צפייה בחשבונית';
+
+  @override
+  String get invoiceOriginalImage => 'תמונת החשבונית המקורית';
+
+  @override
+  String get invoiceOriginalLoading => 'טוענים את החשבונית…';
+
+  @override
+  String invoiceOriginalLoadFailed(String reason) {
+    return 'לא ניתן היה לטעון את החשבונית המקורית. $reason';
+  }
+
+  @override
+  String get invoiceOriginalMissing => 'החשבונית המקורית אינה זמינה עוד.';
+
+  @override
+  String get invoiceOriginalStorageUnavailable =>
+      'לא ניתן להציג את החשבונית המקורית בגרסה הזו של האפליקציה, כי אחסון הקבצים המאובטח לא הוגדר.';
+
+  @override
+  String get invoiceViewerZoomHint => 'אפשר להגדיל ולהזיז בעזרת שתי אצבעות.';
+
+  @override
+  String get dashboardAssistantTitle => 'עוזר AI';
+
+  @override
+  String get dashboardAssistantBody =>
+      'שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.';
+
+  @override
+  String get dashboardOpenAssistant => 'פתיחת העוזר';
+
+  @override
+  String get assistantTitle => 'עוזר AI';
+
+  @override
+  String get assistantDisclaimer =>
+      'התשובות נוצרות על ידי AI ‏(Google Gemini) ומהוות הכוונה כללית בלבד, לא אבחון מקצועי. נשלחות רק השאלה שלך, ואם בחרת רכב – פרטיו ורשומותיו, ללא מספר הרישוי. השיחה לא נשמרת.';
+
+  @override
+  String get assistantVehicleLabel => 'רכב להקשר (אופציונלי)';
+
+  @override
+  String get assistantNoVehicle => 'ללא רכב – שאלה כללית';
+
+  @override
+  String get assistantLoadingRecords => 'טוענים את רשומות הרכב…';
+
+  @override
+  String assistantRecordsFailed(String reason) {
+    return 'לא ניתן היה לטעון את רשומות הרכב. $reason';
+  }
+
+  @override
+  String get assistantNoMaintenance =>
+      'אין עדיין רשומות טיפול לרכב הזה, ולכן התשובות יהיו כלליות.';
+
+  @override
+  String get assistantAnalyze => 'ניתוח היסטוריה';
+
+  @override
+  String get assistantAnalyzeHint =>
+      'יש לבחור רכב כדי לנתח את היסטוריית הטיפולים וההוצאות שלו.';
+
+  @override
+  String get assistantEmpty =>
+      'אפשר לשאול כל שאלה על הרכב, למשל: ״כל כמה זמן כדאי להחליף שמן?״';
+
+  @override
+  String get assistantQuestionLabel => 'השאלה שלך';
+
+  @override
+  String get assistantSend => 'שליחה';
+
+  @override
+  String get assistantThinking => 'מכינים תשובה…';
+
+  @override
+  String assistantFailed(String reason) {
+    return 'לא התקבלה תשובה. $reason';
+  }
+
+  @override
+  String get assistantGuidanceTag => 'הכוונת AI · לא אבחון מקצועי';
+
+  @override
+  String get assistantSafetyNotice =>
+      'ייתכן שמדובר בתקלה בטיחותית או מכנית. זו אינה אבחנה מקצועית – כדאי לבדוק את הרכב אצל מכונאי מוסמך.';
+
+  @override
+  String get assistantGeneralAnswerNote =>
+      'אין רשומות טיפול לרכב, ולכן זו תשובה כללית.';
+
+  @override
+  String get assistantBasisGeneral => 'מבוסס על: ידע כללי, ללא נתוני רכב';
+
+  @override
+  String assistantMaintenanceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count רשומות טיפול',
+      one: 'רשומת טיפול אחת',
+      zero: 'אין רשומות טיפול',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantCostCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count הוצאות נוספות',
+      one: 'הוצאה נוספת אחת',
+      zero: 'אין הוצאות נוספות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantBasisVehicle(
+    String vehicle,
+    String maintenance,
+    String costs,
+  ) {
+    return 'מבוסס על: $vehicle · $maintenance · $costs';
+  }
+
+  @override
+  String assistantBasisPeriod(String from, String to) {
+    return '($from – $to)';
+  }
+
+  @override
+  String assistantAnalysisRequest(String vehicle) {
+    return 'ניתוח היסטוריה: $vehicle';
+  }
+
+  @override
+  String get assistantAnalysisTitle => 'ניתוח היסטוריה';
+
+  @override
+  String get assistantRepeats => 'חזרות';
+
+  @override
+  String get assistantUnusualCosts => 'הוצאות חריגות';
+
+  @override
+  String get assistantObservations => 'תצפיות';
+
+  @override
+  String get assistantSuggestions => 'הצעות (הכוונה בלבד)';
+
+  @override
+  String get assistantNothingFound =>
+      'לא נמצאו חזרות או הוצאות חריגות בנתונים הקיימים.';
+
+  @override
+  String assistantLimited(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'יש רק $count רשומות, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.',
+      one: 'יש רק רשומה אחת, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assistantNotEnoughData =>
+      'אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.';
 }

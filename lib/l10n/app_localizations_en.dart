@@ -1040,4 +1040,339 @@ class AppLocalizationsEn extends AppLocalizations {
   String recordTextTooLong(int max) {
     return 'Too long (up to $max). Emoji and some symbols count as 2 or more.';
   }
+
+  @override
+  String get dashboardScanInvoice => 'Scan invoice';
+
+  @override
+  String get invoiceScanTitle => 'Scan invoice';
+
+  @override
+  String get invoiceVehicleLabel => 'Vehicle';
+
+  @override
+  String get invoiceChooseIntro =>
+      'Take a photo of a service invoice or choose a file. We\'ll read the date, type, description and cost, and you\'ll check them before anything is saved.';
+
+  @override
+  String get invoiceTakePhoto => 'Take a photo';
+
+  @override
+  String get invoiceFileHint => 'JPG, PNG or PDF, up to 10 MB.';
+
+  @override
+  String get invoiceEnterManually => 'Enter manually';
+
+  @override
+  String get invoiceCameraDenied =>
+      'The camera isn\'t available or permission was denied. You can choose a file or enter the details manually.';
+
+  @override
+  String get invoiceUnavailable =>
+      'Invoice scanning isn\'t available right now because secure file storage isn\'t set up. You can enter the details manually.';
+
+  @override
+  String get invoicePrivacyTitle => 'Before your first scan';
+
+  @override
+  String get invoicePrivacyBody =>
+      'To read the invoice, its image or file is sent to an external AI service (Google Gemini). Only the invoice is sent – not your account details or licence plate. The invoice is also stored privately in your account, and only you can access it. Nothing is saved to your maintenance history until you check and confirm it.';
+
+  @override
+  String get invoicePrivacyAgree => 'Agree and send';
+
+  @override
+  String get invoicePrivacyDecline => 'Don\'t send';
+
+  @override
+  String get invoiceDeclinedTitle => 'The invoice wasn\'t sent';
+
+  @override
+  String get invoiceDeclinedBody =>
+      'Without your consent the invoice isn\'t sent to the AI service. You can enter the maintenance details manually.';
+
+  @override
+  String get invoiceChooseAnother => 'Choose another invoice';
+
+  @override
+  String get invoiceUploading => 'Saving the invoice securely…';
+
+  @override
+  String get invoiceReading => 'Reading the invoice…';
+
+  @override
+  String get invoiceReadingHint => 'This usually takes a few seconds.';
+
+  @override
+  String invoiceUploadFailed(String reason) {
+    return 'The invoice couldn\'t be saved. $reason';
+  }
+
+  @override
+  String invoiceReadFailed(String reason) {
+    return 'The invoice couldn\'t be read. $reason';
+  }
+
+  @override
+  String get invoiceReviewIntro =>
+      'Check the details read from the invoice and correct them if needed. Nothing is saved until you tap \"Confirm and save\".';
+
+  @override
+  String get invoiceAiNotice =>
+      'These details were read automatically by AI and may contain mistakes.';
+
+  @override
+  String invoiceMissingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fields couldn\'t be read from the invoice and are marked for manual entry.',
+      one: '1 field couldn\'t be read from the invoice and is marked for manual entry.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invoiceFieldNotRead =>
+      'Not read from the invoice – enter it manually';
+
+  @override
+  String get invoiceConfirmSave => 'Confirm and save';
+
+  @override
+  String get invoiceCancelReview => 'Cancel without saving';
+
+  @override
+  String get invoiceSaved =>
+      'Saved to the maintenance history as \"From invoice\"';
+
+  @override
+  String get invoiceDiscardTitle => 'Leave without saving?';
+
+  @override
+  String get invoiceDiscardBody =>
+      'No maintenance record will be created from this invoice.';
+
+  @override
+  String get invoiceDiscardConfirm => 'Leave without saving';
+
+  @override
+  String get invoiceKeepReviewing => 'Keep reviewing';
+
+  @override
+  String get invoicePreviewLabel => 'The invoice';
+
+  @override
+  String get aiErrorNetwork =>
+      'There\'s no connection to the AI service. Check your internet connection and try again.';
+
+  @override
+  String get aiErrorTimeout =>
+      'The AI service didn\'t answer in time. You can try again.';
+
+  @override
+  String get aiErrorUnavailable =>
+      'The AI service isn\'t available right now. Try again later.';
+
+  @override
+  String get aiErrorQuota =>
+      'The AI service has reached its usage limit for now. Try again later.';
+
+  @override
+  String get aiErrorRateLimited =>
+      'Too many requests in a short time. Wait a minute and try again.';
+
+  @override
+  String get aiErrorBlocked => 'The AI service couldn\'t process this request.';
+
+  @override
+  String get aiErrorInvalidResponse =>
+      'The AI service\'s answer couldn\'t be used. You can try again.';
+
+  @override
+  String get aiErrorNotConfigured =>
+      'The AI service isn\'t set up in this version of the app.';
+
+  @override
+  String get maintenanceInvoiceOriginal => 'Original invoice';
+
+  @override
+  String get invoiceViewOriginal => 'View invoice';
+
+  @override
+  String get invoiceOriginalImage => 'Image of the original invoice';
+
+  @override
+  String get invoiceOriginalLoading => 'Loading the invoice…';
+
+  @override
+  String invoiceOriginalLoadFailed(String reason) {
+    return 'The original invoice couldn\'t be loaded. $reason';
+  }
+
+  @override
+  String get invoiceOriginalMissing =>
+      'The original invoice is no longer available.';
+
+  @override
+  String get invoiceOriginalStorageUnavailable =>
+      'The original invoice can\'t be shown in this version of the app because secure file storage isn\'t set up.';
+
+  @override
+  String get invoiceViewerZoomHint => 'Pinch to zoom and drag to move.';
+
+  @override
+  String get dashboardAssistantTitle => 'AI assistant';
+
+  @override
+  String get dashboardAssistantBody =>
+      'Ask car questions or analyse your maintenance and cost history.';
+
+  @override
+  String get dashboardOpenAssistant => 'Open the assistant';
+
+  @override
+  String get assistantTitle => 'AI assistant';
+
+  @override
+  String get assistantDisclaimer =>
+      'Answers are generated by AI (Google Gemini) and are general guidance only, not a professional diagnosis. Only your question is sent and, if you choose a vehicle, its details and records, without the licence plate. The conversation isn\'t saved.';
+
+  @override
+  String get assistantVehicleLabel => 'Vehicle for context (optional)';
+
+  @override
+  String get assistantNoVehicle => 'No vehicle – general question';
+
+  @override
+  String get assistantLoadingRecords => 'Loading the vehicle\'s records…';
+
+  @override
+  String assistantRecordsFailed(String reason) {
+    return 'The vehicle\'s records couldn\'t be loaded. $reason';
+  }
+
+  @override
+  String get assistantNoMaintenance =>
+      'This vehicle has no maintenance records yet, so answers will be general.';
+
+  @override
+  String get assistantAnalyze => 'Analyse history';
+
+  @override
+  String get assistantAnalyzeHint =>
+      'Choose a vehicle to analyse its maintenance and cost history.';
+
+  @override
+  String get assistantEmpty =>
+      'Ask anything about your car, for example: \"How often should I change the oil?\"';
+
+  @override
+  String get assistantQuestionLabel => 'Your question';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantThinking => 'Preparing an answer…';
+
+  @override
+  String assistantFailed(String reason) {
+    return 'No answer was received. $reason';
+  }
+
+  @override
+  String get assistantGuidanceTag =>
+      'AI guidance · not a professional diagnosis';
+
+  @override
+  String get assistantSafetyNotice =>
+      'This may concern a safety or mechanical fault. This isn\'t a professional diagnosis – have the vehicle checked by a qualified mechanic.';
+
+  @override
+  String get assistantGeneralAnswerNote =>
+      'There are no maintenance records for this vehicle, so this is a general answer.';
+
+  @override
+  String get assistantBasisGeneral =>
+      'Based on: general knowledge, no vehicle data';
+
+  @override
+  String assistantMaintenanceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maintenance records',
+      one: '1 maintenance record',
+      zero: 'no maintenance records',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantCostCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other costs',
+      one: '1 other cost',
+      zero: 'no other costs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantBasisVehicle(
+    String vehicle,
+    String maintenance,
+    String costs,
+  ) {
+    return 'Based on: $vehicle · $maintenance · $costs';
+  }
+
+  @override
+  String assistantBasisPeriod(String from, String to) {
+    return '($from – $to)';
+  }
+
+  @override
+  String assistantAnalysisRequest(String vehicle) {
+    return 'History analysis: $vehicle';
+  }
+
+  @override
+  String get assistantAnalysisTitle => 'History analysis';
+
+  @override
+  String get assistantRepeats => 'Repeats';
+
+  @override
+  String get assistantUnusualCosts => 'Unusual costs';
+
+  @override
+  String get assistantObservations => 'Observations';
+
+  @override
+  String get assistantSuggestions => 'Suggestions (guidance only)';
+
+  @override
+  String get assistantNothingFound =>
+      'No repeats or unusual costs were found in the available data.';
+
+  @override
+  String assistantLimited(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'There are only $count records, so the analysis is limited and not a firm conclusion.',
+      one: 'There\'s only 1 record, so the analysis is limited and not a firm conclusion.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assistantNotEnoughData =>
+      'There isn\'t enough data for an analysis. Add maintenance records or expenses for this vehicle and try again.';
 }

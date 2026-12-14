@@ -13,7 +13,7 @@ const String productionFirebaseProjectId = 'carcare-f449a';
 const String productionSupabaseUrl = '';
 
 /// The QA Firebase project id; set when the QA project exists.
-const String qaFirebaseProjectId = '';
+const String qaFirebaseProjectId = 'carcare-qa-1xr3y';
 
 /// The QA Supabase project URL, e.g. `https://<ref>.supabase.co`; set when
 /// the QA project exists.
@@ -30,6 +30,9 @@ final EnvironmentConfig productionEnvironment = EnvironmentConfig(
   expectedFirebaseProjectId: productionFirebaseProjectId,
   fileStorage: _storage(productionSupabaseUrl),
   allowsEmulators: false,
+  // Not enabled yet: Firebase AI Logic and App Check must first be set up
+  // in the production project (docs/f7-invoice-scanning.md).
+  aiModel: '',
 );
 
 final EnvironmentConfig qaEnvironment = EnvironmentConfig(
@@ -39,7 +42,13 @@ final EnvironmentConfig qaEnvironment = EnvironmentConfig(
   expectedFirebaseProjectId: qaFirebaseProjectId,
   fileStorage: _storage(qaSupabaseUrl),
   allowsEmulators: true,
+  aiModel: defaultAiModel,
 );
+
+/// The Gemini model for Firebase AI Logic (master PRD §11: Gemini
+/// Developer API, free tier). A fast multimodal model that reads images and
+/// PDFs.
+const String defaultAiModel = 'gemini-3.5-flash-lite';
 
 /// Production identifiers that a QA configuration must never contain.
 Set<String> get productionIdentifiers => {

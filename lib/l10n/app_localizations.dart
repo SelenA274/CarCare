@@ -1951,6 +1951,508 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הטקסט ארוך מדי (עד {max}). אימוג׳י וחלק מהסמלים נספרים כ-2 או יותר.'**
   String recordTextTooLong(int max);
+
+  /// Dashboard button: opens invoice scanning (INV-FR-11)
+  ///
+  /// In he, this message translates to:
+  /// **'סריקת חשבונית'**
+  String get dashboardScanInvoice;
+
+  /// SCR-12 title
+  ///
+  /// In he, this message translates to:
+  /// **'סריקת חשבונית'**
+  String get invoiceScanTitle;
+
+  /// Vehicle the invoice belongs to
+  ///
+  /// In he, this message translates to:
+  /// **'רכב'**
+  String get invoiceVehicleLabel;
+
+  /// SCR-12 intro
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לצלם חשבונית טיפול או לבחור קובץ. נקרא ממנה את התאריך, הסוג, התיאור והעלות, והפרטים ייבדקו על ידך לפני שמשהו נשמר.'**
+  String get invoiceChooseIntro;
+
+  /// Button: camera
+  ///
+  /// In he, this message translates to:
+  /// **'צילום חשבונית'**
+  String get invoiceTakePhoto;
+
+  /// Allowed invoice files (INV-FR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'JPG, PNG או PDF, עד 10MB.'**
+  String get invoiceFileHint;
+
+  /// Button: opens the maintenance form instead (INV-FR-09/10)
+  ///
+  /// In he, this message translates to:
+  /// **'הזנה ידנית'**
+  String get invoiceEnterManually;
+
+  /// Camera permission denied (INV-FR-09)
+  ///
+  /// In he, this message translates to:
+  /// **'המצלמה אינה זמינה או שההרשאה נדחתה. אפשר לבחור קובץ או להזין את הפרטים ידנית.'**
+  String get invoiceCameraDenied;
+
+  /// Scanning unavailable in this build (no file storage)
+  ///
+  /// In he, this message translates to:
+  /// **'סריקת חשבוניות אינה זמינה כרגע, כי אחסון הקבצים המאובטח לא הוגדר. אפשר להזין את הפרטים ידנית.'**
+  String get invoiceUnavailable;
+
+  /// Privacy notice title (INV-FR-07, W12b)
+  ///
+  /// In he, this message translates to:
+  /// **'לפני הסריקה הראשונה'**
+  String get invoicePrivacyTitle;
+
+  /// Privacy notice text (INV-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לקרוא את החשבונית, התמונה או הקובץ שלה נשלחים לשירות AI חיצוני (Google Gemini). נשלחת רק החשבונית – לא פרטי החשבון ולא מספר הרישוי. החשבונית נשמרת גם באופן פרטי בחשבון שלך, ורק לך יש גישה אליה. שום דבר לא נשמר בהיסטוריית הטיפולים לפני הבדיקה והאישור שלך.'**
+  String get invoicePrivacyBody;
+
+  /// Privacy notice: consent
+  ///
+  /// In he, this message translates to:
+  /// **'הסכמה ושליחה'**
+  String get invoicePrivacyAgree;
+
+  /// Privacy notice: decline (INV-FR-08)
+  ///
+  /// In he, this message translates to:
+  /// **'לא לשלוח'**
+  String get invoicePrivacyDecline;
+
+  /// After declining consent
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית לא נשלחה'**
+  String get invoiceDeclinedTitle;
+
+  /// After declining consent (INV-FR-08)
+  ///
+  /// In he, this message translates to:
+  /// **'ללא הסכמה החשבונית אינה נשלחת לשירות ה-AI. אפשר להזין את פרטי הטיפול ידנית.'**
+  String get invoiceDeclinedBody;
+
+  /// Button: back to the start
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת חשבונית אחרת'**
+  String get invoiceChooseAnother;
+
+  /// Loading: uploading the file
+  ///
+  /// In he, this message translates to:
+  /// **'שומרים את החשבונית באופן מאובטח…'**
+  String get invoiceUploading;
+
+  /// Loading: AI extraction (NFR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'קוראים את החשבונית…'**
+  String get invoiceReading;
+
+  /// Loading hint
+  ///
+  /// In he, this message translates to:
+  /// **'זה לוקח בדרך כלל כמה שניות.'**
+  String get invoiceReadingHint;
+
+  /// Upload or save of the invoice failed (INV-FR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לשמור את החשבונית. {reason}'**
+  String invoiceUploadFailed(String reason);
+
+  /// AI extraction failed (INV-FR-10)
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לקרוא את החשבונית. {reason}'**
+  String invoiceReadFailed(String reason);
+
+  /// Review screen intro (INV-FR-03/05)
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי לבדוק את הפרטים שנקראו מהחשבונית ולתקן לפי הצורך. שום דבר לא נשמר לפני לחיצה על ״אישור ושמירה״.'**
+  String get invoiceReviewIntro;
+
+  /// Review screen: AI output may be wrong (NFR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'הפרטים נקראו אוטומטית בעזרת AI ועשויים להכיל טעויות.'**
+  String get invoiceAiNotice;
+
+  /// Review: number of missing fields (INV-FR-04)
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{שדה אחד לא נקרא מהחשבונית ומסומן להזנה ידנית.} other{{count} שדות לא נקראו מהחשבונית ומסומנים להזנה ידנית.}}'**
+  String invoiceMissingCount(int count);
+
+  /// Marks a missing or unreadable field (INV-FR-04); shown with an icon, not by colour only
+  ///
+  /// In he, this message translates to:
+  /// **'לא נקרא מהחשבונית – יש להזין ידנית'**
+  String get invoiceFieldNotRead;
+
+  /// Creates the maintenance record (INV-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'אישור ושמירה'**
+  String get invoiceConfirmSave;
+
+  /// Leaves the review; no record is created (INV-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול ללא שמירה'**
+  String get invoiceCancelReview;
+
+  /// After confirming (INV-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'הטיפול נשמר בהיסטוריה עם התווית ״מחשבונית״'**
+  String get invoiceSaved;
+
+  /// Confirm leaving the review
+  ///
+  /// In he, this message translates to:
+  /// **'לצאת בלי לשמור?'**
+  String get invoiceDiscardTitle;
+
+  /// Confirm leaving the review (INV-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'לא תיווצר רשומת טיפול מהחשבונית הזו.'**
+  String get invoiceDiscardBody;
+
+  /// Confirm leaving
+  ///
+  /// In he, this message translates to:
+  /// **'יציאה בלי שמירה'**
+  String get invoiceDiscardConfirm;
+
+  /// Stay on the review
+  ///
+  /// In he, this message translates to:
+  /// **'המשך בדיקה'**
+  String get invoiceKeepReviewing;
+
+  /// Review: label of the invoice preview
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית'**
+  String get invoicePreviewLabel;
+
+  /// AI failure: network
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לשירות ה-AI. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.'**
+  String get aiErrorNetwork;
+
+  /// AI failure: no answer within 30 s (NFR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI לא ענה בזמן. אפשר לנסות שוב.'**
+  String get aiErrorTimeout;
+
+  /// AI failure: service unavailable
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI אינו זמין כרגע. אפשר לנסות שוב מאוחר יותר.'**
+  String get aiErrorUnavailable;
+
+  /// AI failure: quota exceeded
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI הגיע למגבלת השימוש שלו כרגע. אפשר לנסות שוב מאוחר יותר.'**
+  String get aiErrorQuota;
+
+  /// AI failure: client-side call limit
+  ///
+  /// In he, this message translates to:
+  /// **'נשלחו יותר מדי בקשות בזמן קצר. כדאי להמתין דקה ולנסות שוב.'**
+  String get aiErrorRateLimited;
+
+  /// AI failure: blocked by safety filters
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI לא יכול היה לעבד את הבקשה הזו.'**
+  String get aiErrorBlocked;
+
+  /// AI failure: unusable answer
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה להשתמש בתשובה של שירות ה-AI. אפשר לנסות שוב.'**
+  String get aiErrorInvalidResponse;
+
+  /// AI failure: not configured
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI אינו מוגדר בגרסה הזו של האפליקציה.'**
+  String get aiErrorNotConfigured;
+
+  /// Maintenance details: section and viewer title for the invoice the record was created from (MNT US03 AC4)
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית המקורית'**
+  String get maintenanceInvoiceOriginal;
+
+  /// Button: opens the invoice image full screen, with zoom
+  ///
+  /// In he, this message translates to:
+  /// **'צפייה בחשבונית'**
+  String get invoiceViewOriginal;
+
+  /// Screen reader label of the invoice image
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת החשבונית המקורית'**
+  String get invoiceOriginalImage;
+
+  /// Screen reader label while the invoice loads
+  ///
+  /// In he, this message translates to:
+  /// **'טוענים את החשבונית…'**
+  String get invoiceOriginalLoading;
+
+  /// Loading the invoice or its file failed
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לטעון את החשבונית המקורית. {reason}'**
+  String invoiceOriginalLoadFailed(String reason);
+
+  /// The linked invoice no longer exists or isn't linked to this record
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית המקורית אינה זמינה עוד.'**
+  String get invoiceOriginalMissing;
+
+  /// No file storage in this build
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן להציג את החשבונית המקורית בגרסה הזו של האפליקציה, כי אחסון הקבצים המאובטח לא הוגדר.'**
+  String get invoiceOriginalStorageUnavailable;
+
+  /// Full-screen invoice viewer hint
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר להגדיל ולהזיז בעזרת שתי אצבעות.'**
+  String get invoiceViewerZoomHint;
+
+  /// Dashboard card title: entry to SCR-10 (AI-FR-10)
+  ///
+  /// In he, this message translates to:
+  /// **'עוזר AI'**
+  String get dashboardAssistantTitle;
+
+  /// Dashboard card text
+  ///
+  /// In he, this message translates to:
+  /// **'שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.'**
+  String get dashboardAssistantBody;
+
+  /// Dashboard button: opens SCR-10
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת העוזר'**
+  String get dashboardOpenAssistant;
+
+  /// SCR-10 title
+  ///
+  /// In he, this message translates to:
+  /// **'עוזר AI'**
+  String get assistantTitle;
+
+  /// SCR-10 disclaimer (AI-FR-02/03/09, NFR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'התשובות נוצרות על ידי AI ‏(Google Gemini) ומהוות הכוונה כללית בלבד, לא אבחון מקצועי. נשלחות רק השאלה שלך, ואם בחרת רכב – פרטיו ורשומותיו, ללא מספר הרישוי. השיחה לא נשמרת.'**
+  String get assistantDisclaimer;
+
+  /// Vehicle selector label (AI-FR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'רכב להקשר (אופציונלי)'**
+  String get assistantVehicleLabel;
+
+  /// Selector option: no vehicle context
+  ///
+  /// In he, this message translates to:
+  /// **'ללא רכב – שאלה כללית'**
+  String get assistantNoVehicle;
+
+  /// Loading the chosen vehicle's records
+  ///
+  /// In he, this message translates to:
+  /// **'טוענים את רשומות הרכב…'**
+  String get assistantLoadingRecords;
+
+  /// Records of the chosen vehicle failed to load
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לטעון את רשומות הרכב. {reason}'**
+  String assistantRecordsFailed(String reason);
+
+  /// Chosen vehicle without maintenance data (AI-FR-04)
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין רשומות טיפול לרכב הזה, ולכן התשובות יהיו כלליות.'**
+  String get assistantNoMaintenance;
+
+  /// Button: history analysis (AI-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'ניתוח היסטוריה'**
+  String get assistantAnalyze;
+
+  /// Shown when no vehicle is chosen
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור רכב כדי לנתח את היסטוריית הטיפולים וההוצאות שלו.'**
+  String get assistantAnalyzeHint;
+
+  /// Empty conversation hint
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לשאול כל שאלה על הרכב, למשל: ״כל כמה זמן כדאי להחליף שמן?״'**
+  String get assistantEmpty;
+
+  /// Question field label; also the screen reader label of the user's messages
+  ///
+  /// In he, this message translates to:
+  /// **'השאלה שלך'**
+  String get assistantQuestionLabel;
+
+  /// Send button tooltip
+  ///
+  /// In he, this message translates to:
+  /// **'שליחה'**
+  String get assistantSend;
+
+  /// Loading indicator (AI-FR-08, NFR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'מכינים תשובה…'**
+  String get assistantThinking;
+
+  /// AI request failed (AI-FR-08)
+  ///
+  /// In he, this message translates to:
+  /// **'לא התקבלה תשובה. {reason}'**
+  String assistantFailed(String reason);
+
+  /// Label on every AI answer (AI-FR-03, NFR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'הכוונת AI · לא אבחון מקצועי'**
+  String get assistantGuidanceTag;
+
+  /// Safety or mechanical question (AI-FR-05, US-07 AC-4)
+  ///
+  /// In he, this message translates to:
+  /// **'ייתכן שמדובר בתקלה בטיחותית או מכנית. זו אינה אבחנה מקצועית – כדאי לבדוק את הרכב אצל מכונאי מוסמך.'**
+  String get assistantSafetyNotice;
+
+  /// Answer for a vehicle without maintenance data (AI-FR-04)
+  ///
+  /// In he, this message translates to:
+  /// **'אין רשומות טיפול לרכב, ולכן זו תשובה כללית.'**
+  String get assistantGeneralAnswerNote;
+
+  /// Basis of a general answer
+  ///
+  /// In he, this message translates to:
+  /// **'מבוסס על: ידע כללי, ללא נתוני רכב'**
+  String get assistantBasisGeneral;
+
+  /// Basis: number of maintenance records
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{אין רשומות טיפול} =1{רשומת טיפול אחת} other{{count} רשומות טיפול}}'**
+  String assistantMaintenanceCount(int count);
+
+  /// Basis: number of other costs (expenses and refuels)
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{אין הוצאות נוספות} =1{הוצאה נוספת אחת} other{{count} הוצאות נוספות}}'**
+  String assistantCostCount(int count);
+
+  /// Basis of an answer or analysis (AI-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'מבוסס על: {vehicle} · {maintenance} · {costs}'**
+  String assistantBasisVehicle(
+    String vehicle,
+    String maintenance,
+    String costs,
+  );
+
+  /// Basis: period of the records
+  ///
+  /// In he, this message translates to:
+  /// **'({from} – {to})'**
+  String assistantBasisPeriod(String from, String to);
+
+  /// The user's analysis request in the conversation
+  ///
+  /// In he, this message translates to:
+  /// **'ניתוח היסטוריה: {vehicle}'**
+  String assistantAnalysisRequest(String vehicle);
+
+  /// Analysis result title
+  ///
+  /// In he, this message translates to:
+  /// **'ניתוח היסטוריה'**
+  String get assistantAnalysisTitle;
+
+  /// Analysis section
+  ///
+  /// In he, this message translates to:
+  /// **'חזרות'**
+  String get assistantRepeats;
+
+  /// Analysis section
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות חריגות'**
+  String get assistantUnusualCosts;
+
+  /// Analysis section
+  ///
+  /// In he, this message translates to:
+  /// **'תצפיות'**
+  String get assistantObservations;
+
+  /// Analysis section (AI-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'הצעות (הכוונה בלבד)'**
+  String get assistantSuggestions;
+
+  /// Analysis found nothing
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצאו חזרות או הוצאות חריגות בנתונים הקיימים.'**
+  String get assistantNothingFound;
+
+  /// Few records (AI-FR-07, US-10 AC-2)
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{יש רק רשומה אחת, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.} other{יש רק {count} רשומות, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.}}'**
+  String assistantLimited(int count);
+
+  /// No records: nothing is sent (AI-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.'**
+  String get assistantNotEnoughData;
 }
 
 class _AppLocalizationsDelegate

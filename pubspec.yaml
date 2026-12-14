@@ -47,6 +47,8 @@ dependencies:
   file_picker: ^13.6.3
   open_filex: ^5.0.0
   path_provider: ^2.1.6
+  firebase_ai: ^5.3.0
+  firebase_app_check: ^0.5.3
 
 dev_dependencies:
   flutter_test:

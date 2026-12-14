@@ -10,6 +10,7 @@ import '../../../shared/widgets/message_banner.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../../shared/widgets/result_snack_bar.dart';
 import '../../expenses/application/vehicle_records_controller.dart';
+import '../../invoices/presentation/linked_invoice_view.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -19,7 +20,8 @@ import 'maintenance_messages.dart';
 import 'widgets/attachment_view.dart';
 
 /// Details of one maintenance record (MNT-FR-06/07/08): every field, the
-/// source label, the attachment, edit and delete.
+/// source label, the original invoice of a record created from one
+/// (MNT US03 AC4), the attachment, edit and delete.
 class MaintenanceDetailsScreen extends StatefulWidget {
   const MaintenanceDetailsScreen({
     super.key,
@@ -239,6 +241,21 @@ class _MaintenanceDetailsScreenState extends State<MaintenanceDetailsScreen> {
           SectionCard(
             title: l10n.maintenanceDescriptionLabel,
             child: SelectableText(d.description!),
+          ),
+        ],
+        if (record.source == MaintenanceSource.invoice &&
+            record.invoiceId != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          SectionCard(
+            title: l10n.maintenanceInvoiceOriginal,
+            child: LinkedInvoiceView(
+              key: const Key('maintenance.invoice'),
+              services: widget.services,
+              ownerId: widget.garage.ownerId,
+              vehicleId: widget.vehicleId,
+              invoiceId: record.invoiceId!,
+              recordId: record.id,
+            ),
           ),
         ],
         if (record.attachment != null) ...[

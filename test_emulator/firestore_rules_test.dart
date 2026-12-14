@@ -1570,9 +1570,241 @@ void main() {
     );
   });
 
-  test('anything outside users/{uid}/vehicles is denied', () async {
+  group('Invoice Scanning (INV-FR-05/06/08/12, INV-AC-11)', () {
+    const base = 'users/alice/vehicles/v1';
+    const filePath = '$base/invoices/inv1/$_file.jpg';
+
+    Map<String, Object?> invoice({
+      String status = 'pending',
+      String path = filePath,
+      String type = 'jpg',
+      int size = 120000,
+      String? recordId,
+    }) => {
+      'ownerId': 'alice',
+      'vehicleId': 'v1',
+      'status': status,
+      'filePath': path,
+      'fileType': type,
+      'fileSize': size,
+      'fileName': null,
+      'maintenanceRecordId': recordId,
+    };
+
+    Map<String, Object?> record({String id = 'inv1'}) => {
+      ..._maintenanceDoc(vehicleId: 'v1', type: 'repair'),
+      'source': 'invoice',
+      'invoiceId': id,
+    };
+
+    Future<_Response> createInvoice(
+      Map<String, Object?> data, {
+      String id = 'inv1',
+      String? auth,
+    }) => _write(
+      '$base/invoices/$id',
+      data,
+      auth: auth ?? alice,
+      serverTime: const ['createdAt', 'updatedAt'],
+      create: true,
+    );
+
+    /// The app's approval: the record and the invoice in one commit.
+    Future<_Response> approve({
+      String invoiceId = 'inv1',
+      String recordId = 'inv1',
+      Map<String, Object?>? recordData,
+    }) => _commit([
+      _newOp('$base/maintenance/$recordId', recordData ?? record()),
+      _updateOp('$base/invoices/$invoiceId', {
+        'status': 'approved',
+        'maintenanceRecordId': recordId,
+      }),
+    ], auth: alice);
+
+    setUp(() async {
+      await _create('alice', 'v1', _vehicle());
+    });
+
+    test('the owner records a pending invoice with its file', () async {
+      final r = await createInvoice(invoice());
+      expect(r.ok, isTrue, reason: r.body);
+      expect((await _get('$base/invoices/inv1', auth: alice)).ok, isTrue);
+    });
+
+    test('INV-AC-11: another user cannot read or create invoices', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      expect((await _get('$base/invoices/inv1', auth: bob)).status, 403);
+      expect(
+        (await createInvoice(invoice(), id: 'inv2', auth: bob)).status,
+        403,
+      );
+    });
+
+    test('INV-FR-02/12: the file must be a JPG/PNG/PDF up to 10 MB in the '
+        "invoice's own folder", () async {
+      for (final bad in [
+        invoice(path: '$base/invoices/other/$_file.jpg'),
+        invoice(path: 'users/alice/vehicles/v2/invoices/inv1/$_file.jpg'),
+        invoice(path: 'users/bob/vehicles/v1/invoices/inv1/$_file.jpg'),
+        invoice(path: '$base/invoices/inv1/$_file.gif', type: 'gif'),
+        invoice(path: '$base/invoices/inv1/$_file.png'), // type mismatch
+        invoice(size: 10485761),
+        invoice(size: 0),
+        {...invoice(), 'extra': 1},
+      ]) {
+        expect((await createInvoice(bad)).status, 403, reason: '$bad');
+      }
+    });
+
+    test('an invoice is created pending only, never already approved',
+        () async {
+      expect(
+        (await createInvoice(invoice(status: 'approved', recordId: 'inv1')))
+            .status,
+        403,
+      );
+      expect((await createInvoice(invoice(status: 'rejected'))).status, 403);
+    });
+
+    test('INV-FR-06: confirming creates the record and approves the invoice '
+        'in one write', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      final r = await approve();
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    test('INV-FR-05: an invoice cannot be approved without its record, and '
+        'an invoice record cannot be created without the approval', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      final approvalOnly = await _commit([
+        _updateOp('$base/invoices/inv1', {
+          'status': 'approved',
+          'maintenanceRecordId': 'inv1',
+        }),
+      ], auth: alice);
+      expect(approvalOnly.status, 403);
+      final recordOnly = await _commit([
+        _newOp('$base/maintenance/inv1', record()),
+      ], auth: alice);
+      expect(recordOnly.status, 403);
+    });
+
+    test('the record has the id of its invoice and no attachment', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      expect(
+        (await approve(recordId: 'other', recordData: record(id: 'inv1')))
+            .status,
+        403,
+      );
+      expect(
+        (await approve(
+          recordData: {
+            ...record(),
+            'attachmentPath': '$base/maintenance/inv1/$_file.jpg',
+            'attachmentType': 'jpg',
+            'attachmentSize': 1000,
+          },
+        )).status,
+        403,
+      );
+    });
+
+    test('an invoice is linked to at most one record: a decided invoice '
+        'never changes again', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      expect((await approve()).ok, isTrue);
+      // Delete the record, then try to create another one from it.
+      final del = await _delete('$base/maintenance/inv1', auth: alice);
+      expect(del.ok, isTrue, reason: del.body);
+      expect((await approve()).status, 403);
+      expect(
+        (await _commit([
+          _updateOp('$base/invoices/inv1', {'status': 'rejected'}),
+        ], auth: alice)).status,
+        403,
+      );
+    });
+
+    test('INV-FR-05: leaving the review rejects the invoice; the file never '
+        'changes', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      expect(
+        (await _commit([
+          _updateOp('$base/invoices/inv1', {
+            'filePath': '$base/invoices/inv1/BbCdEfGhIjKlMnOpQrSt.jpg',
+          }),
+        ], auth: alice)).status,
+        403,
+      );
+      final r = await _commit([
+        _updateOp('$base/invoices/inv1', {'status': 'rejected'}),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+      expect(
+        (await _commit([
+          _updateOp('$base/invoices/inv1', {'status': 'pending'}),
+        ], auth: alice)).status,
+        403,
+      );
+    });
+
+    test('archived vehicles get no invoices; deleting the vehicle removes '
+        'them', () async {
+      expect((await createInvoice(invoice())).ok, isTrue);
+      await _setStatus('alice', 'v1', 'archived');
+      expect(
+        (await createInvoice(
+          invoice(path: '$base/invoices/inv2/$_file.jpg'),
+          id: 'inv2',
+        )).status,
+        403,
+      );
+      expect((await _delete('$base/invoices/inv1', auth: alice)).status, 403);
+      await _setStatus('alice', 'v1', 'deleted');
+      expect((await _delete('$base/invoices/inv1', auth: alice)).ok, isTrue);
+    });
+
+    test('INV-FR-08: the consent is stored in the account with the server '
+        'date, and only the owner can read or change it', () async {
+      Future<_Response> consent(
+        Map<String, Object?> data, {
+        String? auth,
+        List<String> serverTime = const ['invoiceAiConsentAt'],
+      }) => _write(
+        'users/alice',
+        data,
+        auth: auth ?? alice,
+        serverTime: serverTime,
+        merge: true,
+      );
+
+      expect((await consent({'invoiceAiConsent': true})).ok, isTrue);
+      expect((await _get('users/alice', auth: alice)).ok, isTrue);
+      expect((await _get('users/alice', auth: bob)).status, 403);
+      expect((await consent({'invoiceAiConsent': false})).ok, isTrue);
+      expect(
+        (await consent({'invoiceAiConsent': true}, auth: bob)).status,
+        403,
+      );
+      expect((await consent({'invoiceAiConsent': 'yes'})).status, 403);
+      expect(
+        (await consent({
+          'invoiceAiConsent': true,
+          'invoiceAiConsentAt': DateTime(2020),
+        }, serverTime: const [])).status,
+        403,
+      );
+      expect(
+        (await consent({'invoiceAiConsent': true, 'name': 'Alice'})).status,
+        403,
+      );
+    });
+  });
+
+  test('anything outside the defined paths is denied', () async {
     expect((await _write('users/alice', {'x': 1}, auth: alice)).status, 403);
-    expect((await _get('users/alice', auth: alice)).status, 403);
+    expect((await _get('users/alice', auth: bob)).status, 403);
     expect((await _write('public/x', {'x': 1}, auth: alice)).status, 403);
   });
 }

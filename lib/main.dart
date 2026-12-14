@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show appFlavor;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
@@ -12,13 +16,23 @@ import 'app/environment/app_environment.dart';
 import 'app/environment/environment_guard.dart';
 import 'app/environment/environment_widgets.dart';
 import 'app/environment/environments.dart';
+import 'features/assistant/data/ai_car_assistant.dart';
+import 'features/assistant/data/simulated_assistant.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/expenses/data/firestore_expense_repository.dart';
 import 'features/fuel/data/firestore_fuel_repository.dart';
+import 'features/invoices/application/invoice_scan_controller.dart';
+import 'features/invoices/data/ai_invoice_extractor.dart';
+import 'features/invoices/data/firestore_invoice_repository.dart';
 import 'features/maintenance/data/firestore_maintenance_repository.dart';
 import 'features/vehicles/application/garage_services.dart';
 import 'features/vehicles/data/firestore_vehicle_repository.dart';
+import 'shared/ai/ai_service.dart';
+import 'shared/ai/firebase_ai_service.dart';
+import 'shared/ai/guarded_ai_service.dart';
+import 'shared/ai/simulated_ai_service.dart';
 import 'shared/files/attachment_picker.dart';
+import 'shared/files/device_file_store.dart';
 import 'shared/files/file_opener.dart';
 import 'shared/files/file_store.dart';
 import 'shared/files/supabase_file_store.dart';
@@ -34,6 +48,17 @@ import 'shared/files/supabase_file_store.dart';
 // --dart-define=USE_FIRESTORE_EMULATOR=true   local Firestore Emulator (8080)
 // --dart-define=AUTH_EMULATOR_HOST=...        default 10.0.2.2 (Android
 //                                             emulator), Auth port 9099
+// --dart-define=USE_AI_SIMULATOR=true         simulated AI answers (there is
+//                                             no emulator for Firebase AI
+//                                             Logic); nothing is sent
+// --dart-define=USE_DEVICE_FILE_STORE=true    files in the app's private
+//                                             folder instead of the file
+//                                             service (until QA has one)
+// --dart-define=APP_CHECK_DEBUG_TOKEN=...     App Check debug token registered
+//                                             in the QA Firebase console;
+//                                             kept in a git-ignored file and
+//                                             passed with
+//                                             --dart-define-from-file
 // --dart-define=CARCARE_LOCALE=en             preview the English interface
 const bool _useAuthEmulator = bool.fromEnvironment('USE_AUTH_EMULATOR');
 const bool _useFirestoreEmulator = bool.fromEnvironment(
@@ -42,6 +67,11 @@ const bool _useFirestoreEmulator = bool.fromEnvironment(
 const String _emulatorHost = String.fromEnvironment(
   'AUTH_EMULATOR_HOST',
   defaultValue: '10.0.2.2',
+);
+const bool _useAiSimulator = bool.fromEnvironment('USE_AI_SIMULATOR');
+const bool _useDeviceFiles = bool.fromEnvironment('USE_DEVICE_FILE_STORE');
+const String _appCheckDebugToken = String.fromEnvironment(
+  'APP_CHECK_DEBUG_TOKEN',
 );
 const String _devLocale = String.fromEnvironment('CARCARE_LOCALE');
 
@@ -58,7 +88,13 @@ Future<void> main() async {
   }
 
   final storage = config.fileStorage;
-  final FileStore? fileStore = storage == null
+  final FileStore? fileStore = _useDeviceFiles
+      ? DeviceFileStore(
+          Directory(
+            '${(await getApplicationSupportDirectory()).path}/local_files',
+          ),
+        )
+      : storage == null
       ? null
       : SupabaseFileStore(
           config: storage,
@@ -66,18 +102,21 @@ Future<void> main() async {
           accessToken: () async =>
               FirebaseAuth.instance.currentUser?.getIdToken(),
         );
+  final ai = await _aiService(config);
   _log(
     '[CarCare][env] ${config.label} (${config.environment.name}) · '
     'Firebase project ${config.expectedFirebaseProjectId} · '
     'auth ${_useAuthEmulator ? 'LOCAL emulator' : 'server'} · '
     'data ${_useFirestoreEmulator ? 'LOCAL emulator' : 'server'} · '
-    'files ${fileStore == null ? 'NOT configured (photos unavailable)' : 'configured'}',
+    'files ${_useDeviceFiles ? 'ON DEVICE (debug)' : (fileStore == null ? 'NOT configured (photos unavailable)' : 'configured')} · '
+    'ai ${_useAiSimulator ? 'SIMULATED' : (ai == null ? 'NOT configured' : config.aiModel)}',
   );
 
   final locale = kDebugMode && _devLocale.isNotEmpty
       ? Locale(_devLocale)
       : CarCareApp.defaultLocale;
 
+  final invoices = FirestoreInvoiceRepository();
   final Widget app = CarCareApp(
     authRepository: FirebaseAuthRepository(),
     garageServices: GarageServices(
@@ -89,6 +128,15 @@ Future<void> main() async {
       fuel: FirestoreFuelRepository(),
       expenses: FirestoreExpenseRepository(),
       fileOpener: DeviceFileOpener(),
+      invoices: invoices,
+      assistant: ai == null ? null : AiCarAssistant(ai),
+      invoiceScanning: ai == null
+          ? null
+          : InvoiceScanServices(
+              invoices: invoices,
+              consent: FirestoreAiConsentRepository(),
+              extractor: AiInvoiceExtractor(ai),
+            ),
     ),
     locale: locale,
     // Loaded before the first frame, so the saved appearance is applied
@@ -113,7 +161,13 @@ Future<EnvironmentConfig> _startBackend() async {
   final config = environment == AppEnvironment.production
       ? productionEnvironment
       : qaEnvironment;
-  final emulatorsRequested = _useAuthEmulator || _useFirestoreEmulator;
+  // The AI simulator replaces a backend service like the emulators do, so
+  // it follows the same rules (debug builds of QA only).
+  final emulatorsRequested =
+      _useAuthEmulator ||
+      _useFirestoreEmulator ||
+      _useAiSimulator ||
+      _useDeviceFiles;
 
   final FirebaseOptions options;
   try {
@@ -157,6 +211,46 @@ Future<EnvironmentConfig> _startBackend() async {
     FirebaseFirestore.instance.useFirestoreEmulator(_emulatorHost, 8080);
   }
   return config;
+}
+
+/// The AI service of this run, with the shared timeout and call limit, or
+/// `null` when AI is not set up for the environment (AI features are then
+/// not offered).
+///
+/// The real service is Gemini through Firebase AI Logic, protected by
+/// Firebase App Check (master PRD §11): debug builds use the App Check debug
+/// provider (its token must be registered in the Firebase console), release
+/// builds Play Integrity.
+Future<AiService?> _aiService(EnvironmentConfig config) async {
+  if (_useAiSimulator) {
+    return GuardedAiService(
+      SimulatedAiService({
+        AiPurpose.invoiceExtraction: simulatedInvoiceResponse,
+        AiPurpose.assistant: simulatedAssistantResponse,
+        AiPurpose.historyAnalysis: simulatedAnalysisResponse,
+      }),
+    );
+  }
+  if (!config.hasAi) return null;
+  try {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode
+          ? AndroidDebugProvider(
+              debugToken: _appCheckDebugToken.isEmpty
+                  ? null
+                  : _appCheckDebugToken,
+            )
+          : const AndroidPlayIntegrityProvider(),
+      providerApple: kDebugMode
+          ? const AppleDebugProvider()
+          : const AppleDeviceCheckProvider(),
+    );
+  } catch (e) {
+    // AI requests are then rejected by the server and reported as "not
+    // set up"; the rest of the app keeps working (NFR-08).
+    _log('[CarCare][env] App Check not activated: ${e.runtimeType}');
+  }
+  return GuardedAiService(FirebaseAiService(modelName: config.aiModel));
 }
 
 /// Debug builds only; never logs secrets.

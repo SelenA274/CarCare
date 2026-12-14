@@ -8,10 +8,11 @@ selects the environment; nothing else does, and there is no default.
 | Android flavor | `qa` | `prod` |
 | Application id | `com.carcare.car_care.test` | `com.carcare.car_care` (unchanged) |
 | Launcher name | CarCare TEST | car_care (unchanged) |
-| Firebase project | the QA project (id in `environments.dart`) | `carcare-f449a` |
+| Firebase project | `carcare-qa-1xr3y` (CarCare QA, Firestore `me-west1`) | `carcare-f449a` |
 | Firebase config | `lib/firebase_options_qa.dart`, `android/app/src/qa/google-services.json` | `lib/firebase_options.dart`, `android/app/src/prod/google-services.json` |
 | Supabase (photos) | the QA Supabase project | not designated yet: photos are unavailable, with a message |
-| Local emulators | allowed (debug builds) | refused |
+| AI (Gemini via Firebase AI Logic) | `gemini-3.5-flash-lite`, App Check | off until set up (`aiModel: ''`); no scan entry point |
+| Local emulators and AI simulator | allowed (debug builds) | refused |
 | Data | synthetic only | real users |
 | On screen | orange **TEST** ribbon | nothing extra |
 
@@ -22,10 +23,28 @@ data.
 
 ```
 flutter run --flavor qa                    # QA, test projects
-flutter run --flavor qa --dart-define=USE_AUTH_EMULATOR=true --dart-define=USE_FIRESTORE_EMULATOR=true
-                                           # QA against local emulators
+flutter run --flavor qa --dart-define=USE_AUTH_EMULATOR=true --dart-define=USE_FIRESTORE_EMULATOR=true --dart-define=USE_AI_SIMULATOR=true
+                                           # QA against local emulators and a
+                                           # simulated AI (nothing is sent)
+flutter run --flavor qa --dart-define-from-file=config/qa.local.json
+                                           # QA with REAL Gemini (debug):
+                                           # App Check debug token, invoice
+                                           # files kept on the device
 flutter run --flavor prod                  # production (real data!)
 ```
+
+`config/qa.local.json` is git-ignored and exists only on the developer's
+machine:
+
+```
+{ "APP_CHECK_DEBUG_TOKEN": "<uuid registered in App Check>",
+  "USE_DEVICE_FILE_STORE": "true" }
+```
+
+The token lets this debug build pass App Check in the QA project only;
+never commit it. `USE_DEVICE_FILE_STORE` keeps invoice files in the app's
+private folder until QA has a Supabase file service; like the emulator
+switches it is refused in production and in release builds.
 
 `.vscode/launch.json` has the same three configurations. Debug builds log
 one line such as
@@ -54,12 +73,25 @@ The app shows a "CarCare can't start" screen and connects to nothing when:
   different project than the environment expects;
 - a QA build would use the production Firebase project or the production
   Supabase URL;
-- emulators are requested in production or in a release build;
+- emulators or the AI simulator are requested in production or in a
+  release build;
 - the file service URL is not HTTPS.
 
 On Android, a `qa` build without `android/app/src/qa/google-services.json`
 does not build at all (there is no shared default file to fall back to).
 iOS has no flavors and only the production configuration.
+
+## QA project status (14/12/2026)
+
+Done from the CLI: project `carcare-qa-1xr3y` created; Android app
+`com.carcare.car_care.test` registered with the debug-keystore SHA-1 and
+SHA-256; `android/app/src/qa/google-services.json` and
+`lib/firebase_options_qa.dart` generated; `qaFirebaseProjectId` set.
+
+Console steps (see the F7/F8 setup notes): create Firestore (`me-west1`),
+enable Email/Password, AI Logic with the Gemini Developer API, App Check
+(Play Integrity + the debug token), then deploy the rules to QA. Supabase
+QA is still to do.
 
 ## Setting up QA (once)
 

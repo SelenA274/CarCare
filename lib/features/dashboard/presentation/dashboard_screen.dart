@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/brand/car_care_logo.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../assistant/presentation/assistant_screen.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/widgets/account_menu_button.dart';
 import '../../expenses/presentation/vehicle_records_overview.dart';
@@ -24,7 +25,8 @@ import '../../../shared/widgets/result_snack_bar.dart';
 /// Shows the selected active vehicle with a selector when there are
 /// several, or the empty state with "Add vehicle" (GAR-AC-01). The page is a
 /// list of sections, so the empty state never blocks features that do not
-/// need a vehicle. Below the selected vehicle: quick actions (refuel,
+/// need a vehicle (the AI Assistant card is always shown when the build
+/// has an AI service, AI-FR-10). Below the selected vehicle: quick actions (refuel,
 /// expense, maintenance), this month's expenses and fuel consumption.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -80,6 +82,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _openList() => Navigator.of(
     context,
   ).push(VehicleListScreen.route(garage: _garage, services: widget.services));
+
+  void _openAssistant() => Navigator.of(context)
+      .push(AssistantScreen.route(garage: _garage, services: widget.services));
 
   void _openDetails(Vehicle vehicle) => Navigator.of(context).push(
     VehicleDetailsScreen.route(
@@ -139,6 +144,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: _vehicleSection(context),
                 ),
               ),
+              // AI-FR-10: available with or without a vehicle.
+              if (widget.services.assistant != null)
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSpacing.maxContentWidth,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.lg),
+                      child: _AssistantEntry(onOpen: _openAssistant),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -176,6 +194,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
           vehicle: selected,
         ),
       ],
+    );
+  }
+}
+
+/// Entry to the AI Assistant (SCR-02 → SCR-10, AI-FR-10).
+class _AssistantEntry extends StatelessWidget {
+  const _AssistantEntry({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return AppCard(
+      key: const Key('dashboard.assistantCard'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.dashboardAssistantTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.dashboardAssistantBody,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppSecondaryButton(
+            key: const Key('dashboard.assistant'),
+            label: l10n.dashboardOpenAssistant,
+            icon: Icons.chat_outlined,
+            onPressed: onOpen,
+          ),
+        ],
+      ),
     );
   }
 }

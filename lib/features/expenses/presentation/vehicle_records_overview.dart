@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../fuel/presentation/fuel_log_screen.dart';
+import '../../invoices/presentation/invoice_scan_screen.dart';
 import '../../maintenance/presentation/maintenance_flows.dart';
 import '../../maintenance/presentation/maintenance_history_screen.dart';
 import '../../vehicles/application/garage_controller.dart';
@@ -130,6 +131,21 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
             ),
           ],
         ),
+        // Invoice scanning (INV-FR-11), when this build has an AI service.
+        if (widget.services.invoiceScanning != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppSecondaryButton(
+            key: const Key('dashboard.scanInvoice'),
+            label: l10n.dashboardScanInvoice,
+            icon: Icons.document_scanner_outlined,
+            onPressed: () => openInvoiceScan(
+              context,
+              garage: widget.garage,
+              services: widget.services,
+              vehicle: v,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         ListenableBuilder(
           listenable: _records,
