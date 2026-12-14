@@ -189,9 +189,10 @@ class VehicleRecordStore {
   /// mapping as [save]. For writes that span several documents of the
   /// vehicle (e.g. an invoice and the record created from it).
   ///
-  /// [action] gets the transaction and the vehicle's sub-collections by
-  /// name, and returns `null` on success or the [DataFailure] to report
-  /// (the transaction then writes nothing).
+  /// [action] gets the transaction, the vehicle's sub-collections by name
+  /// and the vehicle's data as read in the transaction, and returns `null`
+  /// on success or the [DataFailure] to report (the transaction then
+  /// writes nothing).
   Future<void> runVehicleTransaction({
     required String ownerId,
     required String vehicleId,
@@ -200,6 +201,7 @@ class VehicleRecordStore {
       Transaction tx,
       CollectionReference<Map<String, dynamic>> Function(String collection)
       collectionOf,
+      Map<String, dynamic> vehicle,
     )
     action,
   }) => _run(operation, () async {
@@ -208,10 +210,11 @@ class VehicleRecordStore {
     final failure = await _db.runTransaction<DataFailure?>((tx) async {
       final vehicle = await tx.get(vehicleRef);
       if (!vehicle.exists) return DataFailure.notFound;
-      if (vehicle.data()?['status'] != 'active') {
+      final data = vehicle.data() ?? const <String, dynamic>{};
+      if (data['status'] != 'active') {
         return DataFailure.notAllowedInCurrentState;
       }
-      return action(tx, vehicleRef.collection);
+      return action(tx, vehicleRef.collection, data);
     }, timeout: serverConfirmationTimeout);
     if (failure != null) throw DataException(failure);
   });

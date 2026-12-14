@@ -7,6 +7,7 @@ import '../../../shared/presentation/data_messages.dart';
 import '../../../shared/presentation/record_formats.dart';
 import '../../../shared/widgets/message_banner.dart';
 import '../../../shared/widgets/result_snack_bar.dart';
+import '../../reminders/presentation/reminder_flows.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../domain/maintenance_record.dart';
@@ -88,6 +89,8 @@ Future<void> offerNextServiceReminder(
     key: const Key('maintenance.reminderSaved'),
     message: l10n.nextServiceSaved(l10n.formatDate(dueDate)),
   );
+  // A reminder now exists: the right moment to ask (D6, REM-FR-06).
+  if (context.mounted) await askForNotificationsInContext(context, services);
 }
 
 class _NextServiceDialog extends StatefulWidget {

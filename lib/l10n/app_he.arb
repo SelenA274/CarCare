@@ -1785,5 +1785,385 @@
   "assistantNotEnoughData": "אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.",
   "@assistantNotEnoughData": {
     "description": "No records: nothing is sent (AI-FR-07)"
+  },
+  "remindersTitle": "תזכורות",
+  "@remindersTitle": {
+    "description": "SCR-09 title; dashboard section; vehicle details link"
+  },
+  "remindersTabUpcoming": "קרובות",
+  "@remindersTabUpcoming": {
+    "description": "SCR-09 tab"
+  },
+  "remindersTabOverdue": "באיחור",
+  "@remindersTabOverdue": {
+    "description": "SCR-09 tab"
+  },
+  "remindersTabCompleted": "הושלמו",
+  "@remindersTabCompleted": {
+    "description": "SCR-09 tab"
+  },
+  "remindersTabWithCount": "{label} ({count})",
+  "@remindersTabWithCount": {
+    "description": "Tab label with the number of reminders",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersEmptyUpcomingTitle": "אין תזכורות קרובות",
+  "@remindersEmptyUpcomingTitle": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyUpcomingBody": "תזכורות נוצרות מתאריכי תפוגת הביטוח והרישוי של הרכב, ולאחר רישום טיפול תקופתי.",
+  "@remindersEmptyUpcomingBody": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyOverdueTitle": "אין תזכורות באיחור",
+  "@remindersEmptyOverdueTitle": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyOverdueBody": "תזכורות שתאריכן חלף ולא סומנו כהושלמו יופיעו כאן.",
+  "@remindersEmptyOverdueBody": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyCompletedTitle": "אין תזכורות שהושלמו",
+  "@remindersEmptyCompletedTitle": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyCompletedBody": "תזכורות שסימנת כהושלמו יופיעו כאן.",
+  "@remindersEmptyCompletedBody": {
+    "description": "Empty tab"
+  },
+  "remindersNoVehicle": "אין רכב פעיל. תזכורות מוצגות לרכבים פעילים בלבד.",
+  "@remindersNoVehicle": {
+    "description": "SCR-09 without an active vehicle (D11)"
+  },
+  "reminderTypeInsurance": "חידוש ביטוח",
+  "@reminderTypeInsurance": {
+    "description": "Reminder type"
+  },
+  "reminderTypeLicense": "חידוש רישיון רכב",
+  "@reminderTypeLicense": {
+    "description": "Reminder type"
+  },
+  "reminderTypeNextService": "טיפול תקופתי הבא",
+  "@reminderTypeNextService": {
+    "description": "Reminder type"
+  },
+  "reminderStateUpcoming": "קרובה",
+  "@reminderStateUpcoming": {
+    "description": "Reminder state tag"
+  },
+  "reminderStateOverdue": "באיחור",
+  "@reminderStateOverdue": {
+    "description": "Reminder state tag (never colour only, NFR-07)"
+  },
+  "reminderStateCompleted": "הושלמה",
+  "@reminderStateCompleted": {
+    "description": "Reminder state tag"
+  },
+  "reminderStateDisabled": "מושבתת",
+  "@reminderStateDisabled": {
+    "description": "Reminder state tag: turned off"
+  },
+  "reminderDueOn": "מועד: {date}",
+  "@reminderDueOn": {
+    "description": "Reminder due date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDaysLeft": "{count, plural, =0{היום} =1{מחר} =2{בעוד יומיים} other{בעוד {count} ימים}}",
+  "@reminderDaysLeft": {
+    "description": "Days until the due date",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDaysOverdue": "{count, plural, =1{באיחור של יום} =2{באיחור של יומיים} other{באיחור של {count} ימים}}",
+  "@reminderDaysOverdue": {
+    "description": "Days since the due date",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDetailsTitle": "פרטי תזכורת",
+  "@reminderDetailsTitle": {
+    "description": "Reminder details title"
+  },
+  "reminderVehicleLabel": "רכב",
+  "@reminderVehicleLabel": {
+    "description": "Label"
+  },
+  "reminderDueLabel": "תאריך יעד",
+  "@reminderDueLabel": {
+    "description": "Label"
+  },
+  "reminderStatusLabel": "מצב",
+  "@reminderStatusLabel": {
+    "description": "Label"
+  },
+  "reminderNotificationsLabel": "התראות",
+  "@reminderNotificationsLabel": {
+    "description": "Label"
+  },
+  "reminderNotificationsSchedule": "יום לפני ובמועד, בשעה 09:00",
+  "@reminderNotificationsSchedule": {
+    "description": "How notifications are sent (REM-FR-03)"
+  },
+  "reminderNotificationsNone": "לא נשלחות התראות",
+  "@reminderNotificationsNone": {
+    "description": "Completed, off or overdue reminder"
+  },
+  "reminderOverdueNote": "התאריך חלף והתזכורת לא סומנה כהושלמה. לא יישלחו התראות נוספות.",
+  "@reminderOverdueNote": {
+    "description": "Overdue reminder (REM-FR-07)"
+  },
+  "reminderDisabledNote": "התזכורת מושבתת, ולא יישלחו עבורה התראות.",
+  "@reminderDisabledNote": {
+    "description": "Turned-off reminder"
+  },
+  "reminderFromVehicleNote": "התאריך נלקח מפרטי הרכב. כדי לשנות אותו, יש לערוך את הרכב.",
+  "@reminderFromVehicleNote": {
+    "description": "Insurance or licence reminder"
+  },
+  "reminderMarkDone": "סימון כהושלמה",
+  "@reminderMarkDone": {
+    "description": "Button (REM-FR-05)"
+  },
+  "reminderMarkDoneTitle": "לסמן את התזכורת כהושלמה?",
+  "@reminderMarkDoneTitle": {
+    "description": "Confirmation title"
+  },
+  "reminderMarkDoneBody": "ההתראות לתאריך זה ייפסקו. לאחר החידוש, יש לעדכן את תאריך התפוגה החדש בפרטי הרכב, ותיווצר תזכורת חדשה.",
+  "@reminderMarkDoneBody": {
+    "description": "Confirmation body (insurance or licence, D5)"
+  },
+  "reminderTurnOff": "השבתת התזכורת",
+  "@reminderTurnOff": {
+    "description": "Button (REM-FR-01)"
+  },
+  "reminderTurnOn": "הפעלת התזכורת",
+  "@reminderTurnOn": {
+    "description": "Button"
+  },
+  "reminderCompleted": "התזכורת סומנה כהושלמה",
+  "@reminderCompleted": {
+    "description": "Snack bar"
+  },
+  "reminderTurnedOff": "התזכורת הושבתה. לא יישלחו עבורה התראות.",
+  "@reminderTurnedOff": {
+    "description": "Snack bar"
+  },
+  "reminderTurnedOn": "התזכורת הופעלה",
+  "@reminderTurnedOn": {
+    "description": "Snack bar"
+  },
+  "reminderActionFailed": "השינוי לא נשמר. {reason}",
+  "@reminderActionFailed": {
+    "description": "Failure (REM-FR-11)",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNotFound": "התזכורת אינה קיימת עוד. ייתכן שהתאריך שלה נמחק מפרטי הרכב.",
+  "@reminderNotFound": {
+    "description": "Reminder deleted"
+  },
+  "reminderUnavailable": "התזכורת אינה זמינה. ייתכן שהרכב הועבר לארכיון או נמחק.",
+  "@reminderUnavailable": {
+    "description": "Notification of an unavailable vehicle (D11)"
+  },
+  "reminderLinkedRecordLabel": "רשומת טיפול",
+  "@reminderLinkedRecordLabel": {
+    "description": "Completed next-service reminder"
+  },
+  "reminderOpenRecord": "הצגת רשומת הטיפול",
+  "@reminderOpenRecord": {
+    "description": "Button"
+  },
+  "reminderRecordDeleted": "רשומת הטיפול שנשמרה בהשלמה נמחקה.",
+  "@reminderRecordDeleted": {
+    "description": "D12"
+  },
+  "reminderCompleteServiceTitle": "השלמת טיפול",
+  "@reminderCompleteServiceTitle": {
+    "description": "Maintenance form title when completing a reminder"
+  },
+  "reminderCompleteServiceNote": "פרטי הטיפול יישמרו ביומן הטיפולים, והתזכורת תסומן כהושלמה.",
+  "@reminderCompleteServiceNote": {
+    "description": "Maintenance form note when completing a reminder (REM-FR-05)"
+  },
+  "reminderServiceCompleted": "הטיפול נשמר והתזכורת סומנה כהושלמה",
+  "@reminderServiceCompleted": {
+    "description": "Snack bar (REM-AC-03)"
+  },
+  "notificationsOffBanner": "ההתראות כבויות. התזכורות מוצגות כאן באפליקציה, אך התראות מחוץ לאפליקציה עשויות לא להגיע.",
+  "@notificationsOffBanner": {
+    "description": "Permission declined (REM-FR-06)"
+  },
+  "notificationsAskBanner": "אפשר לקבל התראה יום לפני ובמועד, בשעה 09:00.",
+  "@notificationsAskBanner": {
+    "description": "Permission not asked yet (D6)"
+  },
+  "notificationsAllow": "אישור התראות",
+  "@notificationsAllow": {
+    "description": "Button"
+  },
+  "notificationsOpenSettings": "פתיחת הגדרות ההתראות",
+  "@notificationsOpenSettings": {
+    "description": "Button"
+  },
+  "notificationsPromptTitle": "לקבל התראות על תזכורות?",
+  "@notificationsPromptTitle": {
+    "description": "Explanation before the system dialog (D6)"
+  },
+  "notificationsPromptBody": "CarCare ישלח התראה יום לפני ובמועד, בשעה 09:00. אפשר לשנות זאת בכל עת בהגדרות המכשיר. גם בלי התראות, התזכורות מוצגות באפליקציה.",
+  "@notificationsPromptBody": {
+    "description": "Explanation before the system dialog (D6)"
+  },
+  "notificationsPromptAllow": "המשך",
+  "@notificationsPromptAllow": {
+    "description": "Button"
+  },
+  "notificationsPromptLater": "לא עכשיו",
+  "@notificationsPromptLater": {
+    "description": "Button"
+  },
+  "notificationsDeniedSaved": "התזכורת נשמרה. ההתראות כבויות, ולכן ההתראה עשויה לא להגיע; התזכורת מוצגת באפליקציה.",
+  "@notificationsDeniedSaved": {
+    "description": "REM-AC-04"
+  },
+  "dashboardRemindersEmpty": "אין תזכורות קרובות לרכב זה.",
+  "@dashboardRemindersEmpty": {
+    "description": "Dashboard reminders (REM-FR-09)"
+  },
+  "dashboardRemindersAll": "כל התזכורות",
+  "@dashboardRemindersAll": {
+    "description": "Button"
+  },
+  "notificationChannelName": "תזכורות",
+  "@notificationChannelName": {
+    "description": "Android notification channel name"
+  },
+  "notificationChannelDescription": "תזכורות ביטוח, רישוי וטיפולים",
+  "@notificationChannelDescription": {
+    "description": "Android notification channel description"
+  },
+  "notificationInsuranceTomorrow": "הביטוח מסתיים מחר",
+  "@notificationInsuranceTomorrow": {
+    "description": "Notification title"
+  },
+  "notificationInsuranceToday": "הביטוח מסתיים היום",
+  "@notificationInsuranceToday": {
+    "description": "Notification title"
+  },
+  "notificationLicenseTomorrow": "רישיון הרכב מסתיים מחר",
+  "@notificationLicenseTomorrow": {
+    "description": "Notification title"
+  },
+  "notificationLicenseToday": "רישיון הרכב מסתיים היום",
+  "@notificationLicenseToday": {
+    "description": "Notification title"
+  },
+  "notificationServiceTomorrow": "טיפול תקופתי מתוכנן למחר",
+  "@notificationServiceTomorrow": {
+    "description": "Notification title"
+  },
+  "notificationServiceToday": "טיפול תקופתי מתוכנן להיום",
+  "@notificationServiceToday": {
+    "description": "Notification title"
+  },
+  "notificationBody": "{vehicle} · הקישו לפתיחת התזכורת",
+  "@notificationBody": {
+    "description": "Notification body (no plate, NFR-05)",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTestTitle": "התראת בדיקה {number}",
+  "@notificationTestTitle": {
+    "description": "Debug test switch (D9)",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationTestBody": "תוזמנה לשעה {time}",
+  "@notificationTestBody": {
+    "description": "Debug test switch (D9)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersDebugNotifyNow": "בדיקה: התראה עכשיו",
+  "@remindersDebugNotifyNow": {
+    "description": "Debug menu (D9)"
+  },
+  "remindersDebugSchedule": "בדיקה: 10 התראות, אחת לדקה",
+  "@remindersDebugSchedule": {
+    "description": "Debug menu (D9, G5)"
+  },
+  "remindersDebugScheduled": "תוזמנו 10 התראות בדיקה, הראשונה בשעה {time}",
+  "@remindersDebugScheduled": {
+    "description": "Debug snack bar",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersMoreActions": "פעולות נוספות",
+  "@remindersMoreActions": {
+    "description": "Overflow menu tooltip"
+  },
+  "remindersDebugScheduleNineAm": "בדיקה: 10 התראות מחר, 09:00–09:09",
+  "@remindersDebugScheduleNineAm": {
+    "description": "Debug menu (D9, G5): same scheduling as real reminders, hours ahead"
+  },
+  "exactAlarmsPromptTitle": "לקבל את התזכורות בדיוק בשעה 09:00?",
+  "@exactAlarmsPromptTitle": {
+    "description": "Exact alarms explanation title"
+  },
+  "exactAlarmsPromptBody": "כדי שהתראות התזכורת יגיעו בזמן, יש לאפשר ל-CarCare להגדיר שעונים מעוררים ותזכורות. במסך הבא יש להפעיל את ההרשאה ולחזור לאפליקציה. בלי ההרשאה, Android עלול להציג תזכורות באיחור של עד שעה.",
+  "@exactAlarmsPromptBody": {
+    "description": "Exact alarms explanation, before the system 'Alarms & reminders' screen"
+  },
+  "exactAlarmsPromptAllow": "לפתיחת ההגדרות",
+  "@exactAlarmsPromptAllow": {
+    "description": "Exact alarms explanation: continue to the system screen"
+  },
+  "exactAlarmsBanner": "התזכורות עלולות להגיע באיחור של עד שעה. כדי לקבל אותן בדיוק בשעה 09:00, יש לאפשר שעונים מעוררים ותזכורות.",
+  "@exactAlarmsBanner": {
+    "description": "SCR-09 banner: notifications allowed, exact alarms not"
+  },
+  "exactAlarmsAllow": "לאפשר תזמון מדויק",
+  "@exactAlarmsAllow": {
+    "description": "SCR-09 exact alarms banner action"
+  },
+  "remindersDebugTapTest": "בדיקה: התראה שפותחת תזכורת, בעוד דקה",
+  "@remindersDebugTapTest": {
+    "description": "Debug menu (D9): notification tap test"
+  },
+  "remindersDebugClear": "בדיקה: הסרת התראות הבדיקה",
+  "@remindersDebugClear": {
+    "description": "Debug menu (D9): removes test notifications"
   }
 }

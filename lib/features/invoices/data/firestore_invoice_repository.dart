@@ -116,7 +116,7 @@ class FirestoreInvoiceRepository implements InvoiceRepository {
     ownerId: ownerId,
     vehicleId: vehicleId,
     operation: 'approve',
-    action: (tx, collectionOf) async {
+    action: (tx, collectionOf, _) async {
       final invoiceRef = collectionOf(collection).doc(invoiceId);
       final invoice = await tx.get(invoiceRef);
       if (!invoice.exists) return DataFailure.notFound;

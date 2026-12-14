@@ -1362,4 +1362,303 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get assistantNotEnoughData =>
       'אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.';
+
+  @override
+  String get remindersTitle => 'תזכורות';
+
+  @override
+  String get remindersTabUpcoming => 'קרובות';
+
+  @override
+  String get remindersTabOverdue => 'באיחור';
+
+  @override
+  String get remindersTabCompleted => 'הושלמו';
+
+  @override
+  String remindersTabWithCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get remindersEmptyUpcomingTitle => 'אין תזכורות קרובות';
+
+  @override
+  String get remindersEmptyUpcomingBody =>
+      'תזכורות נוצרות מתאריכי תפוגת הביטוח והרישוי של הרכב, ולאחר רישום טיפול תקופתי.';
+
+  @override
+  String get remindersEmptyOverdueTitle => 'אין תזכורות באיחור';
+
+  @override
+  String get remindersEmptyOverdueBody =>
+      'תזכורות שתאריכן חלף ולא סומנו כהושלמו יופיעו כאן.';
+
+  @override
+  String get remindersEmptyCompletedTitle => 'אין תזכורות שהושלמו';
+
+  @override
+  String get remindersEmptyCompletedBody =>
+      'תזכורות שסימנת כהושלמו יופיעו כאן.';
+
+  @override
+  String get remindersNoVehicle =>
+      'אין רכב פעיל. תזכורות מוצגות לרכבים פעילים בלבד.';
+
+  @override
+  String get reminderTypeInsurance => 'חידוש ביטוח';
+
+  @override
+  String get reminderTypeLicense => 'חידוש רישיון רכב';
+
+  @override
+  String get reminderTypeNextService => 'טיפול תקופתי הבא';
+
+  @override
+  String get reminderStateUpcoming => 'קרובה';
+
+  @override
+  String get reminderStateOverdue => 'באיחור';
+
+  @override
+  String get reminderStateCompleted => 'הושלמה';
+
+  @override
+  String get reminderStateDisabled => 'מושבתת';
+
+  @override
+  String reminderDueOn(String date) {
+    return 'מועד: $date';
+  }
+
+  @override
+  String reminderDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'בעוד $count ימים',
+      two: 'בעוד יומיים',
+      one: 'מחר',
+      zero: 'היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'באיחור של $count ימים',
+      two: 'באיחור של יומיים',
+      one: 'באיחור של יום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderDetailsTitle => 'פרטי תזכורת';
+
+  @override
+  String get reminderVehicleLabel => 'רכב';
+
+  @override
+  String get reminderDueLabel => 'תאריך יעד';
+
+  @override
+  String get reminderStatusLabel => 'מצב';
+
+  @override
+  String get reminderNotificationsLabel => 'התראות';
+
+  @override
+  String get reminderNotificationsSchedule => 'יום לפני ובמועד, בשעה 09:00';
+
+  @override
+  String get reminderNotificationsNone => 'לא נשלחות התראות';
+
+  @override
+  String get reminderOverdueNote =>
+      'התאריך חלף והתזכורת לא סומנה כהושלמה. לא יישלחו התראות נוספות.';
+
+  @override
+  String get reminderDisabledNote => 'התזכורת מושבתת, ולא יישלחו עבורה התראות.';
+
+  @override
+  String get reminderFromVehicleNote =>
+      'התאריך נלקח מפרטי הרכב. כדי לשנות אותו, יש לערוך את הרכב.';
+
+  @override
+  String get reminderMarkDone => 'סימון כהושלמה';
+
+  @override
+  String get reminderMarkDoneTitle => 'לסמן את התזכורת כהושלמה?';
+
+  @override
+  String get reminderMarkDoneBody =>
+      'ההתראות לתאריך זה ייפסקו. לאחר החידוש, יש לעדכן את תאריך התפוגה החדש בפרטי הרכב, ותיווצר תזכורת חדשה.';
+
+  @override
+  String get reminderTurnOff => 'השבתת התזכורת';
+
+  @override
+  String get reminderTurnOn => 'הפעלת התזכורת';
+
+  @override
+  String get reminderCompleted => 'התזכורת סומנה כהושלמה';
+
+  @override
+  String get reminderTurnedOff => 'התזכורת הושבתה. לא יישלחו עבורה התראות.';
+
+  @override
+  String get reminderTurnedOn => 'התזכורת הופעלה';
+
+  @override
+  String reminderActionFailed(String reason) {
+    return 'השינוי לא נשמר. $reason';
+  }
+
+  @override
+  String get reminderNotFound =>
+      'התזכורת אינה קיימת עוד. ייתכן שהתאריך שלה נמחק מפרטי הרכב.';
+
+  @override
+  String get reminderUnavailable =>
+      'התזכורת אינה זמינה. ייתכן שהרכב הועבר לארכיון או נמחק.';
+
+  @override
+  String get reminderLinkedRecordLabel => 'רשומת טיפול';
+
+  @override
+  String get reminderOpenRecord => 'הצגת רשומת הטיפול';
+
+  @override
+  String get reminderRecordDeleted => 'רשומת הטיפול שנשמרה בהשלמה נמחקה.';
+
+  @override
+  String get reminderCompleteServiceTitle => 'השלמת טיפול';
+
+  @override
+  String get reminderCompleteServiceNote =>
+      'פרטי הטיפול יישמרו ביומן הטיפולים, והתזכורת תסומן כהושלמה.';
+
+  @override
+  String get reminderServiceCompleted => 'הטיפול נשמר והתזכורת סומנה כהושלמה';
+
+  @override
+  String get notificationsOffBanner =>
+      'ההתראות כבויות. התזכורות מוצגות כאן באפליקציה, אך התראות מחוץ לאפליקציה עשויות לא להגיע.';
+
+  @override
+  String get notificationsAskBanner =>
+      'אפשר לקבל התראה יום לפני ובמועד, בשעה 09:00.';
+
+  @override
+  String get notificationsAllow => 'אישור התראות';
+
+  @override
+  String get notificationsOpenSettings => 'פתיחת הגדרות ההתראות';
+
+  @override
+  String get notificationsPromptTitle => 'לקבל התראות על תזכורות?';
+
+  @override
+  String get notificationsPromptBody =>
+      'CarCare ישלח התראה יום לפני ובמועד, בשעה 09:00. אפשר לשנות זאת בכל עת בהגדרות המכשיר. גם בלי התראות, התזכורות מוצגות באפליקציה.';
+
+  @override
+  String get notificationsPromptAllow => 'המשך';
+
+  @override
+  String get notificationsPromptLater => 'לא עכשיו';
+
+  @override
+  String get notificationsDeniedSaved =>
+      'התזכורת נשמרה. ההתראות כבויות, ולכן ההתראה עשויה לא להגיע; התזכורת מוצגת באפליקציה.';
+
+  @override
+  String get dashboardRemindersEmpty => 'אין תזכורות קרובות לרכב זה.';
+
+  @override
+  String get dashboardRemindersAll => 'כל התזכורות';
+
+  @override
+  String get notificationChannelName => 'תזכורות';
+
+  @override
+  String get notificationChannelDescription => 'תזכורות ביטוח, רישוי וטיפולים';
+
+  @override
+  String get notificationInsuranceTomorrow => 'הביטוח מסתיים מחר';
+
+  @override
+  String get notificationInsuranceToday => 'הביטוח מסתיים היום';
+
+  @override
+  String get notificationLicenseTomorrow => 'רישיון הרכב מסתיים מחר';
+
+  @override
+  String get notificationLicenseToday => 'רישיון הרכב מסתיים היום';
+
+  @override
+  String get notificationServiceTomorrow => 'טיפול תקופתי מתוכנן למחר';
+
+  @override
+  String get notificationServiceToday => 'טיפול תקופתי מתוכנן להיום';
+
+  @override
+  String notificationBody(String vehicle) {
+    return '$vehicle · הקישו לפתיחת התזכורת';
+  }
+
+  @override
+  String notificationTestTitle(int number) {
+    return 'התראת בדיקה $number';
+  }
+
+  @override
+  String notificationTestBody(String time) {
+    return 'תוזמנה לשעה $time';
+  }
+
+  @override
+  String get remindersDebugNotifyNow => 'בדיקה: התראה עכשיו';
+
+  @override
+  String get remindersDebugSchedule => 'בדיקה: 10 התראות, אחת לדקה';
+
+  @override
+  String remindersDebugScheduled(String time) {
+    return 'תוזמנו 10 התראות בדיקה, הראשונה בשעה $time';
+  }
+
+  @override
+  String get remindersMoreActions => 'פעולות נוספות';
+
+  @override
+  String get remindersDebugScheduleNineAm =>
+      'בדיקה: 10 התראות מחר, 09:00–09:09';
+
+  @override
+  String get exactAlarmsPromptTitle => 'לקבל את התזכורות בדיוק בשעה 09:00?';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'כדי שהתראות התזכורת יגיעו בזמן, יש לאפשר ל-CarCare להגדיר שעונים מעוררים ותזכורות. במסך הבא יש להפעיל את ההרשאה ולחזור לאפליקציה. בלי ההרשאה, Android עלול להציג תזכורות באיחור של עד שעה.';
+
+  @override
+  String get exactAlarmsPromptAllow => 'לפתיחת ההגדרות';
+
+  @override
+  String get exactAlarmsBanner =>
+      'התזכורות עלולות להגיע באיחור של עד שעה. כדי לקבל אותן בדיוק בשעה 09:00, יש לאפשר שעונים מעוררים ותזכורות.';
+
+  @override
+  String get exactAlarmsAllow => 'לאפשר תזמון מדויק';
+
+  @override
+  String get remindersDebugTapTest => 'בדיקה: התראה שפותחת תזכורת, בעוד דקה';
+
+  @override
+  String get remindersDebugClear => 'בדיקה: הסרת התראות הבדיקה';
 }

@@ -36,8 +36,8 @@ abstract interface class MaintenanceRepository {
 }
 
 /// Saves the next-service reminder the user accepts after recording a
-/// periodic service (FR-036, REM-FR-02). Only the reminder record is
-/// created here; listing and notifying belong to Service Reminders (F3).
+/// periodic service (FR-036, REM-FR-02). Listing, completing and
+/// notifying are part of Service Reminders (F6, `ReminderRepository`).
 abstract interface class NextServiceReminderRepository {
   /// Creates the reminder for [recordId] due on [dueDate]. Saving again for
   /// the same record updates the same reminder (no duplicates).

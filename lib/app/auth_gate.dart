@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../features/auth/domain/auth_repository.dart';
@@ -55,7 +57,12 @@ class _AuthGateState extends State<AuthGate> {
         // An auth stream error is treated as signed out: the visitor sees
         // SCR-01 and never data (PRD §4).
         final user = snapshot.hasError ? null : snapshot.data;
-        if (user == null && _wasSignedIn) _closeSignedInRoutes();
+        if (user == null && _wasSignedIn) {
+          _closeSignedInRoutes();
+          // No reminder notification of this account is shown after
+          // sign-out (privacy, REM-FR-11).
+          unawaited(widget.garageServices.notifications?.cancelAll());
+        }
         _wasSignedIn = user != null;
         return user == null
             ? AuthScreen(repository: widget.repository)

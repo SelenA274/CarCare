@@ -25,6 +25,8 @@ import 'features/invoices/application/invoice_scan_controller.dart';
 import 'features/invoices/data/ai_invoice_extractor.dart';
 import 'features/invoices/data/firestore_invoice_repository.dart';
 import 'features/maintenance/data/firestore_maintenance_repository.dart';
+import 'features/reminders/data/firestore_reminder_repository.dart';
+import 'features/reminders/data/local_reminder_notifier.dart';
 import 'features/vehicles/application/garage_services.dart';
 import 'features/vehicles/data/firestore_vehicle_repository.dart';
 import 'shared/ai/ai_service.dart';
@@ -116,6 +118,11 @@ Future<void> main() async {
       ? Locale(_devLocale)
       : CarCareApp.defaultLocale;
 
+  // Reminder notifications (REM-FR-03). Prepares the plugin and the time
+  // zone only: permission is asked in context, never at start (D6).
+  final notifications = LocalReminderNotifier();
+  await notifications.initialize();
+
   final invoices = FirestoreInvoiceRepository();
   final Widget app = CarCareApp(
     authRepository: FirebaseAuthRepository(),
@@ -124,12 +131,13 @@ Future<void> main() async {
       fileStore: fileStore,
       picker: DeviceAttachmentPicker(),
       maintenance: FirestoreMaintenanceRepository(fileStore: fileStore),
-      reminders: FirestoreNextServiceReminderRepository(),
+      reminders: FirestoreReminderRepository(),
       fuel: FirestoreFuelRepository(),
       expenses: FirestoreExpenseRepository(),
       fileOpener: DeviceFileOpener(),
       invoices: invoices,
       assistant: ai == null ? null : AiCarAssistant(ai),
+      notifications: notifications,
       invoiceScanning: ai == null
           ? null
           : InvoiceScanServices(

@@ -18,7 +18,8 @@
 // read-only, no restore), GAR-FR-09 (delete only after marking);
 // Maintenance Log MNT-FR-01/07/08, Fuel Log FUEL-FR-01/02, Expenses
 // EXP-FR-01/02 (owner only, active vehicle, validated fields), FR-036
-// (next-service reminder).
+// (next-service reminder); Service Reminders REM-FR-01/02/04/05/07/10/11
+// (vehicle-date reminders, states, completion with a linked record).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -1657,15 +1658,17 @@ void main() {
       }
     });
 
-    test('an invoice is created pending only, never already approved',
-        () async {
-      expect(
-        (await createInvoice(invoice(status: 'approved', recordId: 'inv1')))
-            .status,
-        403,
-      );
-      expect((await createInvoice(invoice(status: 'rejected'))).status, 403);
-    });
+    test(
+      'an invoice is created pending only, never already approved',
+      () async {
+        expect(
+          (await createInvoice(invoice(status: 'approved', recordId: 'inv1')))
+              .status,
+          403,
+        );
+        expect((await createInvoice(invoice(status: 'rejected'))).status, 403);
+      },
+    );
 
     test('INV-FR-06: confirming creates the record and approves the invoice '
         'in one write', () async {
@@ -1693,8 +1696,10 @@ void main() {
     test('the record has the id of its invoice and no attachment', () async {
       expect((await createInvoice(invoice())).ok, isTrue);
       expect(
-        (await approve(recordId: 'other', recordData: record(id: 'inv1')))
-            .status,
+        (await approve(
+          recordId: 'other',
+          recordData: record(id: 'inv1'),
+        )).status,
         403,
       );
       expect(
@@ -1799,6 +1804,319 @@ void main() {
         (await consent({'invoiceAiConsent': true, 'name': 'Alice'})).status,
         403,
       );
+    });
+  });
+
+  group('Service Reminders (F6, REM §9.1)', () {
+    const base = 'users/alice/vehicles/v1';
+    const insurance = '$base/reminders/insurance';
+    const license = '$base/reminders/license';
+
+    Map<String, Object?> dateReminder(
+      String type,
+      String dueDate, {
+      String status = 'active',
+    }) => {
+      'ownerId': 'alice',
+      'vehicleId': 'v1',
+      'type': type,
+      'dueDate': dueDate,
+      'status': status,
+      'sourceType': 'vehicle',
+      'sourceId': type == 'insurance' ? 'insuranceExpiry' : 'licenseExpiry',
+    };
+
+    Map<String, Object?> vehicleWithDates({
+      String? insuranceExpiry = '2027-03-31',
+      String? licenseExpiry = '2027-06-30',
+    }) => {
+      ..._vehicle(),
+      'insuranceExpiry': insuranceExpiry,
+      'licenseExpiry': licenseExpiry,
+    };
+
+    Map<String, Object?> newVehicleOp(Map<String, Object?> data) => _setOp(
+      _vehiclePath('alice', 'v1'),
+      data,
+      serverTime: const ['createdAt', 'updatedAt'],
+      create: true,
+    );
+
+    Map<String, Object?> vehicleUpdateOp(Map<String, Object?> changes) =>
+        _updateOp(_vehiclePath('alice', 'v1'), changes);
+
+    Future<_Response> commit(List<Map<String, Object?>> writes, {String? as}) =>
+        _commit(writes, auth: as ?? _token('alice'));
+
+    /// The vehicle with both dates and both reminders, as the app saves it.
+    Future<void> seedVehicleWithReminders() async {
+      final r = await commit([
+        newVehicleOp(vehicleWithDates()),
+        _newOp(insurance, dateReminder('insurance', '2027-03-31')),
+        _newOp(license, dateReminder('license', '2027-06-30')),
+      ]);
+      expect(r.ok, isTrue, reason: r.body);
+    }
+
+    Future<int> setStatus(String path, String status) async => (await commit([
+      _updateOp(path, {'status': status}),
+    ])).status;
+
+    test('REM-FR-01: created together with a new vehicle, following its '
+        'dates', () async {
+      await seedVehicleWithReminders();
+      expect((await _get(insurance, auth: _token('alice'))).ok, isTrue);
+    });
+
+    test('REM-FR-01: the due date must be the vehicle date', () async {
+      expect(
+        (await commit([
+          newVehicleOp(vehicleWithDates()),
+          _newOp(insurance, dateReminder('insurance', '2027-04-01')),
+        ])).status,
+        403,
+        reason: 'not the vehicle date',
+      );
+      expect(
+        (await commit([
+          newVehicleOp(vehicleWithDates(insuranceExpiry: null)),
+          _newOp(insurance, dateReminder('insurance', '2027-03-31')),
+        ])).status,
+        403,
+        reason: 'the vehicle has no insurance date',
+      );
+      expect(
+        (await commit([
+          newVehicleOp(vehicleWithDates()),
+          _newOp(insurance, dateReminder('license', '2027-06-30')),
+        ])).status,
+        403,
+        reason: 'type must match the id',
+      );
+      expect(
+        (await commit([
+          newVehicleOp(vehicleWithDates()),
+          _newOp(insurance, {
+            ...dateReminder('insurance', '2027-03-31'),
+            'sourceId': 'licenseExpiry',
+          }),
+        ])).status,
+        403,
+      );
+    });
+
+    test(
+      'REM-FR-01: a new reminder is active and has only its fields',
+      () async {
+        for (final data in [
+          dateReminder('insurance', '2027-03-31', status: 'completed'),
+          dateReminder('insurance', '2027-03-31', status: 'overdue'),
+          {
+            ...dateReminder('insurance', '2027-03-31'),
+            'completedRecordId': 'm1',
+          },
+          {...dateReminder('insurance', '2027-03-31'), 'note': 'x'},
+        ]) {
+          expect(
+            (await commit([
+              newVehicleOp(vehicleWithDates()),
+              _newOp(insurance, data),
+            ])).status,
+            403,
+            reason: '$data',
+          );
+        }
+      },
+    );
+
+    test(
+      'REM-FR-04: a date change moves the reminder in the same write',
+      () async {
+        await seedVehicleWithReminders();
+        expect(
+          (await commit([
+            _updateOp(insurance, {'dueDate': '2027-04-30'}),
+          ])).status,
+          403,
+          reason: 'the vehicle date did not change',
+        );
+        final r = await commit([
+          vehicleUpdateOp({'insuranceExpiry': '2027-04-30'}),
+          _updateOp(insurance, {'dueDate': '2027-04-30'}),
+        ]);
+        expect(r.ok, isTrue, reason: r.body);
+      },
+    );
+
+    test(
+      'REM-FR-01/04: removing the date removes the reminder (only then)',
+      () async {
+        await seedVehicleWithReminders();
+        expect((await _delete(insurance, auth: _token('alice'))).status, 403);
+        final r = await commit([
+          vehicleUpdateOp({'insuranceExpiry': null}),
+          _deleteOp(insurance),
+        ]);
+        expect(r.ok, isTrue, reason: r.body);
+      },
+    );
+
+    test('REM-FR-01/05, D4: allowed state changes', () async {
+      await seedVehicleWithReminders();
+      expect(await setStatus(insurance, 'cancelled'), 200);
+      expect(
+        await setStatus(insurance, 'completed'),
+        403,
+        reason: 'turn it on first',
+      );
+      expect(await setStatus(insurance, 'active'), 200);
+      expect(await setStatus(insurance, 'completed'), 200);
+      expect(
+        await setStatus(insurance, 'active'),
+        403,
+        reason: 'done stays done for the same date',
+      );
+      expect(await setStatus(insurance, 'cancelled'), 403);
+      // A new date starts a new period.
+      final r = await commit([
+        vehicleUpdateOp({'insuranceExpiry': '2028-03-31'}),
+        _updateOp(insurance, {'dueDate': '2028-03-31', 'status': 'active'}),
+      ]);
+      expect(r.ok, isTrue, reason: r.body);
+      expect(
+        (await commit([
+          _updateOp(license, {'status': 'cancelled', 'dueDate': '2027-06-30'}),
+        ])).status,
+        200,
+        reason: 'same date, only the status changes',
+      );
+    });
+
+    test('REM-FR-10: an archived vehicle\'s reminders do not change', () async {
+      await seedVehicleWithReminders();
+      await _setStatus('alice', 'v1', 'archived');
+      expect(await setStatus(insurance, 'cancelled'), 403);
+      expect(await setStatus(insurance, 'completed'), 403);
+      expect((await _delete(insurance, auth: _token('alice'))).status, 403);
+    });
+
+    test('permanent deletion removes the vehicle-date reminders', () async {
+      await seedVehicleWithReminders();
+      await _setStatus('alice', 'v1', 'deleted');
+      final r = await commit([_deleteOp(insurance), _deleteOp(license)]);
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    test('REM-FR-11: only the owner reads or changes reminders', () async {
+      await seedVehicleWithReminders();
+      final bob = _token('bob');
+      expect((await _get(insurance, auth: bob)).status, 403);
+      expect(
+        (await commit([
+          _updateOp(insurance, {'status': 'cancelled'}),
+        ], as: bob)).status,
+        403,
+      );
+    });
+
+    group('next service (REM-FR-02/05)', () {
+      const reminder = '$base/reminders/nextService_m1';
+
+      setUp(() async {
+        // The vehicle exists before its records, as in the app.
+        final v = await commit([newVehicleOp(_vehicle())]);
+        expect(v.ok, isTrue, reason: v.body);
+        final r = await commit([
+          _newOp('$base/maintenance/m1', _maintenanceDoc(vehicleId: 'v1')),
+          _newOp(reminder, _reminderDoc(vehicleId: 'v1', sourceId: 'm1')),
+        ]);
+        expect(r.ok, isTrue, reason: r.body);
+      });
+
+      Map<String, Object?> completion(String recordId) => _updateOp(reminder, {
+        'status': 'completed',
+        'completedRecordId': recordId,
+      });
+
+      test(
+        'REM-AC-03: done together with its new maintenance record',
+        () async {
+          final r = await commit([
+            _newOp('$base/maintenance/m2', _maintenanceDoc(vehicleId: 'v1')),
+            completion('m2'),
+          ]);
+          expect(r.ok, isTrue, reason: r.body);
+          // Done stays done.
+          expect(await setStatus(reminder, 'active'), 403);
+          expect(await setStatus(reminder, 'cancelled'), 403);
+          expect(
+            (await commit([
+              _updateOp(reminder, {'completedRecordId': 'm1'}),
+            ])).status,
+            403,
+          );
+        },
+      );
+
+      test('the linked record must exist, belong to the vehicle and not be '
+          'the source service', () async {
+        expect(
+          (await commit([completion('missing')])).status,
+          403,
+          reason: 'no such record',
+        );
+        expect(
+          (await commit([completion('m1')])).status,
+          403,
+          reason: 'the service the reminder came from',
+        );
+        expect(
+          (await commit([
+            _newOp('$base/maintenance/m2', _maintenanceDoc(vehicleId: 'v1')),
+            _updateOp(reminder, {
+              'status': 'completed',
+              'completedRecordId': '../../v2/maintenance/m2',
+            }),
+          ])).status,
+          403,
+          reason: 'one document id only',
+        );
+        expect(
+          (await commit([
+            _newOp('$base/maintenance/m2', _maintenanceDoc(vehicleId: 'v1')),
+            _updateOp(reminder, {
+              'status': 'completed',
+              'completedRecordId': 'm2',
+              'dueDate': '2027-09-01',
+            }),
+          ])).status,
+          403,
+          reason: 'nothing else changes when completing',
+        );
+      });
+
+      test('turned off and on; never created as done', () async {
+        expect(await setStatus(reminder, 'cancelled'), 200);
+        expect(
+          (await commit([
+            _newOp('$base/maintenance/m2', _maintenanceDoc(vehicleId: 'v1')),
+            completion('m2'),
+          ])).status,
+          403,
+          reason: 'a turned-off reminder is turned on first',
+        );
+        expect(await setStatus(reminder, 'active'), 200);
+        expect(
+          (await commit([
+            _newOp('$base/maintenance/m3', _maintenanceDoc(vehicleId: 'v1')),
+            _newOp('$base/reminders/nextService_m3', {
+              ..._reminderDoc(vehicleId: 'v1', sourceId: 'm3'),
+              'status': 'completed',
+            }),
+          ])).status,
+          403,
+        );
+      });
     });
   });
 

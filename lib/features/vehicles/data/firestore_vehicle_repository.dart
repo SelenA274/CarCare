@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/data/data_failure.dart';
 import '../../../shared/data/firestore_error_mapper.dart';
 import '../../../shared/files/file_store.dart';
+import '../../reminders/data/firestore_reminder_repository.dart';
 import '../domain/vehicle.dart';
 import '../domain/vehicle_repository.dart';
 import '../domain/vehicle_storage_paths.dart';
@@ -23,6 +24,10 @@ import 'vehicle_firestore_mapper.dart';
 /// confirmed it. Without a connection the server read fails at once, so no
 /// write is started that could be queued and applied later, and no "saved"
 /// state is shown for data that was not stored (GAR-NFR-05, GAR-NFR-07).
+///
+/// Saving or editing a vehicle also creates, moves or removes its
+/// insurance and licence reminders in the same transaction (F6,
+/// REM-FR-01/04), so the vehicle and its reminders never disagree.
 ///
 /// Verified on the Android emulator: with a real connection loss
 /// (airplane mode) a transaction fails with `unavailable` and is not
@@ -83,6 +88,15 @@ class FirestoreVehicleRepository implements VehicleRepository {
     );
     final outcome = await _db.runTransaction((tx) async {
       final snapshot = await tx.get(ref);
+      final reminders = await VehicleDateReminderWrites.read(tx, ref);
+      void writeReminders() => VehicleDateReminderWrites.write(
+        tx,
+        vehicleRef: ref,
+        ownerId: ownerId,
+        vehicleId: vehicleId,
+        vehicleData: fields,
+        existing: reminders,
+      );
       if (!snapshot.exists) {
         tx.set(ref, {
           ...fields,
@@ -91,6 +105,7 @@ class FirestoreVehicleRepository implements VehicleRepository {
           VehicleFields.createdAt: FieldValue.serverTimestamp(),
           VehicleFields.updatedAt: FieldValue.serverTimestamp(),
         });
+        writeReminders();
         return _Outcome.done;
       }
       // A retry after an earlier attempt reached the server: save the
@@ -102,6 +117,7 @@ class FirestoreVehicleRepository implements VehicleRepository {
         ...fields,
         VehicleFields.updatedAt: FieldValue.serverTimestamp(),
       });
+      writeReminders();
       return _Outcome.done;
     }, timeout: serverConfirmationTimeout);
     _check(outcome);
@@ -118,6 +134,7 @@ class FirestoreVehicleRepository implements VehicleRepository {
     ownerId,
     vehicleId,
     VehicleFirestoreMapper.detailsToMap(details, imagePath: imagePath),
+    withDateReminders: true,
   );
 
   @override
@@ -138,8 +155,9 @@ class FirestoreVehicleRepository implements VehicleRepository {
     String operation,
     String ownerId,
     String vehicleId,
-    Map<String, Object?> fields,
-  ) => _run(operation, () async {
+    Map<String, Object?> fields, {
+    bool withDateReminders = false,
+  }) => _run(operation, () async {
     final ref = _vehicles(ownerId).doc(vehicleId);
     await _requireServer(ref);
     final outcome = await _db.runTransaction((tx) async {
@@ -148,10 +166,23 @@ class FirestoreVehicleRepository implements VehicleRepository {
       if (_statusOf(snapshot) != VehicleStatus.active) {
         return _Outcome.notAllowed;
       }
+      final reminders = withDateReminders
+          ? await VehicleDateReminderWrites.read(tx, ref)
+          : null;
       tx.update(ref, {
         ...fields,
         VehicleFields.updatedAt: FieldValue.serverTimestamp(),
       });
+      if (reminders != null) {
+        VehicleDateReminderWrites.write(
+          tx,
+          vehicleRef: ref,
+          ownerId: ownerId,
+          vehicleId: vehicleId,
+          vehicleData: fields,
+          existing: reminders,
+        );
+      }
       return _Outcome.done;
     }, timeout: serverConfirmationTimeout);
     _check(outcome);

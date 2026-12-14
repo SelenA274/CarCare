@@ -1375,4 +1375,309 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantNotEnoughData =>
       'There isn\'t enough data for an analysis. Add maintenance records or expenses for this vehicle and try again.';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersTabUpcoming => 'Upcoming';
+
+  @override
+  String get remindersTabOverdue => 'Overdue';
+
+  @override
+  String get remindersTabCompleted => 'Completed';
+
+  @override
+  String remindersTabWithCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get remindersEmptyUpcomingTitle => 'No upcoming reminders';
+
+  @override
+  String get remindersEmptyUpcomingBody =>
+      'Reminders are created from the vehicle\'s insurance and licence expiry dates, and after you log a periodic service.';
+
+  @override
+  String get remindersEmptyOverdueTitle => 'Nothing overdue';
+
+  @override
+  String get remindersEmptyOverdueBody =>
+      'Reminders whose date has passed without being marked as done appear here.';
+
+  @override
+  String get remindersEmptyCompletedTitle => 'No completed reminders';
+
+  @override
+  String get remindersEmptyCompletedBody =>
+      'Reminders you mark as done appear here.';
+
+  @override
+  String get remindersNoVehicle =>
+      'There\'s no active vehicle. Reminders are shown for active vehicles only.';
+
+  @override
+  String get reminderTypeInsurance => 'Insurance renewal';
+
+  @override
+  String get reminderTypeLicense => 'Vehicle licence renewal';
+
+  @override
+  String get reminderTypeNextService => 'Next periodic service';
+
+  @override
+  String get reminderStateUpcoming => 'Upcoming';
+
+  @override
+  String get reminderStateOverdue => 'Overdue';
+
+  @override
+  String get reminderStateCompleted => 'Done';
+
+  @override
+  String get reminderStateDisabled => 'Off';
+
+  @override
+  String reminderDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String reminderDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderDetailsTitle => 'Reminder';
+
+  @override
+  String get reminderVehicleLabel => 'Vehicle';
+
+  @override
+  String get reminderDueLabel => 'Due date';
+
+  @override
+  String get reminderStatusLabel => 'Status';
+
+  @override
+  String get reminderNotificationsLabel => 'Notifications';
+
+  @override
+  String get reminderNotificationsSchedule =>
+      'The day before and on the day, at 09:00';
+
+  @override
+  String get reminderNotificationsNone => 'No notifications are sent';
+
+  @override
+  String get reminderOverdueNote =>
+      'The date has passed and the reminder isn\'t marked as done. No more notifications will be sent.';
+
+  @override
+  String get reminderDisabledNote =>
+      'This reminder is off, so no notifications are sent for it.';
+
+  @override
+  String get reminderFromVehicleNote =>
+      'This date comes from the vehicle details. To change it, edit the vehicle.';
+
+  @override
+  String get reminderMarkDone => 'Mark as done';
+
+  @override
+  String get reminderMarkDoneTitle => 'Mark this reminder as done?';
+
+  @override
+  String get reminderMarkDoneBody =>
+      'Notifications for this date will stop. After you renew, update the new expiry date in the vehicle details and a new reminder will be created.';
+
+  @override
+  String get reminderTurnOff => 'Turn off reminder';
+
+  @override
+  String get reminderTurnOn => 'Turn on reminder';
+
+  @override
+  String get reminderCompleted => 'Reminder marked as done';
+
+  @override
+  String get reminderTurnedOff =>
+      'Reminder turned off. No notifications will be sent for it.';
+
+  @override
+  String get reminderTurnedOn => 'Reminder turned on';
+
+  @override
+  String reminderActionFailed(String reason) {
+    return 'The change wasn\'t saved. $reason';
+  }
+
+  @override
+  String get reminderNotFound =>
+      'This reminder no longer exists. Its date may have been removed from the vehicle details.';
+
+  @override
+  String get reminderUnavailable =>
+      'This reminder isn\'t available. The vehicle may have been archived or deleted.';
+
+  @override
+  String get reminderLinkedRecordLabel => 'Service record';
+
+  @override
+  String get reminderOpenRecord => 'View service record';
+
+  @override
+  String get reminderRecordDeleted =>
+      'The service record saved when it was completed has been deleted.';
+
+  @override
+  String get reminderCompleteServiceTitle => 'Complete service';
+
+  @override
+  String get reminderCompleteServiceNote =>
+      'The service details are saved in the maintenance log and the reminder is marked as done.';
+
+  @override
+  String get reminderServiceCompleted =>
+      'Service saved and reminder marked as done';
+
+  @override
+  String get notificationsOffBanner =>
+      'Notifications are off. Your reminders are shown here in the app, but notifications outside the app may not arrive.';
+
+  @override
+  String get notificationsAskBanner =>
+      'You can get a notification the day before and on the due date, at 09:00.';
+
+  @override
+  String get notificationsAllow => 'Allow notifications';
+
+  @override
+  String get notificationsOpenSettings => 'Open notification settings';
+
+  @override
+  String get notificationsPromptTitle => 'Get reminder notifications?';
+
+  @override
+  String get notificationsPromptBody =>
+      'CarCare will notify you the day before and on the due date, at 09:00. You can change this anytime in the device settings. Without notifications, reminders are still shown in the app.';
+
+  @override
+  String get notificationsPromptAllow => 'Continue';
+
+  @override
+  String get notificationsPromptLater => 'Not now';
+
+  @override
+  String get notificationsDeniedSaved =>
+      'Reminder saved. Notifications are off, so the notification may not arrive; the reminder is shown in the app.';
+
+  @override
+  String get dashboardRemindersEmpty =>
+      'No upcoming reminders for this vehicle.';
+
+  @override
+  String get dashboardRemindersAll => 'All reminders';
+
+  @override
+  String get notificationChannelName => 'Reminders';
+
+  @override
+  String get notificationChannelDescription =>
+      'Insurance, licence and service reminders';
+
+  @override
+  String get notificationInsuranceTomorrow => 'Insurance expires tomorrow';
+
+  @override
+  String get notificationInsuranceToday => 'Insurance expires today';
+
+  @override
+  String get notificationLicenseTomorrow => 'Vehicle licence expires tomorrow';
+
+  @override
+  String get notificationLicenseToday => 'Vehicle licence expires today';
+
+  @override
+  String get notificationServiceTomorrow => 'Periodic service due tomorrow';
+
+  @override
+  String get notificationServiceToday => 'Periodic service due today';
+
+  @override
+  String notificationBody(String vehicle) {
+    return '$vehicle · Tap to open the reminder';
+  }
+
+  @override
+  String notificationTestTitle(int number) {
+    return 'Test notification $number';
+  }
+
+  @override
+  String notificationTestBody(String time) {
+    return 'Scheduled for $time';
+  }
+
+  @override
+  String get remindersDebugNotifyNow => 'Test: notify now';
+
+  @override
+  String get remindersDebugSchedule => 'Test: 10 notifications, one a minute';
+
+  @override
+  String remindersDebugScheduled(String time) {
+    return '10 test notifications scheduled, the first at $time';
+  }
+
+  @override
+  String get remindersMoreActions => 'More actions';
+
+  @override
+  String get remindersDebugScheduleNineAm =>
+      'Test: 10 notifications tomorrow, 09:00–09:09';
+
+  @override
+  String get exactAlarmsPromptTitle => 'Get reminders exactly at 09:00?';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'For reminder notifications to arrive on time, allow CarCare to set alarms and reminders. On the next screen, turn the permission on and return to the app. Without it, Android may show reminders up to an hour late.';
+
+  @override
+  String get exactAlarmsPromptAllow => 'Open settings';
+
+  @override
+  String get exactAlarmsBanner =>
+      'Reminders may arrive up to an hour late. To get them exactly at 09:00, allow alarms and reminders.';
+
+  @override
+  String get exactAlarmsAllow => 'Allow exact timing';
+
+  @override
+  String get remindersDebugTapTest =>
+      'Test: notification that opens a reminder, in a minute';
+
+  @override
+  String get remindersDebugClear => 'Test: remove test notifications';
 }

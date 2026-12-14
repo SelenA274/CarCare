@@ -2453,6 +2453,504 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.'**
   String get assistantNotEnoughData;
+
+  /// SCR-09 title; dashboard section; vehicle details link
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות'**
+  String get remindersTitle;
+
+  /// SCR-09 tab
+  ///
+  /// In he, this message translates to:
+  /// **'קרובות'**
+  String get remindersTabUpcoming;
+
+  /// SCR-09 tab
+  ///
+  /// In he, this message translates to:
+  /// **'באיחור'**
+  String get remindersTabOverdue;
+
+  /// SCR-09 tab
+  ///
+  /// In he, this message translates to:
+  /// **'הושלמו'**
+  String get remindersTabCompleted;
+
+  /// Tab label with the number of reminders
+  ///
+  /// In he, this message translates to:
+  /// **'{label} ({count})'**
+  String remindersTabWithCount(String label, int count);
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות קרובות'**
+  String get remindersEmptyUpcomingTitle;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות נוצרות מתאריכי תפוגת הביטוח והרישוי של הרכב, ולאחר רישום טיפול תקופתי.'**
+  String get remindersEmptyUpcomingBody;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות באיחור'**
+  String get remindersEmptyOverdueTitle;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות שתאריכן חלף ולא סומנו כהושלמו יופיעו כאן.'**
+  String get remindersEmptyOverdueBody;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות שהושלמו'**
+  String get remindersEmptyCompletedTitle;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות שסימנת כהושלמו יופיעו כאן.'**
+  String get remindersEmptyCompletedBody;
+
+  /// SCR-09 without an active vehicle (D11)
+  ///
+  /// In he, this message translates to:
+  /// **'אין רכב פעיל. תזכורות מוצגות לרכבים פעילים בלבד.'**
+  String get remindersNoVehicle;
+
+  /// Reminder type
+  ///
+  /// In he, this message translates to:
+  /// **'חידוש ביטוח'**
+  String get reminderTypeInsurance;
+
+  /// Reminder type
+  ///
+  /// In he, this message translates to:
+  /// **'חידוש רישיון רכב'**
+  String get reminderTypeLicense;
+
+  /// Reminder type
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי הבא'**
+  String get reminderTypeNextService;
+
+  /// Reminder state tag
+  ///
+  /// In he, this message translates to:
+  /// **'קרובה'**
+  String get reminderStateUpcoming;
+
+  /// Reminder state tag (never colour only, NFR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'באיחור'**
+  String get reminderStateOverdue;
+
+  /// Reminder state tag
+  ///
+  /// In he, this message translates to:
+  /// **'הושלמה'**
+  String get reminderStateCompleted;
+
+  /// Reminder state tag: turned off
+  ///
+  /// In he, this message translates to:
+  /// **'מושבתת'**
+  String get reminderStateDisabled;
+
+  /// Reminder due date
+  ///
+  /// In he, this message translates to:
+  /// **'מועד: {date}'**
+  String reminderDueOn(String date);
+
+  /// Days until the due date
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{היום} =1{מחר} =2{בעוד יומיים} other{בעוד {count} ימים}}'**
+  String reminderDaysLeft(int count);
+
+  /// Days since the due date
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{באיחור של יום} =2{באיחור של יומיים} other{באיחור של {count} ימים}}'**
+  String reminderDaysOverdue(int count);
+
+  /// Reminder details title
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי תזכורת'**
+  String get reminderDetailsTitle;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'רכב'**
+  String get reminderVehicleLabel;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'תאריך יעד'**
+  String get reminderDueLabel;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'מצב'**
+  String get reminderStatusLabel;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get reminderNotificationsLabel;
+
+  /// How notifications are sent (REM-FR-03)
+  ///
+  /// In he, this message translates to:
+  /// **'יום לפני ובמועד, בשעה 09:00'**
+  String get reminderNotificationsSchedule;
+
+  /// Completed, off or overdue reminder
+  ///
+  /// In he, this message translates to:
+  /// **'לא נשלחות התראות'**
+  String get reminderNotificationsNone;
+
+  /// Overdue reminder (REM-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'התאריך חלף והתזכורת לא סומנה כהושלמה. לא יישלחו התראות נוספות.'**
+  String get reminderOverdueNote;
+
+  /// Turned-off reminder
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת מושבתת, ולא יישלחו עבורה התראות.'**
+  String get reminderDisabledNote;
+
+  /// Insurance or licence reminder
+  ///
+  /// In he, this message translates to:
+  /// **'התאריך נלקח מפרטי הרכב. כדי לשנות אותו, יש לערוך את הרכב.'**
+  String get reminderFromVehicleNote;
+
+  /// Button (REM-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'סימון כהושלמה'**
+  String get reminderMarkDone;
+
+  /// Confirmation title
+  ///
+  /// In he, this message translates to:
+  /// **'לסמן את התזכורת כהושלמה?'**
+  String get reminderMarkDoneTitle;
+
+  /// Confirmation body (insurance or licence, D5)
+  ///
+  /// In he, this message translates to:
+  /// **'ההתראות לתאריך זה ייפסקו. לאחר החידוש, יש לעדכן את תאריך התפוגה החדש בפרטי הרכב, ותיווצר תזכורת חדשה.'**
+  String get reminderMarkDoneBody;
+
+  /// Button (REM-FR-01)
+  ///
+  /// In he, this message translates to:
+  /// **'השבתת התזכורת'**
+  String get reminderTurnOff;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הפעלת התזכורת'**
+  String get reminderTurnOn;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת סומנה כהושלמה'**
+  String get reminderCompleted;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת הושבתה. לא יישלחו עבורה התראות.'**
+  String get reminderTurnedOff;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת הופעלה'**
+  String get reminderTurnedOn;
+
+  /// Failure (REM-FR-11)
+  ///
+  /// In he, this message translates to:
+  /// **'השינוי לא נשמר. {reason}'**
+  String reminderActionFailed(String reason);
+
+  /// Reminder deleted
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת אינה קיימת עוד. ייתכן שהתאריך שלה נמחק מפרטי הרכב.'**
+  String get reminderNotFound;
+
+  /// Notification of an unavailable vehicle (D11)
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת אינה זמינה. ייתכן שהרכב הועבר לארכיון או נמחק.'**
+  String get reminderUnavailable;
+
+  /// Completed next-service reminder
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת טיפול'**
+  String get reminderLinkedRecordLabel;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת רשומת הטיפול'**
+  String get reminderOpenRecord;
+
+  /// D12
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת הטיפול שנשמרה בהשלמה נמחקה.'**
+  String get reminderRecordDeleted;
+
+  /// Maintenance form title when completing a reminder
+  ///
+  /// In he, this message translates to:
+  /// **'השלמת טיפול'**
+  String get reminderCompleteServiceTitle;
+
+  /// Maintenance form note when completing a reminder (REM-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי הטיפול יישמרו ביומן הטיפולים, והתזכורת תסומן כהושלמה.'**
+  String get reminderCompleteServiceNote;
+
+  /// Snack bar (REM-AC-03)
+  ///
+  /// In he, this message translates to:
+  /// **'הטיפול נשמר והתזכורת סומנה כהושלמה'**
+  String get reminderServiceCompleted;
+
+  /// Permission declined (REM-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'ההתראות כבויות. התזכורות מוצגות כאן באפליקציה, אך התראות מחוץ לאפליקציה עשויות לא להגיע.'**
+  String get notificationsOffBanner;
+
+  /// Permission not asked yet (D6)
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לקבל התראה יום לפני ובמועד, בשעה 09:00.'**
+  String get notificationsAskBanner;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'אישור התראות'**
+  String get notificationsAllow;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת הגדרות ההתראות'**
+  String get notificationsOpenSettings;
+
+  /// Explanation before the system dialog (D6)
+  ///
+  /// In he, this message translates to:
+  /// **'לקבל התראות על תזכורות?'**
+  String get notificationsPromptTitle;
+
+  /// Explanation before the system dialog (D6)
+  ///
+  /// In he, this message translates to:
+  /// **'CarCare ישלח התראה יום לפני ובמועד, בשעה 09:00. אפשר לשנות זאת בכל עת בהגדרות המכשיר. גם בלי התראות, התזכורות מוצגות באפליקציה.'**
+  String get notificationsPromptBody;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'המשך'**
+  String get notificationsPromptAllow;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'לא עכשיו'**
+  String get notificationsPromptLater;
+
+  /// REM-AC-04
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת נשמרה. ההתראות כבויות, ולכן ההתראה עשויה לא להגיע; התזכורת מוצגת באפליקציה.'**
+  String get notificationsDeniedSaved;
+
+  /// Dashboard reminders (REM-FR-09)
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות קרובות לרכב זה.'**
+  String get dashboardRemindersEmpty;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'כל התזכורות'**
+  String get dashboardRemindersAll;
+
+  /// Android notification channel name
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות'**
+  String get notificationChannelName;
+
+  /// Android notification channel description
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות ביטוח, רישוי וטיפולים'**
+  String get notificationChannelDescription;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'הביטוח מסתיים מחר'**
+  String get notificationInsuranceTomorrow;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'הביטוח מסתיים היום'**
+  String get notificationInsuranceToday;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'רישיון הרכב מסתיים מחר'**
+  String get notificationLicenseTomorrow;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'רישיון הרכב מסתיים היום'**
+  String get notificationLicenseToday;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי מתוכנן למחר'**
+  String get notificationServiceTomorrow;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי מתוכנן להיום'**
+  String get notificationServiceToday;
+
+  /// Notification body (no plate, NFR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'{vehicle} · הקישו לפתיחת התזכורת'**
+  String notificationBody(String vehicle);
+
+  /// Debug test switch (D9)
+  ///
+  /// In he, this message translates to:
+  /// **'התראת בדיקה {number}'**
+  String notificationTestTitle(int number);
+
+  /// Debug test switch (D9)
+  ///
+  /// In he, this message translates to:
+  /// **'תוזמנה לשעה {time}'**
+  String notificationTestBody(String time);
+
+  /// Debug menu (D9)
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: התראה עכשיו'**
+  String get remindersDebugNotifyNow;
+
+  /// Debug menu (D9, G5)
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: 10 התראות, אחת לדקה'**
+  String get remindersDebugSchedule;
+
+  /// Debug snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'תוזמנו 10 התראות בדיקה, הראשונה בשעה {time}'**
+  String remindersDebugScheduled(String time);
+
+  /// Overflow menu tooltip
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות נוספות'**
+  String get remindersMoreActions;
+
+  /// Debug menu (D9, G5): same scheduling as real reminders, hours ahead
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: 10 התראות מחר, 09:00–09:09'**
+  String get remindersDebugScheduleNineAm;
+
+  /// Exact alarms explanation title
+  ///
+  /// In he, this message translates to:
+  /// **'לקבל את התזכורות בדיוק בשעה 09:00?'**
+  String get exactAlarmsPromptTitle;
+
+  /// Exact alarms explanation, before the system 'Alarms & reminders' screen
+  ///
+  /// In he, this message translates to:
+  /// **'כדי שהתראות התזכורת יגיעו בזמן, יש לאפשר ל-CarCare להגדיר שעונים מעוררים ותזכורות. במסך הבא יש להפעיל את ההרשאה ולחזור לאפליקציה. בלי ההרשאה, Android עלול להציג תזכורות באיחור של עד שעה.'**
+  String get exactAlarmsPromptBody;
+
+  /// Exact alarms explanation: continue to the system screen
+  ///
+  /// In he, this message translates to:
+  /// **'לפתיחת ההגדרות'**
+  String get exactAlarmsPromptAllow;
+
+  /// SCR-09 banner: notifications allowed, exact alarms not
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורות עלולות להגיע באיחור של עד שעה. כדי לקבל אותן בדיוק בשעה 09:00, יש לאפשר שעונים מעוררים ותזכורות.'**
+  String get exactAlarmsBanner;
+
+  /// SCR-09 exact alarms banner action
+  ///
+  /// In he, this message translates to:
+  /// **'לאפשר תזמון מדויק'**
+  String get exactAlarmsAllow;
+
+  /// Debug menu (D9): notification tap test
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: התראה שפותחת תזכורת, בעוד דקה'**
+  String get remindersDebugTapTest;
+
+  /// Debug menu (D9): removes test notifications
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: הסרת התראות הבדיקה'**
+  String get remindersDebugClear;
 }
 
 class _AppLocalizationsDelegate
