@@ -78,7 +78,7 @@ Principles already established: repository interfaces injected through `CarCareA
 | Project `carcare-f449a`, Android + iOS apps, `firebase_options.dart` | ✅ |
 | Firebase Auth (email/password) | ✅ used |
 | Cloud Firestore | Dependency `cloud_firestore` present but **unused**; **no collections, no data models** |
-| `firestore.rules` | Deny-all, **not deployed** |
+| `firestore.rules` | Deny-all, **not deployed** at Sprint 01 start. Since 2026-12-14 the F1 owner-only rules are deployed to Production (see `docs/f1-my-garage.md`) |
 | Emulators in `firebase.json` | Auth only |
 | Cloud Storage / Functions / Blaze plan | Not available (Spark plan) |
 

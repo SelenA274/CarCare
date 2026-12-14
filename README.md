@@ -99,7 +99,10 @@ Full details: [docs/phase1.md](docs/phase1.md#7-how-to-run).
   when the app is in Hebrew. It's Firebase's hosted page, which states that
   the link has expired or was already used. A new link can be requested from
   "Forgot password?" in the app. A decision on this is pending.
-- **Firestore rules** are in `firestore.rules` (deny all) but **not deployed**.
+- **Firestore rules** in `firestore.rules` (owner-only access to
+  `users/{uid}/vehicles`, everything else denied) are **deployed to Production**
+  (`carcare-f449a`, 2026-12-14). Change them only through that file, then
+  deploy with approval.
 - **Cloud Storage is not set up.** It requires a paid Firebase plan, which the
   team has not enabled.
 - **iOS is configured but not built or tested** (no macOS available).

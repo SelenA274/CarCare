@@ -1,0 +1,6 @@
+# Created by `supabase link` / `supabase start`; machine-specific.
+.temp/
+.branches/
+# Local env files for `supabase functions serve` may hold secrets.
+.env
+.env.*

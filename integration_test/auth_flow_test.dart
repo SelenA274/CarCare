@@ -2,9 +2,16 @@
 // Emulator (decision D6). No real accounts are created and production data
 // is never touched.
 //
-// Run (see docs/phase1.md):
-//   firebase emulators:start --only auth --project carcare-f449a
-//   flutter test integration_test -d <android-emulator-id>
+// Run (see docs/phase1.md). The dashboard reads vehicles after sign-in, so
+// Firestore is pointed at its emulator too and never at the real database:
+// Run against the ISOLATED emulator instance (separate ports; it is
+// started and stopped by the command, and the manual-testing emulator on
+// 9099/8080 is never touched). Note: `flutter test integration_test`
+// installs the app on the device, replacing an installed copy, and
+// uninstalls it afterwards.
+//   firebase emulators:exec --config firebase.isolated.json \
+//     --project carcare-f449a --only auth,firestore \
+//     "flutter test integration_test -d <android-emulator-id>"
 //
 // Traceability: PRD FR-001 / US-01 AC-1, AC-2; FR-002 / AC-3;
 // FR-003 / AC-4; §4; Milestone 1 exit condition.
@@ -13,9 +20,13 @@ import 'dart:io';
 
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
-import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:car_care/features/vehicles/application/garage_services.dart';
+import 'package:car_care/features/vehicles/data/firestore_vehicle_repository.dart';
 import 'package:car_care/firebase_options.dart';
 import 'package:car_care/l10n/app_localizations.dart';
+import 'package:car_care/shared/files/attachment_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -27,8 +38,19 @@ const String _host = String.fromEnvironment(
   'AUTH_EMULATOR_HOST',
   defaultValue: '10.0.2.2',
 );
-const int _port = 9099;
 const String _projectId = 'carcare-f449a';
+
+/// Ports of the ISOLATED emulator instance (firebase.isolated.json). These
+/// tests delete all emulator accounts and data, so they never use the
+/// emulator for manual testing (9099/8080).
+const int _authPort = int.fromEnvironment(
+  'AUTH_EMULATOR_PORT',
+  defaultValue: 9199,
+);
+const int _firestorePort = int.fromEnvironment(
+  'FIRESTORE_EMULATOR_PORT',
+  defaultValue: 8180,
+);
 
 const _email = 'phase1.tester@example.com';
 const _password = 'secret123';
@@ -39,7 +61,9 @@ Future<Map<String, dynamic>> _emulator(String method, String path) async {
   try {
     final request = await client.openUrl(
       method,
-      Uri.parse('http://$_host:$_port/emulator/v1/projects/$_projectId/$path'),
+      Uri.parse(
+        'http://$_host:$_authPort/emulator/v1/projects/$_projectId/$path',
+      ),
     );
     final response = await request.close();
     final body = await response.transform(utf8.decoder).join();
@@ -66,7 +90,11 @@ void main() {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    await FirebaseAuth.instance.useAuthEmulator(_host, _port);
+    await FirebaseAuth.instance.useAuthEmulator(_host, _authPort);
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: false,
+    );
+    FirebaseFirestore.instance.useFirestoreEmulator(_host, _firestorePort);
     he = await AppLocalizations.delegate.load(const Locale('he'));
   });
 
@@ -78,7 +106,14 @@ void main() {
 
   Future<void> startApp(WidgetTester tester) async {
     await tester.pumpWidget(
-      CarCareApp(authRepository: FirebaseAuthRepository()),
+      CarCareApp(
+        authRepository: FirebaseAuthRepository(),
+        garageServices: GarageServices(
+          repository: FirestoreVehicleRepository(fileStore: null),
+          fileStore: null,
+          picker: DeviceAttachmentPicker(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -110,7 +145,7 @@ void main() {
       await startApp(tester);
       await submit(tester, register: true, email: _email, password: _password);
 
-      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(FirebaseAuth.instance.currentUser?.email, _email);
     },
   );
@@ -123,7 +158,7 @@ void main() {
       await submit(tester, register: true, email: _email, password: _password);
 
       expect(find.text(he.errorEmailAlreadyInUse), findsOneWidget);
-      expect(find.byType(DashboardEmptyScreen), findsNothing);
+      expect(find.byType(DashboardScreen), findsNothing);
       expect(FirebaseAuth.instance.currentUser, isNull);
     },
   );
@@ -170,7 +205,7 @@ void main() {
         password: 'wrong-password',
       );
       expect(find.text(he.errorInvalidCredentials), findsOneWidget);
-      expect(find.byType(DashboardEmptyScreen), findsNothing);
+      expect(find.byType(DashboardScreen), findsNothing);
     },
   );
 
@@ -179,7 +214,7 @@ void main() {
     await startApp(tester);
     await submit(tester, register: false, email: _email, password: _password);
 
-    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   testWidgets('AC-4: reset shows the same neutral confirmation for known and '

@@ -71,5 +71,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>CarCare uses the camera to take a photo of your vehicle. This is optional.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CarCare lets you choose a photo of your vehicle from your library. This is optional.</string>
 </dict>
 </plist>

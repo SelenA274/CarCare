@@ -4,7 +4,7 @@
 import 'dart:async';
 
 import 'package:car_care/features/auth/domain/auth_failure.dart';
-import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:car_care/shared/brand/car_care_logo.dart';
 import 'package:flutter/material.dart';
@@ -121,7 +121,7 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(repository.registerCalls, 2);
-    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   testWidgets('KI-2: a repeated server error is shown again, never silently '
@@ -240,12 +240,12 @@ void main() {
   });
 
   testWidgets('successful registration shows SCR-02 empty state with '
-      'a disabled "Add vehicle" (US-01 AC-1, D1)', (tester) async {
+      'an enabled "Add vehicle" (GAR-AC-01)', (tester) async {
     await pumpCarCareApp(tester, repository: repository);
     await switchToRegister(tester);
     await fillAndSubmit(tester, 'noa@example.com', 'secret1');
 
-    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.text(he.dashboardEmptyTitle), findsOneWidget);
     final addVehicle = tester.widget<ButtonStyleButton>(
       find.descendant(
@@ -254,9 +254,7 @@ void main() {
       ),
     );
     expect(find.text(he.dashboardAddVehicle), findsOneWidget);
-    expect(addVehicle.onPressed, isNull);
-    // The disabled state is explained, not only shown (NFR-07).
-    expect(find.text(he.dashboardAddVehicleComingSoon), findsOneWidget);
+    expect(addVehicle.onPressed, isNotNull);
     expect(repository.registerCalls, 1);
   });
 
@@ -270,7 +268,7 @@ void main() {
       await fillAndSubmit(tester, 'noa@example.com', 'secret1');
 
       expect(find.text(he.errorEmailAlreadyInUse), findsOneWidget);
-      expect(find.byType(DashboardEmptyScreen), findsNothing);
+      expect(find.byType(DashboardScreen), findsNothing);
       expect(repository.registeredEmails, hasLength(1));
     },
   );
@@ -297,7 +295,7 @@ void main() {
 
     expect(find.byKey(const Key('auth.error')), findsOneWidget);
     expect(find.text(he.errorInvalidCredentials), findsOneWidget);
-    expect(find.byType(DashboardEmptyScreen), findsNothing);
+    expect(find.byType(DashboardScreen), findsNothing);
   });
 
   testWidgets('no network shows a network message, keeps the form, and the app '
@@ -314,7 +312,7 @@ void main() {
     repository.signInFailure = null;
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   testWidgets('editing a field clears the shown error', (tester) async {
@@ -363,7 +361,7 @@ void main() {
 
       repository.gate!.complete();
       await tester.pumpAndSettle();
-      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     },
   );
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../features/auth/domain/auth_repository.dart';
+import '../features/vehicles/application/garage_services.dart';
 import '../l10n/app_localizations.dart';
 import 'appearance/theme_preference.dart';
 import 'auth_gate.dart';
@@ -13,6 +14,7 @@ class CarCareApp extends StatefulWidget {
   const CarCareApp({
     super.key,
     required this.authRepository,
+    required this.garageServices,
     this.locale = defaultLocale,
     this.themeController,
   });
@@ -24,6 +26,9 @@ class CarCareApp extends StatefulWidget {
   static const Locale defaultLocale = Locale('he');
 
   final AuthRepository authRepository;
+
+  /// Vehicle data, file storage and the image picker (F1 My Garage).
+  final GarageServices garageServices;
 
   /// Interface language. Layout direction follows it automatically:
   /// Hebrew -> RTL, English -> LTR (PRD NFR-17).
@@ -80,7 +85,10 @@ class _CarCareAppState extends State<CarCareApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: AuthGate(repository: widget.authRepository),
+          home: AuthGate(
+            repository: widget.authRepository,
+            garageServices: widget.garageServices,
+          ),
         ),
       ),
     );

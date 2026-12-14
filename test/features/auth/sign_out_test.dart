@@ -7,7 +7,7 @@ import 'package:car_care/features/auth/application/sign_out_controller.dart';
 import 'package:car_care/features/auth/domain/auth_failure.dart';
 import 'package:car_care/features/auth/domain/auth_repository.dart';
 import 'package:car_care/features/auth/presentation/auth_screen.dart';
-import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,7 +104,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('signOut.dialog')), findsNothing);
-      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(repository.signOutCalls, 0);
       expect(repository.currentUser, isNotNull);
     });
@@ -117,7 +117,7 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(repository.signOutCalls, 0);
     });
 
@@ -130,7 +130,7 @@ void main() {
 
       expect(repository.signOutCalls, 1);
       expect(find.byType(AuthScreen), findsOneWidget);
-      expect(find.byType(DashboardEmptyScreen), findsNothing);
+      expect(find.byType(DashboardScreen), findsNothing);
       expect(find.byKey(const Key('signOut.dialog')), findsNothing);
 
       // System back on SCR-01 must not reveal a signed-in screen.
@@ -155,7 +155,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.signInCalls, 1);
-      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(find.byType(AuthScreen), findsNothing);
     });
 
@@ -191,7 +191,7 @@ void main() {
 
       expect(find.byKey(const Key('signOut.error')), findsOneWidget);
       expect(find.text(he.errorUnknown), findsOneWidget);
-      expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     testWidgets('losing the session closes screens pushed above the '

@@ -4,7 +4,7 @@
 import 'package:car_care/app/appearance/theme_preference.dart';
 import 'package:car_care/features/auth/domain/auth_repository.dart';
 import 'package:car_care/features/auth/presentation/forgot_password_screen.dart';
-import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -145,7 +145,7 @@ void main() {
         await tester.tap(find.byKey(const Key('auth.submit')));
         await tester.pumpAndSettle();
         expect(repository.signInCalls, 1);
-        expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+        expect(find.byType(DashboardScreen), findsOneWidget);
       });
     }
   });

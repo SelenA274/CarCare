@@ -2,19 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../features/auth/domain/auth_repository.dart';
 import '../features/auth/presentation/auth_screen.dart';
-import '../features/dashboard/presentation/dashboard_empty_screen.dart';
+import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/vehicles/application/garage_services.dart';
 
 /// Top-level navigation driven by authentication state (PRD Figure 4).
 ///
 /// * Not signed in -> SCR-01. A visitor can only reach SCR-01 (PRD §4).
-/// * Signed in -> SCR-02 empty state (US-01 AC-1).
+/// * Signed in -> SCR-02 for that account (GAR-FR-04).
 ///
 /// The session persisted by Firebase Authentication is restored on start,
 /// so a signed-in user goes straight to SCR-02.
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key, required this.repository});
+  const AuthGate({
+    super.key,
+    required this.repository,
+    required this.garageServices,
+  });
 
   final AuthRepository repository;
+  final GarageServices garageServices;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -53,10 +59,12 @@ class _AuthGateState extends State<AuthGate> {
         _wasSignedIn = user != null;
         return user == null
             ? AuthScreen(repository: widget.repository)
-            : DashboardEmptyScreen(
+            : DashboardScreen(
                 // A new account never reuses the previous account's state.
                 key: ValueKey(user.uid),
                 authRepository: widget.repository,
+                services: widget.garageServices,
+                ownerId: user.uid,
               );
       },
     );

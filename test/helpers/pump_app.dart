@@ -1,10 +1,13 @@
 import 'package:car_care/app/app.dart';
 import 'package:car_care/app/appearance/theme_preference.dart';
+import 'package:car_care/features/vehicles/application/garage_services.dart';
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_files.dart';
+import 'fake_vehicle_repository.dart';
 
 /// Logical phone sizes used by the responsive tests.
 abstract final class PhoneSizes {
@@ -18,10 +21,23 @@ abstract final class PhoneSizes {
   static const Size large = Size(430, 932);
 }
 
-/// Pumps the full [CarCareApp] with a fake repository and settles.
+/// [GarageServices] backed by in-memory fakes.
+GarageServices fakeGarageServices({
+  FakeVehicleRepository? vehicles,
+  FakeFileStore? fileStore,
+  bool withFileStore = true,
+  FakeAttachmentPicker? picker,
+}) => GarageServices(
+  repository: vehicles ?? FakeVehicleRepository(),
+  fileStore: withFileStore ? (fileStore ?? FakeFileStore()) : null,
+  picker: picker ?? FakeAttachmentPicker(),
+);
+
+/// Pumps the full [CarCareApp] with fake repositories and settles.
 Future<void> pumpCarCareApp(
   WidgetTester tester, {
   required FakeAuthRepository repository,
+  GarageServices? garageServices,
   Locale locale = CarCareApp.defaultLocale,
   ThemePreference theme = ThemePreference.light,
   ThemeController? themeController,
@@ -39,6 +55,7 @@ Future<void> pumpCarCareApp(
   await tester.pumpWidget(
     CarCareApp(
       authRepository: repository,
+      garageServices: garageServices ?? fakeGarageServices(),
       locale: locale,
       themeController:
           themeController ??

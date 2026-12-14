@@ -5,9 +5,11 @@ import 'dart:io';
 
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/auth/presentation/auth_screen.dart';
-import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:car_care/features/auth/domain/auth_repository.dart';
 import 'package:car_care/l10n/app_localizations.dart';
+import 'package:car_care/shared/data/data_failure.dart';
+import 'package:car_care/shared/presentation/data_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,6 +38,25 @@ void main() {
         for (final key in _messageKeys(arb)) {
           expect((arb[key] as String).trim(), isNotEmpty, reason: '$file:$key');
         }
+      }
+    });
+
+    test('every data failure has its own message in both languages', () async {
+      for (final locale in const [Locale('he'), Locale('en')]) {
+        final l10n = await l10nFor(locale);
+        final messages = {
+          for (final f in DataFailure.values) f: l10n.dataFailureMessage(f),
+        };
+        expect(
+          messages.values.toSet(),
+          hasLength(DataFailure.values.length),
+          reason: '${locale.languageCode}: messages must be distinct',
+        );
+        expect(
+          messages[DataFailure.storageQuotaExceeded],
+          contains('100'),
+          reason: '${locale.languageCode}: quota message names the limit',
+        );
       }
     });
 
@@ -96,7 +117,7 @@ void main() {
         addTearDown(repository.dispose);
         await pumpCarCareApp(tester, repository: repository, locale: locale);
 
-        final context = tester.element(find.byType(DashboardEmptyScreen));
+        final context = tester.element(find.byType(DashboardScreen));
         expect(Directionality.of(context), direction);
         expect(find.text(l10n.dashboardAddVehicle), findsOneWidget);
       });

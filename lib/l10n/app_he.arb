@@ -131,7 +131,7 @@
   },
   "dashboardEmptyTitle": "עדיין אין רכבים",
   "@dashboardEmptyTitle": {
-    "description": "SCR-02 empty state heading (US-01 AC-1)."
+    "description": "SCR-02 empty state heading when the user has no vehicle (GAR-AC-01)."
   },
   "dashboardEmptyBody": "כאן יוצגו פרטי הרכב שלך. כדי להתחיל, יש להוסיף רכב.",
   "@dashboardEmptyBody": {
@@ -139,7 +139,7 @@
   },
   "dashboardAddVehicle": "הוספת רכב",
   "@dashboardAddVehicle": {
-    "description": "SCR-02 empty-state action (US-01 AC-1). Disabled in Phase 1 (D1)."
+    "description": "Opens SCR-04 to add a vehicle (GAR-FR-04, GAR-AC-01)."
   },
   "authSignInTitle": "ברוכים השבים",
   "@authSignInTitle": {
@@ -160,10 +160,6 @@
   "resetBackToSignIn": "חזרה לכניסה",
   "@resetBackToSignIn": {
     "description": "Returns from the password-reset screen to SCR-01."
-  },
-  "dashboardAddVehicleComingSoon": "הוספת רכב תהיה זמינה בקרוב.",
-  "@dashboardAddVehicleComingSoon": {
-    "description": "Explains why \"Add vehicle\" is disabled in Phase 1 (D1)."
   },
   "appearanceSystem": "לפי המכשיר",
   "@appearanceSystem": {
@@ -209,5 +205,416 @@
   "signOutConfirm": "התנתקות",
   "@signOutConfirm": {
     "description": "Confirms sign-out."
+  },
+  "commonRetry": "ניסיון חוזר",
+  "@commonRetry": {
+    "description": "Retries a failed operation."
+  },
+  "commonCancel": "ביטול",
+  "@commonCancel": {
+    "description": "Closes a dialog or form without changes."
+  },
+  "commonClose": "סגירה",
+  "@commonClose": {
+    "description": "Closes a dialog."
+  },
+  "dashboardMyVehicles": "הרכבים שלי",
+  "@dashboardMyVehicles": {
+    "description": "App-bar action and title of SCR-03 (vehicle list)."
+  },
+  "dashboardSelectedVehicle": "רכב נבחר",
+  "@dashboardSelectedVehicle": {
+    "description": "Label of the dashboard vehicle selector (GAR-FR-04)."
+  },
+  "dashboardVehicleDetails": "לפרטי הרכב",
+  "@dashboardVehicleDetails": {
+    "description": "Opens SCR-05 for the selected vehicle."
+  },
+  "dashboardNoActiveTitle": "אין רכבים פעילים",
+  "@dashboardNoActiveTitle": {
+    "description": "Dashboard empty state when every vehicle is archived."
+  },
+  "garageLoading": "טוען את הרכבים",
+  "@garageLoading": {
+    "description": "Screen-reader label while vehicles load."
+  },
+  "garageLoadFailed": "לא ניתן לטעון את הרכבים. {reason}",
+  "@garageLoadFailed": {
+    "description": "Vehicles failed to load. {reason} is a data-failure message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "garageTabActive": "פעילים",
+  "@garageTabActive": {
+    "description": "SCR-03 tab of active vehicles (GAR-FR-03)."
+  },
+  "garageTabArchived": "ארכיון",
+  "@garageTabArchived": {
+    "description": "SCR-03 tab of archived vehicles (GAR-FR-03)."
+  },
+  "garageEmptyActiveBody": "רכבים שיתווספו יופיעו כאן.",
+  "@garageEmptyActiveBody": {
+    "description": "Empty Active tab."
+  },
+  "garageEmptyArchivedTitle": "אין רכבים בארכיון",
+  "@garageEmptyArchivedTitle": {
+    "description": "Empty Archive tab title."
+  },
+  "garageEmptyArchivedBody": "רכבים שיועברו לארכיון יופיעו כאן, יחד עם ההיסטוריה שלהם.",
+  "@garageEmptyArchivedBody": {
+    "description": "Empty Archive tab text (GAR-FR-08)."
+  },
+  "vehicleMenuTooltip": "פעולות עבור {name}",
+  "@vehicleMenuTooltip": {
+    "description": "Tooltip and screen-reader label of a vehicle's menu.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleActionEdit": "עריכה",
+  "@vehicleActionEdit": {
+    "description": "Vehicle action: edit (SCR-04)."
+  },
+  "vehicleActionArchive": "העברה לארכיון",
+  "@vehicleActionArchive": {
+    "description": "Vehicle action: archive (GAR-FR-08)."
+  },
+  "vehicleActionDelete": "מחיקה לצמיתות",
+  "@vehicleActionDelete": {
+    "description": "Vehicle action: permanent deletion (GAR-FR-09)."
+  },
+  "vehicleActionUpdateOdometer": "עדכון קילומטראז׳",
+  "@vehicleActionUpdateOdometer": {
+    "description": "Vehicle action: manual odometer update (GAR-FR-06)."
+  },
+  "vehicleArchivedBadge": "בארכיון",
+  "@vehicleArchivedBadge": {
+    "description": "Status label of an archived vehicle."
+  },
+  "vehicleFormAddTitle": "הוספת רכב",
+  "@vehicleFormAddTitle": {
+    "description": "SCR-04 title when adding."
+  },
+  "vehicleFormEditTitle": "עריכת רכב",
+  "@vehicleFormEditTitle": {
+    "description": "SCR-04 title when editing."
+  },
+  "vehicleFormRequiredNote": "שדות המסומנים ב-* הם שדות חובה.",
+  "@vehicleFormRequiredNote": {
+    "description": "SCR-04: required fields are marked in advance (GAR-FR-02)."
+  },
+  "vehicleFormSave": "שמירה",
+  "@vehicleFormSave": {
+    "description": "SCR-04 save button."
+  },
+  "vehicleFormSaving": "שומר, נא להמתין",
+  "@vehicleFormSaving": {
+    "description": "Screen-reader label while saving."
+  },
+  "vehicleMakeLabel": "יצרן",
+  "@vehicleMakeLabel": {
+    "description": "Vehicle make (required)."
+  },
+  "vehicleModelLabel": "דגם",
+  "@vehicleModelLabel": {
+    "description": "Vehicle model (required)."
+  },
+  "vehicleYearLabel": "שנת ייצור",
+  "@vehicleYearLabel": {
+    "description": "Year of manufacture (required)."
+  },
+  "vehicleLicensePlateLabel": "מספר רישוי",
+  "@vehicleLicensePlateLabel": {
+    "description": "Licence plate (optional)."
+  },
+  "vehicleOdometerLabel": "קילומטראז׳ (ק״מ)",
+  "@vehicleOdometerLabel": {
+    "description": "Odometer reading in km (optional)."
+  },
+  "vehicleFuelTypeLabel": "סוג דלק",
+  "@vehicleFuelTypeLabel": {
+    "description": "Fuel type (optional)."
+  },
+  "vehicleInsuranceExpiryLabel": "תוקף ביטוח",
+  "@vehicleInsuranceExpiryLabel": {
+    "description": "Insurance expiry date (optional)."
+  },
+  "vehicleLicenseExpiryLabel": "תוקף רישיון רכב",
+  "@vehicleLicenseExpiryLabel": {
+    "description": "Vehicle licence expiry date (optional)."
+  },
+  "vehicleNotSpecified": "לא צוין",
+  "@vehicleNotSpecified": {
+    "description": "Shown for an empty optional value."
+  },
+  "vehicleDateClear": "ניקוי התאריך",
+  "@vehicleDateClear": {
+    "description": "Tooltip of the button that clears a date."
+  },
+  "vehicleOdometerValue": "{value} ק״מ",
+  "@vehicleOdometerValue": {
+    "description": "Odometer with unit. {value} is already formatted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelTypePetrol": "בנזין",
+  "@fuelTypePetrol": {
+    "description": "Fuel type."
+  },
+  "fuelTypeDiesel": "דיזל",
+  "@fuelTypeDiesel": {
+    "description": "Fuel type."
+  },
+  "fuelTypeHybrid": "היברידי",
+  "@fuelTypeHybrid": {
+    "description": "Fuel type."
+  },
+  "fuelTypeElectric": "חשמלי",
+  "@fuelTypeElectric": {
+    "description": "Fuel type."
+  },
+  "vehicleMakeRequired": "יש להזין יצרן",
+  "@vehicleMakeRequired": {
+    "description": "Validation: make missing (GAR-AC-03)."
+  },
+  "vehicleModelRequired": "יש להזין דגם",
+  "@vehicleModelRequired": {
+    "description": "Validation: model missing (GAR-AC-03)."
+  },
+  "vehicleYearRequired": "יש להזין שנת ייצור",
+  "@vehicleYearRequired": {
+    "description": "Validation: year missing (GAR-AC-03)."
+  },
+  "vehicleYearInvalid": "יש להזין שנה בת 4 ספרות",
+  "@vehicleYearInvalid": {
+    "description": "Validation: year is not a 4-digit number."
+  },
+  "vehicleOdometerInvalid": "יש להזין מספר שלם",
+  "@vehicleOdometerInvalid": {
+    "description": "Validation: odometer is not a whole number."
+  },
+  "vehicleOdometerNegative": "הקילומטראז׳ לא יכול להיות שלילי",
+  "@vehicleOdometerNegative": {
+    "description": "Validation: negative odometer (GAR-AC-05)."
+  },
+  "vehicleSaveFailed": "הרכב לא נשמר. {reason} הפרטים שהוזנו נשארו בטופס.",
+  "@vehicleSaveFailed": {
+    "description": "Save failed; nothing was saved and the form is kept (GAR-AC-10).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleImageUploadFailed": "התמונה לא הועלתה, ולכן הרכב לא נשמר. {reason} אפשר לנסות שוב, או להסיר את התמונה ולשמור בלעדיה.",
+  "@vehicleImageUploadFailed": {
+    "description": "Image upload failed during save (GAR-AC-06).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleSaved": "הרכב נשמר",
+  "@vehicleSaved": {
+    "description": "Shown after the server confirmed the save."
+  },
+  "vehicleImageLabel": "תמונה (לא חובה)",
+  "@vehicleImageLabel": {
+    "description": "SCR-04 image section title (GAR-FR-07)."
+  },
+  "vehicleImageHint": "JPG או PNG, עד 10MB.",
+  "@vehicleImageHint": {
+    "description": "Allowed image types and size (NFR-16)."
+  },
+  "vehicleImageTakePhoto": "צילום",
+  "@vehicleImageTakePhoto": {
+    "description": "Takes a photo with the camera."
+  },
+  "vehicleImageChooseFromGallery": "בחירה מהגלריה",
+  "@vehicleImageChooseFromGallery": {
+    "description": "Chooses a photo from the gallery."
+  },
+  "vehicleImageRemoveSelected": "הסרת התמונה שנבחרה",
+  "@vehicleImageRemoveSelected": {
+    "description": "Drops the newly chosen photo before saving."
+  },
+  "vehicleImagePending": "התמונה החדשה תישמר יחד עם הרכב.",
+  "@vehicleImagePending": {
+    "description": "Explains that a chosen photo is not saved yet."
+  },
+  "vehicleImageUnavailable": "תמונות אינן זמינות בגרסה זו של האפליקציה, כי אחסון הקבצים לא הוגדר. אפשר לשמור את הרכב בלי תמונה.",
+  "@vehicleImageUnavailable": {
+    "description": "File storage is not configured in this build."
+  },
+  "vehicleImageSemantics": "תמונה של {name}",
+  "@vehicleImageSemantics": {
+    "description": "Screen-reader label of a vehicle photo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleImageLoadFailed": "לא ניתן להציג את התמונה.",
+  "@vehicleImageLoadFailed": {
+    "description": "A saved vehicle photo failed to load."
+  },
+  "vehicleArchivedNotice": "הרכב נמצא בארכיון. הפרטים וההיסטוריה שלו נשמרים, ואי אפשר לערוך אותו.",
+  "@vehicleArchivedNotice": {
+    "description": "SCR-05 notice for an archived vehicle."
+  },
+  "vehicleDetailsSection": "פרטי הרכב",
+  "@vehicleDetailsSection": {
+    "description": "SCR-05 section title."
+  },
+  "vehicleDatesSection": "תאריכים חשובים",
+  "@vehicleDatesSection": {
+    "description": "SCR-05 section title (GAR-FR-05)."
+  },
+  "vehicleUnavailable": "הרכב כבר אינו זמין. ייתכן שנמחק.",
+  "@vehicleUnavailable": {
+    "description": "SCR-05 when the vehicle disappeared."
+  },
+  "archiveDialogTitle": "להעביר את {name} לארכיון?",
+  "@archiveDialogTitle": {
+    "description": "Archive confirmation title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveDialogBody": "הרכב יעבור ללשונית הארכיון, והפרטים וההיסטוריה שלו יישמרו. רכב בארכיון אינו ניתן לעריכה ולא יקבל תזכורות פעילות. בגרסה זו אי אפשר להחזיר רכב מהארכיון.",
+  "@archiveDialogBody": {
+    "description": "Archive confirmation text (GAR-FR-08)."
+  },
+  "archiveConfirm": "העברה לארכיון",
+  "@archiveConfirm": {
+    "description": "Confirms archiving."
+  },
+  "archiveDone": "הרכב הועבר לארכיון",
+  "@archiveDone": {
+    "description": "Shown after archiving was confirmed by the server."
+  },
+  "archiveFailed": "הרכב לא הועבר לארכיון. {reason}",
+  "@archiveFailed": {
+    "description": "Archiving failed.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDialogTitle": "למחוק את {name} לצמיתות?",
+  "@deleteDialogTitle": {
+    "description": "Permanent-deletion confirmation title (GAR-FR-09).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDialogBody": "הרכב וכל הנתונים המשויכים אליו יימחקו לצמיתות, כולל התמונה וכל רשומה שנשמרה עבורו. אי אפשר לבטל את המחיקה. כדי לשמור את ההיסטוריה, אפשר להעביר את הרכב לארכיון במקום זאת.",
+  "@deleteDialogBody": {
+    "description": "Explains the deletion policy before confirmation (GAR-FR-09, GAR-AC-08)."
+  },
+  "deleteConfirm": "מחיקה לצמיתות",
+  "@deleteConfirm": {
+    "description": "Confirms permanent deletion."
+  },
+  "deleteInProgress": "מוחק את הרכב ואת הנתונים שלו…",
+  "@deleteInProgress": {
+    "description": "Shown while deletion runs."
+  },
+  "deleteDone": "הרכב נמחק",
+  "@deleteDone": {
+    "description": "Shown only after the deletion completed."
+  },
+  "deleteFailedTitle": "המחיקה לא הושלמה",
+  "@deleteFailedTitle": {
+    "description": "Title when deletion failed part-way."
+  },
+  "deleteFailedBody": "{reason} אפשר לנסות שוב עכשיו. אם הרכב כבר הוסתר, המחיקה תושלם גם בפעם הבאה שהאפליקציה תיפתח.",
+  "@deleteFailedBody": {
+    "description": "Deletion failed; it can be retried and resumes automatically.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerDialogSave": "עדכון",
+  "@odometerDialogSave": {
+    "description": "Saves the new odometer value."
+  },
+  "odometerUpdated": "הקילומטראז׳ עודכן",
+  "@odometerUpdated": {
+    "description": "Shown after the odometer update was confirmed."
+  },
+  "odometerUpdateFailed": "הקילומטראז׳ לא עודכן. {reason}",
+  "@odometerUpdateFailed": {
+    "description": "Odometer update failed.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dataErrorNetwork": "לא התקבל אישור מהשרת. נא לבדוק את החיבור לאינטרנט ולנסות שוב.",
+  "@dataErrorNetwork": {
+    "description": "Network failure or no server confirmation in time (GAR-NFR-07)."
+  },
+  "dataErrorPermission": "אין הרשאה לפעולה זו. נא להתחבר מחדש ולנסות שוב.",
+  "@dataErrorPermission": {
+    "description": "Server denied access (GAR-AC-09)."
+  },
+  "dataErrorNotFound": "הרכב כבר לא קיים. ייתכן שנמחק במכשיר אחר.",
+  "@dataErrorNotFound": {
+    "description": "Record not found."
+  },
+  "dataErrorNotAllowed": "אי אפשר לשנות רכב שנמצא בארכיון.",
+  "@dataErrorNotAllowed": {
+    "description": "Change rejected because the vehicle is archived."
+  },
+  "dataErrorFileTooLarge": "הקובץ גדול מ-10MB. נא לבחור קובץ קטן יותר.",
+  "@dataErrorFileTooLarge": {
+    "description": "File above the NFR-16 limit."
+  },
+  "dataErrorUnsupportedFile": "סוג הקובץ אינו נתמך. אפשר לבחור תמונת JPG או PNG.",
+  "@dataErrorUnsupportedFile": {
+    "description": "File type not allowed (NFR-16)."
+  },
+  "dataErrorCamera": "אין גישה למצלמה. אפשר לבחור תמונה מהגלריה או להמשיך בלי תמונה.",
+  "@dataErrorCamera": {
+    "description": "Camera permission denied or no camera (GAR-FR-07, §9.3)."
+  },
+  "dataErrorGallery": "אין גישה לתמונות במכשיר. אפשר לאשר גישה בהגדרות המכשיר, או להמשיך בלי תמונה.",
+  "@dataErrorGallery": {
+    "description": "Photo-library permission denied (§9.3)."
+  },
+  "dataErrorFileStorage": "שמירת קבצים אינה זמינה כרגע.",
+  "@dataErrorFileStorage": {
+    "description": "File storage not configured or unreachable."
+  },
+  "dataErrorStorageQuota": "נפח האחסון שלך מלא (100MB). נא למחוק תמונות או רכבים שכבר אינם נחוצים ולנסות שוב.",
+  "@dataErrorStorageQuota": {
+    "description": "Upload rejected because the user's total file storage (100 MB) is full."
+  },
+  "configurationErrorTitle": "לא ניתן להפעיל את CarCare",
+  "@configurationErrorTitle": {
+    "description": "Title of the screen shown when the build's environment configuration is missing or inconsistent; the app then refuses to start."
+  },
+  "configurationErrorMessage": "גרסה זו של האפליקציה אינה מוגדרת כראוי, ולכן היא לא תתחבר לשרת. נא להתקין את הגרסה הרשמית של האפליקציה.",
+  "@configurationErrorMessage": {
+    "description": "Body of the configuration error screen. No technical details for end users."
   }
 }

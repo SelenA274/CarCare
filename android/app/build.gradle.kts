@@ -32,6 +32,31 @@ android {
         versionName = flutter.versionName
     }
 
+    // Environments (docs/environments.md). The flavor selects both the
+    // Firebase project (src/<flavor>/google-services.json) and, through
+    // Flutter's `appFlavor`, the app's environment definition
+    // (lib/app/environment/). There is no default: a build must name one.
+    // ("test…" cannot be a flavor name in Android Gradle, hence "qa".)
+    // Needed for the per-flavor launcher name (resValue below).
+    buildFeatures {
+        resValues = true
+    }
+    flavorDimensions += "environment"
+    productFlavors {
+        create("qa") {
+            dimension = "environment"
+            // A separate app: never replaces or shares data with production.
+            applicationIdSuffix = ".test"
+            resValue("string", "app_name", "CarCare TEST")
+        }
+        create("prod") {
+            dimension = "environment"
+            // Production keeps applicationId com.carcare.car_care and its
+            // existing launcher name.
+            resValue("string", "app_name", "car_care")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

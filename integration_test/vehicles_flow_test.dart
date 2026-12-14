@@ -1,0 +1,326 @@
+// End-to-end tests of F1 My Garage against LOCAL Firebase emulators.
+// No real account or production data is
+// touched. File storage is not configured in these runs (Supabase is not
+// part of the local setup), so images are covered by unit/widget tests.
+//
+// Run against the ISOLATED emulator instance (separate ports; it is
+// started and stopped by the command, and the manual-testing emulator on
+// 9099/8080 is never touched). Note: `flutter test integration_test`
+// installs the app on the device, replacing an installed copy, and
+// uninstalls it afterwards.
+//   firebase emulators:exec --config firebase.isolated.json \
+//     --project carcare-f449a --only auth,firestore \
+//     "flutter test integration_test -d <android-emulator-id>"
+//
+// Traceability: GAR-AC-01, AC-02, AC-07, AC-08, AC-09, AC-10 (no queued
+// write offline), AC-11 (new session), AC-12.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:car_care/app/app.dart';
+import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
+import 'package:car_care/features/vehicles/application/garage_services.dart';
+import 'package:car_care/features/vehicles/data/firestore_vehicle_repository.dart';
+import 'package:car_care/features/vehicles/domain/vehicle.dart';
+import 'package:car_care/shared/data/data_failure.dart';
+import 'package:car_care/shared/files/attachment_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:car_care/firebase_options.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+const String _host = String.fromEnvironment(
+  'AUTH_EMULATOR_HOST',
+  defaultValue: '10.0.2.2',
+);
+const String _projectId = 'carcare-f449a';
+
+/// Ports of the ISOLATED emulator instance (firebase.isolated.json). These
+/// tests delete all emulator accounts and data, so they never use the
+/// emulator for manual testing (9099/8080).
+const int _authPort = int.fromEnvironment(
+  'AUTH_EMULATOR_PORT',
+  defaultValue: 9199,
+);
+const int _firestorePort = int.fromEnvironment(
+  'FIRESTORE_EMULATOR_PORT',
+  defaultValue: 8180,
+);
+
+/// Emulator REST calls (test setup only).
+Future<void> _resetEmulators() async {
+  final client = HttpClient();
+  try {
+    for (final url in [
+      'http://$_host:$_authPort/emulator/v1/projects/$_projectId/accounts',
+      'http://$_host:$_firestorePort/emulator/v1/projects/$_projectId/databases/(default)/documents',
+    ]) {
+      final response = await (await client.deleteUrl(Uri.parse(url))).close();
+      await response.transform(utf8.decoder).join();
+      expect(response.statusCode, 200, reason: url);
+    }
+  } finally {
+    client.close();
+  }
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  late FirestoreVehicleRepository repository;
+
+  setUpAll(() async {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    await FirebaseAuth.instance.useAuthEmulator(_host, _authPort);
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: false,
+    );
+    FirebaseFirestore.instance.useFirestoreEmulator(_host, _firestorePort);
+    repository = FirestoreVehicleRepository(fileStore: null);
+  });
+
+  Future<String> signUp(String email) async {
+    final credential = await FirebaseAuth.instance
+        .createUserWithEmailAndPassword(email: email, password: 'secret123');
+    return credential.user!.uid;
+  }
+
+  Future<void> startApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      CarCareApp(
+        authRepository: FirebaseAuthRepository(),
+        garageServices: GarageServices(
+          repository: repository,
+          fileStore: null,
+          picker: DeviceAttachmentPicker(),
+        ),
+      ),
+    );
+    await settle(tester);
+  }
+
+  CollectionReference<Map<String, dynamic>> vehiclesOf(String uid) =>
+      FirebaseFirestore.instance.collection('users/$uid/vehicles');
+
+  testWidgets('add, edit, archive and delete a vehicle through the app', (
+    tester,
+  ) async {
+    await FirebaseAuth.instance.signOut();
+    await _resetEmulators();
+    final uid = await signUp('garage.owner@example.com');
+    await startApp(tester);
+
+    // AC-01: empty state.
+    expect(find.byKey(const Key('dashboard.emptyState')), findsOneWidget);
+
+    // AC-02: add with the required fields only.
+    await tapAndSettle(tester, find.byKey(const Key('dashboard.addVehicle')));
+    await tester.enterText(find.byKey(const Key('vehicleForm.make')), 'Toyota');
+    await tester.enterText(
+      find.byKey(const Key('vehicleForm.model')),
+      'Corolla',
+    );
+    await tester.enterText(find.byKey(const Key('vehicleForm.year')), '2020');
+    await tester.enterText(
+      find.byKey(const Key('vehicleForm.odometer')),
+      '54000',
+    );
+    await tapAndSettle(tester, find.byKey(const Key('vehicleForm.save')));
+    expect(find.text('Toyota Corolla'), findsOneWidget);
+
+    var docs = (await vehiclesOf(uid).get()).docs;
+    expect(docs, hasLength(1));
+    final id = docs.single.id;
+    final data = docs.single.data();
+    expect(data['ownerId'], uid);
+    expect(data['status'], 'active');
+    expect(data['odometerKm'], 54000);
+    expect(data['createdAt'], isA<Timestamp>());
+
+    // AC-12: edit keeps the same vehicle.
+    await tapAndSettle(
+      tester,
+      find.byKey(const Key('dashboard.vehicleDetails')),
+    );
+    await tapAndSettle(tester, find.byKey(const Key('vehicleDetails.menu')));
+    await tapAndSettle(tester, find.byKey(const Key('vehicleMenu.edit')));
+    await tester.enterText(find.byKey(const Key('vehicleForm.model')), 'Yaris');
+    await tapAndSettle(tester, find.byKey(const Key('vehicleForm.save')));
+    expect(find.text('Toyota Yaris'), findsWidgets);
+    docs = (await vehiclesOf(uid).get()).docs;
+    expect(docs, hasLength(1));
+    expect(docs.single.id, id);
+    expect(docs.single.data()['model'], 'Yaris');
+
+    // AC-07: archive.
+    await tapAndSettle(tester, find.byKey(const Key('vehicleDetails.menu')));
+    await tapAndSettle(tester, find.byKey(const Key('vehicleMenu.archive')));
+    await tapAndSettle(tester, find.byKey(const Key('archive.confirm')));
+    expect(
+      find.byKey(const Key('vehicleDetails.archivedNotice')),
+      findsOneWidget,
+    );
+    expect((await vehiclesOf(uid).doc(id).get()).data()!['status'], 'archived');
+
+    // AC-08: permanent deletion after confirmation.
+    await tapAndSettle(tester, find.byKey(const Key('vehicleDetails.menu')));
+    await tapAndSettle(tester, find.byKey(const Key('vehicleMenu.delete')));
+    await tapAndSettle(tester, find.byKey(const Key('delete.confirm')));
+    expect(find.byKey(const Key('delete.done')), findsOneWidget);
+    expect((await vehiclesOf(uid).get()).docs, isEmpty);
+    expect(find.byKey(const Key('dashboard.emptyState')), findsOneWidget);
+
+    await FirebaseAuth.instance.signOut();
+    await settle(tester);
+  });
+
+  testWidgets('AC-11: a saved vehicle appears in a new session; AC-09: '
+      'another account cannot read it', (tester) async {
+    await FirebaseAuth.instance.signOut();
+    await _resetEmulators();
+    final owner = await signUp('owner@example.com');
+    await repository.saveNewVehicle(
+      ownerId: owner,
+      vehicleId: repository.newVehicleId(owner),
+      details: const VehicleDetails(make: 'Kia', model: 'Niro', year: 2022),
+    );
+    await FirebaseAuth.instance.signOut();
+
+    // New session of the same account (stands in for "device B").
+    await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: 'owner@example.com',
+      password: 'secret123',
+    );
+    await startApp(tester);
+    expect(find.text('Kia Niro'), findsOneWidget);
+    await FirebaseAuth.instance.signOut();
+    await settle(tester);
+
+    await signUp('intruder@example.com');
+    await expectLater(
+      vehiclesOf(owner).get(),
+      throwsA(
+        isA<FirebaseException>().having(
+          (e) => e.code,
+          'code',
+          'permission-denied',
+        ),
+      ),
+    );
+    await expectLater(
+      repository.watchVehicles(owner).first,
+      throwsA(
+        isA<DataException>().having(
+          (e) => e.failure,
+          'failure',
+          DataFailure.permissionDenied,
+        ),
+      ),
+    );
+    await FirebaseAuth.instance.signOut();
+  });
+
+  testWidgets('AC-10: offline, a save fails and nothing is queued for later', (
+    tester,
+  ) async {
+    await FirebaseAuth.instance.signOut();
+    await _resetEmulators();
+    final uid = await signUp('offline@example.com');
+    final vehicleId = repository.newVehicleId(uid);
+
+    await FirebaseFirestore.instance.disableNetwork();
+    final stopwatch = Stopwatch()..start();
+    await expectLater(
+      repository.saveNewVehicle(
+        ownerId: uid,
+        vehicleId: vehicleId,
+        details: const VehicleDetails(make: 'Seat', model: 'Ibiza', year: 2018),
+      ),
+      throwsA(
+        isA<DataException>().having(
+          (e) => e.failure,
+          'failure',
+          DataFailure.network,
+        ),
+      ),
+    );
+    stopwatch.stop();
+    // Reported within the 15 s client limit (GAR-NFR-07, PROPOSED target).
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 17)));
+
+    await FirebaseFirestore.instance.enableNetwork();
+    // Give a queued write (if there were one) time to reach the server.
+    await Future<void>.delayed(const Duration(seconds: 3));
+    final doc = await vehiclesOf(uid).doc(vehicleId).get();
+    expect(doc.exists, isFalse, reason: 'an offline save must not be queued');
+
+    // Retry with the same id succeeds once online, and creates one vehicle.
+    await repository.saveNewVehicle(
+      ownerId: uid,
+      vehicleId: vehicleId,
+      details: const VehicleDetails(make: 'Seat', model: 'Ibiza', year: 2018),
+    );
+    await repository.saveNewVehicle(
+      ownerId: uid,
+      vehicleId: vehicleId,
+      details: const VehicleDetails(make: 'Seat', model: 'Leon', year: 2018),
+    );
+    final docs = (await vehiclesOf(uid).get()).docs;
+    expect(docs, hasLength(1));
+    expect(docs.single.data()['model'], 'Leon');
+    await FirebaseAuth.instance.signOut();
+  });
+
+  testWidgets('an interrupted deletion is resumed and completed', (
+    tester,
+  ) async {
+    await FirebaseAuth.instance.signOut();
+    await _resetEmulators();
+    final uid = await signUp('resume@example.com');
+    final vehicleId = repository.newVehicleId(uid);
+    await repository.saveNewVehicle(
+      ownerId: uid,
+      vehicleId: vehicleId,
+      details: const VehicleDetails(make: 'Fiat', model: '500', year: 2015),
+    );
+    // Simulate a deletion that stopped right after marking.
+    await FirebaseFirestore.instance.runTransaction((tx) async {
+      final ref = vehiclesOf(uid).doc(vehicleId);
+      await tx.get(ref);
+      tx.update(ref, {
+        'status': 'deleted',
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+
+    await startApp(tester);
+    expect(find.byKey(const Key('dashboard.emptyState')), findsOneWidget);
+    for (var i = 0; i < 20; i++) {
+      if (!(await vehiclesOf(uid).doc(vehicleId).get()).exists) break;
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect((await vehiclesOf(uid).doc(vehicleId).get()).exists, isFalse);
+    await FirebaseAuth.instance.signOut();
+    await settle(tester);
+  });
+}
+
+Future<void> settle(WidgetTester tester) => tester.pumpAndSettle(
+  const Duration(milliseconds: 100),
+  EnginePhase.sendSemanticsUpdate,
+  const Duration(seconds: 20),
+);
+
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await settle(tester);
+  await tester.ensureVisible(finder);
+  await settle(tester);
+  await tester.tap(finder);
+  await settle(tester);
+}

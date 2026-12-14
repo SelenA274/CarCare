@@ -1,0 +1,37 @@
+{
+    // CarCare launch configurations. The flavor selects the environment
+    // (docs/environments.md); there is no default.
+    //  - QA + local emulators needs (QA project id from environments.dart):
+    //      firebase emulators:start --only auth,firestore --project <QA project id>
+    //  - QA uses only the QA Firebase / Supabase test projects.
+    //  - PRODUCTION uses carcare-f449a and real data.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "CarCare QA (local emulators)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": [
+                "--flavor",
+                "qa",
+                "--dart-define=USE_AUTH_EMULATOR=true",
+                "--dart-define=USE_FIRESTORE_EMULATOR=true"
+            ]
+        },
+        {
+            "name": "CarCare QA (test projects)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": ["--flavor", "qa"]
+        },
+        {
+            "name": "CarCare PRODUCTION",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": ["--flavor", "prod"]
+        }
+    ]
+}

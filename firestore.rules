@@ -1,27 +1,137 @@
 rules_version = '2';
 
-// CarCare – Cloud Firestore Security Rules (Phase 1)
+// CarCare – Cloud Firestore Security Rules
 //
-// Phase 1 (PRD §15, Milestone 1) stores no data in Firestore: registration
-// and sign-in use Firebase Authentication only, and passwords are never
-// stored in the database (PRD NFR-04).
+// Every document lives under its owner: users/{uid}/... A signed-in user can
+// reach only their own documents (GAR-FR-10, GAR-AC-09; PRD NFR-03).
+// Anything not matched below is denied.
 //
-// Therefore every read and write is denied. This matches the Production-mode
-// default and keeps all data private until a collection is explicitly
-// required by a later milestone. Each future collection must add its own
-// owner-only rule (PRD §11: "every read and write verifies that the vehicle
-// owner is the signed-in user"; NFR-03), for example:
+// Rules for one path combine with OR, so there is deliberately no broad
+// `{document=**}` allow: it would bypass the field validation below. Each
+// later feature (F2–F6) adds its own match block for its collection.
 //
-//   match /users/{uid} {
-//     allow read, write: if request.auth != null && request.auth.uid == uid;
-//   }
-//
-// Deployment requires separate approval:
+// Tested locally against the Firestore Emulator only
+// (test_emulator/firestore_rules_test.dart). Deployment requires separate
+// approval:
 //   firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---------------------------------------------------------------- F1
+    // users/{uid}/vehicles/{vehicleId} – My Garage (GAR §9.1).
+    //
+    // status: 'active' -> 'archived'      (archive, GAR-FR-08)
+    //         'active' | 'archived' -> 'deleted'
+    //                                      (permanent deletion in progress)
+    // An archived vehicle is read-only and cannot be restored. A vehicle in
+    // 'deleted' can only be removed.
+    match /users/{uid}/vehicles/{vehicleId} {
+      allow read: if signedInAs(uid);
+
+      allow create: if signedInAs(uid)
+        && isValidVehicle(request.resource.data, uid, vehicleId)
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedInAs(uid)
+        && isValidVehicle(request.resource.data, uid, vehicleId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && isAllowedVehicleChange(resource.data, request.resource.data);
+
+      // Only after the vehicle was marked as deleted, i.e. after its files
+      // and sub-data were scheduled for removal (GAR-FR-09). Deleting a
+      // vehicle that is already gone is allowed, so two devices finishing
+      // the same deletion do not fail (rules run before preconditions).
+      allow delete: if signedInAs(uid)
+        && (resource == null || resource.data.status == 'deleted');
+
+      // Sub-data of a vehicle (F2–F6). The owner may read and delete it, so
+      // permanent deletion can remove everything. Creating and changing
+      // sub-data is allowed only by each feature's own rules.
+      match /{collection}/{docId} {
+        allow read, delete: if signedInAs(uid);
+      }
+    }
+
+    function isValidVehicle(data, uid, vehicleId) {
+      return data.keys().hasAll([
+          'ownerId', 'make', 'model', 'year', 'status',
+          'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'make', 'model', 'year', 'licensePlate', 'odometerKm',
+          'fuelType', 'insuranceExpiry', 'licenseExpiry', 'imagePath',
+          'status', 'createdAt', 'updatedAt'])
+        && data.ownerId == uid
+        && isRequiredText(data.make, 50)
+        && isRequiredText(data.model, 50)
+        && data.year is int && data.year >= 1000 && data.year <= 9999
+        && isOptionalText(data.get('licensePlate', null), 20)
+        && isOptionalNonNegativeInt(data.get('odometerKm', null))
+        && data.get('fuelType', null) in
+             [null, 'petrol', 'diesel', 'hybrid', 'electric']
+        && isOptionalDate(data.get('insuranceExpiry', null))
+        && isOptionalDate(data.get('licenseExpiry', null))
+        && isOptionalImagePath(data.get('imagePath', null), uid, vehicleId)
+        && data.status in ['active', 'archived', 'deleted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isAllowedVehicleChange(before, after) {
+      return
+        // Edit or odometer update of an active vehicle (GAR-FR-06).
+        (before.status == 'active' && after.status == 'active')
+        // Archive (GAR-FR-08) or mark for deletion (GAR-FR-09): nothing
+        // else may change in the same write.
+        || (before.status == 'active'
+            && after.status in ['archived', 'deleted']
+            && onlyStatusChanged(before, after))
+        || (before.status == 'archived'
+            && after.status == 'deleted'
+            && onlyStatusChanged(before, after));
+    }
+
+    function onlyStatusChanged(before, after) {
+      return after.diff(before).affectedKeys()
+        .hasOnly(['status', 'updatedAt']);
+    }
+
+    function isRequiredText(value, maxLength) {
+      return value is string
+        && value.trim().size() > 0
+        && value.size() <= maxLength;
+    }
+
+    function isOptionalText(value, maxLength) {
+      return value == null
+        || (value is string
+            && value.trim().size() > 0
+            && value.size() <= maxLength);
+    }
+
+    function isOptionalNonNegativeInt(value) {
+      return value == null || (value is int && value >= 0);
+    }
+
+    // Calendar date as YYYY-MM-DD.
+    function isOptionalDate(value) {
+      return value == null
+        || (value is string
+            && value.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])'));
+    }
+
+    // Only a path inside the vehicle's own image folder; never a URL.
+    function isOptionalImagePath(value, uid, vehicleId) {
+      return value == null
+        || (value is string
+            && value.matches('users/' + uid + '/vehicles/' + vehicleId
+                + '/image/[A-Za-z0-9]{20}[.](jpg|png)'));
     }
   }
 }

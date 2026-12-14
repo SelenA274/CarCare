@@ -5,7 +5,7 @@
         "default": {
           "projectId": "carcare-f449a",
           "appId": "1:886436039428:android:95080b02b20f67214d9e51",
-          "fileOutput": "android/app/google-services.json"
+          "fileOutput": "android/app/src/prod/google-services.json"
         }
       },
       "dart": {

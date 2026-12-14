@@ -39,7 +39,6 @@
   "authRegisterTitle": "Create account",
   "authRegisterSubtitle": "All your car information in one place",
   "resetBackToSignIn": "Back to sign in",
-  "dashboardAddVehicleComingSoon": "Adding a vehicle will be available soon.",
   "appearanceSystem": "System",
   "appearanceLight": "Light",
   "appearanceDark": "Dark",
@@ -49,5 +48,171 @@
   "signOutDialogTitle": "Sign out?",
   "signOutDialogBody": "You can sign in again at any time with your email and password. Your account and data are kept.",
   "signOutCancel": "Cancel",
-  "signOutConfirm": "Sign out"
+  "signOutConfirm": "Sign out",
+  "commonRetry": "Try again",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "dashboardMyVehicles": "My vehicles",
+  "dashboardSelectedVehicle": "Selected vehicle",
+  "dashboardVehicleDetails": "Vehicle details",
+  "dashboardNoActiveTitle": "No active vehicles",
+  "garageLoading": "Loading vehicles",
+  "garageLoadFailed": "Your vehicles couldn't be loaded. {reason}",
+  "@garageLoadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "garageTabActive": "Active",
+  "garageTabArchived": "Archive",
+  "garageEmptyActiveBody": "Vehicles you add appear here.",
+  "garageEmptyArchivedTitle": "No archived vehicles",
+  "garageEmptyArchivedBody": "Archived vehicles appear here with their history.",
+  "vehicleMenuTooltip": "Actions for {name}",
+  "@vehicleMenuTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleActionEdit": "Edit",
+  "vehicleActionArchive": "Archive",
+  "vehicleActionDelete": "Delete permanently",
+  "vehicleActionUpdateOdometer": "Update mileage",
+  "vehicleArchivedBadge": "Archived",
+  "vehicleFormAddTitle": "Add vehicle",
+  "vehicleFormEditTitle": "Edit vehicle",
+  "vehicleFormRequiredNote": "Fields marked * are required.",
+  "vehicleFormSave": "Save",
+  "vehicleFormSaving": "Saving, please wait",
+  "vehicleMakeLabel": "Make",
+  "vehicleModelLabel": "Model",
+  "vehicleYearLabel": "Year",
+  "vehicleLicensePlateLabel": "Licence plate",
+  "vehicleOdometerLabel": "Mileage (km)",
+  "vehicleFuelTypeLabel": "Fuel type",
+  "vehicleInsuranceExpiryLabel": "Insurance expiry",
+  "vehicleLicenseExpiryLabel": "Vehicle licence expiry",
+  "vehicleNotSpecified": "Not specified",
+  "vehicleDateClear": "Clear date",
+  "vehicleOdometerValue": "{value} km",
+  "@vehicleOdometerValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelTypePetrol": "Petrol",
+  "fuelTypeDiesel": "Diesel",
+  "fuelTypeHybrid": "Hybrid",
+  "fuelTypeElectric": "Electric",
+  "vehicleMakeRequired": "Enter the make",
+  "vehicleModelRequired": "Enter the model",
+  "vehicleYearRequired": "Enter the year",
+  "vehicleYearInvalid": "Enter a 4-digit year",
+  "vehicleOdometerInvalid": "Enter a whole number",
+  "vehicleOdometerNegative": "Mileage can't be negative",
+  "vehicleSaveFailed": "The vehicle wasn't saved. {reason} What you entered is still in the form.",
+  "@vehicleSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleImageUploadFailed": "The photo couldn't be uploaded, so the vehicle wasn't saved. {reason} Try again, or remove the photo to save without it.",
+  "@vehicleImageUploadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleSaved": "Vehicle saved",
+  "vehicleImageLabel": "Photo (optional)",
+  "vehicleImageHint": "JPG or PNG, up to 10 MB.",
+  "vehicleImageTakePhoto": "Take photo",
+  "vehicleImageChooseFromGallery": "Choose from gallery",
+  "vehicleImageRemoveSelected": "Remove selected photo",
+  "vehicleImagePending": "The new photo is saved with the vehicle.",
+  "vehicleImageUnavailable": "Photos aren't available in this version of the app because file storage isn't set up. You can save the vehicle without a photo.",
+  "vehicleImageSemantics": "Photo of {name}",
+  "@vehicleImageSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleImageLoadFailed": "The photo couldn't be shown.",
+  "vehicleArchivedNotice": "This vehicle is archived. Its details and history are kept, and it can't be edited.",
+  "vehicleDetailsSection": "Vehicle details",
+  "vehicleDatesSection": "Important dates",
+  "vehicleUnavailable": "This vehicle is no longer available. It may have been deleted.",
+  "archiveDialogTitle": "Archive {name}?",
+  "@archiveDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveDialogBody": "The vehicle moves to the Archive tab and its details and history are kept. An archived vehicle can't be edited and gets no active reminders. In this version, an archived vehicle can't be restored.",
+  "archiveConfirm": "Archive",
+  "archiveDone": "Vehicle archived",
+  "archiveFailed": "The vehicle wasn't archived. {reason}",
+  "@archiveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDialogTitle": "Delete {name} permanently?",
+  "@deleteDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDialogBody": "The vehicle and all data linked to it will be permanently deleted, including its photo and every record saved for it. This can't be undone. To keep its history, archive the vehicle instead.",
+  "deleteConfirm": "Delete permanently",
+  "deleteInProgress": "Deleting the vehicle and its data…",
+  "deleteDone": "Vehicle deleted",
+  "deleteFailedTitle": "Deletion not completed",
+  "deleteFailedBody": "{reason} You can try again now. If the vehicle is already hidden, the deletion is also completed the next time the app opens.",
+  "@deleteFailedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerDialogSave": "Update",
+  "odometerUpdated": "Mileage updated",
+  "odometerUpdateFailed": "The mileage wasn't updated. {reason}",
+  "@odometerUpdateFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dataErrorNetwork": "The server didn't confirm it. Check your internet connection and try again.",
+  "dataErrorPermission": "You don't have permission for this. Sign in again and try again.",
+  "dataErrorNotFound": "This vehicle no longer exists. It may have been deleted on another device.",
+  "dataErrorNotAllowed": "An archived vehicle can't be changed.",
+  "dataErrorFileTooLarge": "The file is larger than 10 MB. Choose a smaller one.",
+  "dataErrorUnsupportedFile": "This file type isn't supported. Choose a JPG or PNG image.",
+  "dataErrorCamera": "The camera isn't available. You can choose a photo from the gallery or continue without one.",
+  "dataErrorGallery": "There's no access to your photos. Allow access in the device settings, or continue without a photo.",
+  "dataErrorFileStorage": "File storage isn't available right now.",
+  "dataErrorStorageQuota": "Your file storage is full (100 MB). Delete photos or vehicles you no longer need, then try again.",
+  "configurationErrorTitle": "CarCare can't start",
+  "configurationErrorMessage": "This version of the app isn't set up correctly, so it won't connect to any server. Install the official version of the app."
 }

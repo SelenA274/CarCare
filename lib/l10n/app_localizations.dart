@@ -284,7 +284,7 @@ abstract class AppLocalizations {
   /// **'לוח מחוונים'**
   String get dashboardTitle;
 
-  /// SCR-02 empty state heading (US-01 AC-1).
+  /// SCR-02 empty state heading when the user has no vehicle (GAR-AC-01).
   ///
   /// In he, this message translates to:
   /// **'עדיין אין רכבים'**
@@ -296,7 +296,7 @@ abstract class AppLocalizations {
   /// **'כאן יוצגו פרטי הרכב שלך. כדי להתחיל, יש להוסיף רכב.'**
   String get dashboardEmptyBody;
 
-  /// SCR-02 empty-state action (US-01 AC-1). Disabled in Phase 1 (D1).
+  /// Opens SCR-04 to add a vehicle (GAR-FR-04, GAR-AC-01).
   ///
   /// In he, this message translates to:
   /// **'הוספת רכב'**
@@ -331,12 +331,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'חזרה לכניסה'**
   String get resetBackToSignIn;
-
-  /// Explains why "Add vehicle" is disabled in Phase 1 (D1).
-  ///
-  /// In he, this message translates to:
-  /// **'הוספת רכב תהיה זמינה בקרוב.'**
-  String get dashboardAddVehicleComingSoon;
 
   /// Appearance option: follow the device setting.
   ///
@@ -397,6 +391,540 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'התנתקות'**
   String get signOutConfirm;
+
+  /// Retries a failed operation.
+  ///
+  /// In he, this message translates to:
+  /// **'ניסיון חוזר'**
+  String get commonRetry;
+
+  /// Closes a dialog or form without changes.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get commonCancel;
+
+  /// Closes a dialog.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירה'**
+  String get commonClose;
+
+  /// App-bar action and title of SCR-03 (vehicle list).
+  ///
+  /// In he, this message translates to:
+  /// **'הרכבים שלי'**
+  String get dashboardMyVehicles;
+
+  /// Label of the dashboard vehicle selector (GAR-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'רכב נבחר'**
+  String get dashboardSelectedVehicle;
+
+  /// Opens SCR-05 for the selected vehicle.
+  ///
+  /// In he, this message translates to:
+  /// **'לפרטי הרכב'**
+  String get dashboardVehicleDetails;
+
+  /// Dashboard empty state when every vehicle is archived.
+  ///
+  /// In he, this message translates to:
+  /// **'אין רכבים פעילים'**
+  String get dashboardNoActiveTitle;
+
+  /// Screen-reader label while vehicles load.
+  ///
+  /// In he, this message translates to:
+  /// **'טוען את הרכבים'**
+  String get garageLoading;
+
+  /// Vehicles failed to load. {reason} is a data-failure message.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את הרכבים. {reason}'**
+  String garageLoadFailed(String reason);
+
+  /// SCR-03 tab of active vehicles (GAR-FR-03).
+  ///
+  /// In he, this message translates to:
+  /// **'פעילים'**
+  String get garageTabActive;
+
+  /// SCR-03 tab of archived vehicles (GAR-FR-03).
+  ///
+  /// In he, this message translates to:
+  /// **'ארכיון'**
+  String get garageTabArchived;
+
+  /// Empty Active tab.
+  ///
+  /// In he, this message translates to:
+  /// **'רכבים שיתווספו יופיעו כאן.'**
+  String get garageEmptyActiveBody;
+
+  /// Empty Archive tab title.
+  ///
+  /// In he, this message translates to:
+  /// **'אין רכבים בארכיון'**
+  String get garageEmptyArchivedTitle;
+
+  /// Empty Archive tab text (GAR-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'רכבים שיועברו לארכיון יופיעו כאן, יחד עם ההיסטוריה שלהם.'**
+  String get garageEmptyArchivedBody;
+
+  /// Tooltip and screen-reader label of a vehicle's menu.
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות עבור {name}'**
+  String vehicleMenuTooltip(String name);
+
+  /// Vehicle action: edit (SCR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה'**
+  String get vehicleActionEdit;
+
+  /// Vehicle action: archive (GAR-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'העברה לארכיון'**
+  String get vehicleActionArchive;
+
+  /// Vehicle action: permanent deletion (GAR-FR-09).
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה לצמיתות'**
+  String get vehicleActionDelete;
+
+  /// Vehicle action: manual odometer update (GAR-FR-06).
+  ///
+  /// In he, this message translates to:
+  /// **'עדכון קילומטראז׳'**
+  String get vehicleActionUpdateOdometer;
+
+  /// Status label of an archived vehicle.
+  ///
+  /// In he, this message translates to:
+  /// **'בארכיון'**
+  String get vehicleArchivedBadge;
+
+  /// SCR-04 title when adding.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת רכב'**
+  String get vehicleFormAddTitle;
+
+  /// SCR-04 title when editing.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת רכב'**
+  String get vehicleFormEditTitle;
+
+  /// SCR-04: required fields are marked in advance (GAR-FR-02).
+  ///
+  /// In he, this message translates to:
+  /// **'שדות המסומנים ב-* הם שדות חובה.'**
+  String get vehicleFormRequiredNote;
+
+  /// SCR-04 save button.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get vehicleFormSave;
+
+  /// Screen-reader label while saving.
+  ///
+  /// In he, this message translates to:
+  /// **'שומר, נא להמתין'**
+  String get vehicleFormSaving;
+
+  /// Vehicle make (required).
+  ///
+  /// In he, this message translates to:
+  /// **'יצרן'**
+  String get vehicleMakeLabel;
+
+  /// Vehicle model (required).
+  ///
+  /// In he, this message translates to:
+  /// **'דגם'**
+  String get vehicleModelLabel;
+
+  /// Year of manufacture (required).
+  ///
+  /// In he, this message translates to:
+  /// **'שנת ייצור'**
+  String get vehicleYearLabel;
+
+  /// Licence plate (optional).
+  ///
+  /// In he, this message translates to:
+  /// **'מספר רישוי'**
+  String get vehicleLicensePlateLabel;
+
+  /// Odometer reading in km (optional).
+  ///
+  /// In he, this message translates to:
+  /// **'קילומטראז׳ (ק״מ)'**
+  String get vehicleOdometerLabel;
+
+  /// Fuel type (optional).
+  ///
+  /// In he, this message translates to:
+  /// **'סוג דלק'**
+  String get vehicleFuelTypeLabel;
+
+  /// Insurance expiry date (optional).
+  ///
+  /// In he, this message translates to:
+  /// **'תוקף ביטוח'**
+  String get vehicleInsuranceExpiryLabel;
+
+  /// Vehicle licence expiry date (optional).
+  ///
+  /// In he, this message translates to:
+  /// **'תוקף רישיון רכב'**
+  String get vehicleLicenseExpiryLabel;
+
+  /// Shown for an empty optional value.
+  ///
+  /// In he, this message translates to:
+  /// **'לא צוין'**
+  String get vehicleNotSpecified;
+
+  /// Tooltip of the button that clears a date.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי התאריך'**
+  String get vehicleDateClear;
+
+  /// Odometer with unit. {value} is already formatted.
+  ///
+  /// In he, this message translates to:
+  /// **'{value} ק״מ'**
+  String vehicleOdometerValue(String value);
+
+  /// Fuel type.
+  ///
+  /// In he, this message translates to:
+  /// **'בנזין'**
+  String get fuelTypePetrol;
+
+  /// Fuel type.
+  ///
+  /// In he, this message translates to:
+  /// **'דיזל'**
+  String get fuelTypeDiesel;
+
+  /// Fuel type.
+  ///
+  /// In he, this message translates to:
+  /// **'היברידי'**
+  String get fuelTypeHybrid;
+
+  /// Fuel type.
+  ///
+  /// In he, this message translates to:
+  /// **'חשמלי'**
+  String get fuelTypeElectric;
+
+  /// Validation: make missing (GAR-AC-03).
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין יצרן'**
+  String get vehicleMakeRequired;
+
+  /// Validation: model missing (GAR-AC-03).
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין דגם'**
+  String get vehicleModelRequired;
+
+  /// Validation: year missing (GAR-AC-03).
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין שנת ייצור'**
+  String get vehicleYearRequired;
+
+  /// Validation: year is not a 4-digit number.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין שנה בת 4 ספרות'**
+  String get vehicleYearInvalid;
+
+  /// Validation: odometer is not a whole number.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מספר שלם'**
+  String get vehicleOdometerInvalid;
+
+  /// Validation: negative odometer (GAR-AC-05).
+  ///
+  /// In he, this message translates to:
+  /// **'הקילומטראז׳ לא יכול להיות שלילי'**
+  String get vehicleOdometerNegative;
+
+  /// Save failed; nothing was saved and the form is kept (GAR-AC-10).
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב לא נשמר. {reason} הפרטים שהוזנו נשארו בטופס.'**
+  String vehicleSaveFailed(String reason);
+
+  /// Image upload failed during save (GAR-AC-06).
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה לא הועלתה, ולכן הרכב לא נשמר. {reason} אפשר לנסות שוב, או להסיר את התמונה ולשמור בלעדיה.'**
+  String vehicleImageUploadFailed(String reason);
+
+  /// Shown after the server confirmed the save.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב נשמר'**
+  String get vehicleSaved;
+
+  /// SCR-04 image section title (GAR-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה (לא חובה)'**
+  String get vehicleImageLabel;
+
+  /// Allowed image types and size (NFR-16).
+  ///
+  /// In he, this message translates to:
+  /// **'JPG או PNG, עד 10MB.'**
+  String get vehicleImageHint;
+
+  /// Takes a photo with the camera.
+  ///
+  /// In he, this message translates to:
+  /// **'צילום'**
+  String get vehicleImageTakePhoto;
+
+  /// Chooses a photo from the gallery.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירה מהגלריה'**
+  String get vehicleImageChooseFromGallery;
+
+  /// Drops the newly chosen photo before saving.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה שנבחרה'**
+  String get vehicleImageRemoveSelected;
+
+  /// Explains that a chosen photo is not saved yet.
+  ///
+  /// In he, this message translates to:
+  /// **'התמונה החדשה תישמר יחד עם הרכב.'**
+  String get vehicleImagePending;
+
+  /// File storage is not configured in this build.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונות אינן זמינות בגרסה זו של האפליקציה, כי אחסון הקבצים לא הוגדר. אפשר לשמור את הרכב בלי תמונה.'**
+  String get vehicleImageUnavailable;
+
+  /// Screen-reader label of a vehicle photo.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה של {name}'**
+  String vehicleImageSemantics(String name);
+
+  /// A saved vehicle photo failed to load.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן להציג את התמונה.'**
+  String get vehicleImageLoadFailed;
+
+  /// SCR-05 notice for an archived vehicle.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב נמצא בארכיון. הפרטים וההיסטוריה שלו נשמרים, ואי אפשר לערוך אותו.'**
+  String get vehicleArchivedNotice;
+
+  /// SCR-05 section title.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי הרכב'**
+  String get vehicleDetailsSection;
+
+  /// SCR-05 section title (GAR-FR-05).
+  ///
+  /// In he, this message translates to:
+  /// **'תאריכים חשובים'**
+  String get vehicleDatesSection;
+
+  /// SCR-05 when the vehicle disappeared.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב כבר אינו זמין. ייתכן שנמחק.'**
+  String get vehicleUnavailable;
+
+  /// Archive confirmation title.
+  ///
+  /// In he, this message translates to:
+  /// **'להעביר את {name} לארכיון?'**
+  String archiveDialogTitle(String name);
+
+  /// Archive confirmation text (GAR-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב יעבור ללשונית הארכיון, והפרטים וההיסטוריה שלו יישמרו. רכב בארכיון אינו ניתן לעריכה ולא יקבל תזכורות פעילות. בגרסה זו אי אפשר להחזיר רכב מהארכיון.'**
+  String get archiveDialogBody;
+
+  /// Confirms archiving.
+  ///
+  /// In he, this message translates to:
+  /// **'העברה לארכיון'**
+  String get archiveConfirm;
+
+  /// Shown after archiving was confirmed by the server.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב הועבר לארכיון'**
+  String get archiveDone;
+
+  /// Archiving failed.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב לא הועבר לארכיון. {reason}'**
+  String archiveFailed(String reason);
+
+  /// Permanent-deletion confirmation title (GAR-FR-09).
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את {name} לצמיתות?'**
+  String deleteDialogTitle(String name);
+
+  /// Explains the deletion policy before confirmation (GAR-FR-09, GAR-AC-08).
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב וכל הנתונים המשויכים אליו יימחקו לצמיתות, כולל התמונה וכל רשומה שנשמרה עבורו. אי אפשר לבטל את המחיקה. כדי לשמור את ההיסטוריה, אפשר להעביר את הרכב לארכיון במקום זאת.'**
+  String get deleteDialogBody;
+
+  /// Confirms permanent deletion.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה לצמיתות'**
+  String get deleteConfirm;
+
+  /// Shown while deletion runs.
+  ///
+  /// In he, this message translates to:
+  /// **'מוחק את הרכב ואת הנתונים שלו…'**
+  String get deleteInProgress;
+
+  /// Shown only after the deletion completed.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב נמחק'**
+  String get deleteDone;
+
+  /// Title when deletion failed part-way.
+  ///
+  /// In he, this message translates to:
+  /// **'המחיקה לא הושלמה'**
+  String get deleteFailedTitle;
+
+  /// Deletion failed; it can be retried and resumes automatically.
+  ///
+  /// In he, this message translates to:
+  /// **'{reason} אפשר לנסות שוב עכשיו. אם הרכב כבר הוסתר, המחיקה תושלם גם בפעם הבאה שהאפליקציה תיפתח.'**
+  String deleteFailedBody(String reason);
+
+  /// Saves the new odometer value.
+  ///
+  /// In he, this message translates to:
+  /// **'עדכון'**
+  String get odometerDialogSave;
+
+  /// Shown after the odometer update was confirmed.
+  ///
+  /// In he, this message translates to:
+  /// **'הקילומטראז׳ עודכן'**
+  String get odometerUpdated;
+
+  /// Odometer update failed.
+  ///
+  /// In he, this message translates to:
+  /// **'הקילומטראז׳ לא עודכן. {reason}'**
+  String odometerUpdateFailed(String reason);
+
+  /// Network failure or no server confirmation in time (GAR-NFR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'לא התקבל אישור מהשרת. נא לבדוק את החיבור לאינטרנט ולנסות שוב.'**
+  String get dataErrorNetwork;
+
+  /// Server denied access (GAR-AC-09).
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאה לפעולה זו. נא להתחבר מחדש ולנסות שוב.'**
+  String get dataErrorPermission;
+
+  /// Record not found.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב כבר לא קיים. ייתכן שנמחק במכשיר אחר.'**
+  String get dataErrorNotFound;
+
+  /// Change rejected because the vehicle is archived.
+  ///
+  /// In he, this message translates to:
+  /// **'אי אפשר לשנות רכב שנמצא בארכיון.'**
+  String get dataErrorNotAllowed;
+
+  /// File above the NFR-16 limit.
+  ///
+  /// In he, this message translates to:
+  /// **'הקובץ גדול מ-10MB. נא לבחור קובץ קטן יותר.'**
+  String get dataErrorFileTooLarge;
+
+  /// File type not allowed (NFR-16).
+  ///
+  /// In he, this message translates to:
+  /// **'סוג הקובץ אינו נתמך. אפשר לבחור תמונת JPG או PNG.'**
+  String get dataErrorUnsupportedFile;
+
+  /// Camera permission denied or no camera (GAR-FR-07, §9.3).
+  ///
+  /// In he, this message translates to:
+  /// **'אין גישה למצלמה. אפשר לבחור תמונה מהגלריה או להמשיך בלי תמונה.'**
+  String get dataErrorCamera;
+
+  /// Photo-library permission denied (§9.3).
+  ///
+  /// In he, this message translates to:
+  /// **'אין גישה לתמונות במכשיר. אפשר לאשר גישה בהגדרות המכשיר, או להמשיך בלי תמונה.'**
+  String get dataErrorGallery;
+
+  /// File storage not configured or unreachable.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירת קבצים אינה זמינה כרגע.'**
+  String get dataErrorFileStorage;
+
+  /// Upload rejected because the user's total file storage (100 MB) is full.
+  ///
+  /// In he, this message translates to:
+  /// **'נפח האחסון שלך מלא (100MB). נא למחוק תמונות או רכבים שכבר אינם נחוצים ולנסות שוב.'**
+  String get dataErrorStorageQuota;
+
+  /// Title of the screen shown when the build's environment configuration is missing or inconsistent; the app then refuses to start.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן להפעיל את CarCare'**
+  String get configurationErrorTitle;
+
+  /// Body of the configuration error screen. No technical details for end users.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה זו של האפליקציה אינה מוגדרת כראוי, ולכן היא לא תתחבר לשרת. נא להתקין את הגרסה הרשמית של האפליקציה.'**
+  String get configurationErrorMessage;
 }
 
 class _AppLocalizationsDelegate

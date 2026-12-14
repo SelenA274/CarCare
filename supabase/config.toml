@@ -1,0 +1,10 @@
+# Supabase CLI settings for CarCare (only the parts CarCare relies on).
+# Set project_id to the CarCare Supabase project reference when linking.
+project_id = "carcare"
+
+[functions.carcare-files]
+# The app authenticates with a Firebase ID token, not a Supabase JWT.
+# Supabase's gateway check is therefore disabled for this function only;
+# the function itself rejects every request without a valid Firebase ID
+# token of the CarCare Firebase project (firebase_token.ts).
+verify_jwt = false

@@ -2,7 +2,7 @@
 // Figure 4 (signed in? -> SCR-02), US-01 AC-1, Milestone 1 "navigation".
 import 'package:car_care/features/auth/domain/auth_repository.dart';
 import 'package:car_care/features/auth/presentation/auth_screen.dart';
-import 'package:car_care/features/dashboard/presentation/dashboard_empty_screen.dart';
+import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +18,7 @@ void main() {
     await pumpCarCareApp(tester, repository: repository);
 
     expect(find.byType(AuthScreen), findsOneWidget);
-    expect(find.byType(DashboardEmptyScreen), findsNothing);
+    expect(find.byType(DashboardScreen), findsNothing);
   });
 
   testWidgets('a restored session opens SCR-02 directly', (tester) async {
@@ -28,7 +28,7 @@ void main() {
     addTearDown(repository.dispose);
     await pumpCarCareApp(tester, repository: repository);
 
-    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.byType(AuthScreen), findsNothing);
   });
 
@@ -45,7 +45,7 @@ void main() {
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(DashboardEmptyScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.byType(AuthScreen), findsNothing);
   });
 
