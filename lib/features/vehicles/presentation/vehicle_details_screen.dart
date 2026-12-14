@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/message_banner.dart';
+import '../../expenses/presentation/vehicle_records_overview.dart';
 import '../application/garage_controller.dart';
 import '../application/garage_services.dart';
 import '../application/vehicle_actions_controller.dart';
@@ -21,10 +22,8 @@ import '../../../shared/widgets/result_snack_bar.dart';
 ///
 /// Archived vehicles are read-only: only permanent deletion is offered.
 ///
-/// Links to maintenance history, expenses, fuel and reminders are added
-/// here by F2–F5 when those features exist (GAR-AC-04); F1 shows no
-/// placeholder for them. Each feature adds its section to
-/// [VehicleDetailsScreen._featureSections].
+/// Links to the vehicle's maintenance history, fuel log and expenses
+/// (GAR-AC-04) are in the "Records and costs" section.
 class VehicleDetailsScreen extends StatefulWidget {
   const VehicleDetailsScreen({
     super.key,
@@ -48,10 +47,6 @@ class VehicleDetailsScreen extends StatefulWidget {
       vehicleId: vehicleId,
     ),
   );
-
-  /// Sections contributed by later features (F2 maintenance history, F3
-  /// reminders, F4 fuel, F5 expenses). Empty in F1.
-  static List<Widget> _featureSections(Vehicle vehicle) => const [];
 
   @override
   State<VehicleDetailsScreen> createState() => _VehicleDetailsScreenState();
@@ -222,7 +217,12 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                         : () => showOdometerDialog(context, _actions, vehicle),
                   ),
                 ],
-                ...VehicleDetailsScreen._featureSections(vehicle),
+                const SizedBox(height: AppSpacing.lg),
+                VehicleRecordsLinks(
+                  garage: widget.garage,
+                  services: widget.services,
+                  vehicle: vehicle,
+                ),
               ],
             ),
           ),

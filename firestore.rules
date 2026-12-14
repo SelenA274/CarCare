@@ -8,7 +8,8 @@ rules_version = '2';
 //
 // Rules for one path combine with OR, so there is deliberately no broad
 // `{document=**}` allow: it would bypass the field validation below. Each
-// later feature (F2–F6) adds its own match block for its collection.
+// feature adds its own match block for its collection (Maintenance Log,
+// Fuel Log, Expenses and the next-service reminder are defined below).
 //
 // Tested locally against the Firestore Emulator only
 // (test_emulator/firestore_rules_test.dart). Deployment requires separate
@@ -53,10 +54,193 @@ service cloud.firestore {
 
       // Sub-data of a vehicle (F2–F6). The owner may read and delete it, so
       // permanent deletion can remove everything. Creating and changing
-      // sub-data is allowed only by each feature's own rules.
+      // sub-data is allowed only by each feature's own rules below.
       match /{collection}/{docId} {
         allow read, delete: if signedInAs(uid);
       }
+
+      // -------------------------------------------------- Maintenance Log
+      // users/{uid}/vehicles/{vehicleId}/maintenance/{recordId} (MNT §9).
+      // Records are added and changed only while the vehicle is active.
+      // The form creates manual records; source and invoice link never
+      // change afterwards (MNT-FR-08).
+      match /maintenance/{recordId} {
+        allow create: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && isValidMaintenance(request.resource.data, uid, vehicleId, recordId)
+          && request.resource.data.source == 'manual'
+          && request.resource.data.get('invoiceId', null) == null;
+
+        allow update: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && isValidMaintenance(request.resource.data, uid, vehicleId, recordId)
+          && request.resource.data.source == resource.data.source
+          && request.resource.data.get('invoiceId', null)
+               == resource.data.get('invoiceId', null);
+      }
+
+      // --------------------------------------------------------- Fuel Log
+      // users/{uid}/vehicles/{vehicleId}/fuel/{recordId} (FUEL §9).
+      match /fuel/{recordId} {
+        allow create: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && isValidFuel(request.resource.data);
+
+        allow update: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && isValidFuel(request.resource.data);
+      }
+
+      // --------------------------------------------------------- Expenses
+      // users/{uid}/vehicles/{vehicleId}/expenses/{expenseId} (EXP §9).
+      match /expenses/{expenseId} {
+        allow create: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && isValidExpense(request.resource.data);
+
+        allow update: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && isValidExpense(request.resource.data);
+      }
+
+      // -------------------------------------------- Next-service reminder
+      // users/{uid}/vehicles/{vehicleId}/reminders/nextService_{recordId}
+      // Created only when the user accepts the suggestion after a periodic
+      // service (MNT FR-036). Other reminder kinds belong to Service
+      // Reminders (F3) and its own rules.
+      match /reminders/{reminderId} {
+        allow create: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && isValidNextServiceReminder(request.resource.data, reminderId);
+
+        // Saving the same suggestion again (retry) updates the reminder.
+        allow update: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && isValidNextServiceReminder(request.resource.data, reminderId);
+      }
+    }
+
+    function vehicleIsActive(uid, vehicleId) {
+      let vehicle = /databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId);
+      return exists(vehicle) && get(vehicle).data.status == 'active';
+    }
+
+    // Fields every vehicle record has, set by the server on creation.
+    function isNewRecord(data, uid, vehicleId) {
+      return data.ownerId == uid
+        && data.vehicleId == vehicleId
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isRecordUpdate(before, after) {
+      return after.ownerId == before.ownerId
+        && after.vehicleId == before.vehicleId
+        && after.createdAt == before.createdAt
+        && after.updatedAt == request.time;
+    }
+
+    function isValidMaintenance(data, uid, vehicleId, recordId) {
+      return data.keys().hasAll([
+          'ownerId', 'vehicleId', 'type', 'date', 'source',
+          'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'type', 'date', 'odometerKm',
+          'description', 'costAgorot', 'source', 'invoiceId',
+          'attachmentPath', 'attachmentType', 'attachmentSize',
+          'attachmentName', 'createdAt', 'updatedAt'])
+        && data.type in
+             ['periodicService', 'repair', 'inspection', 'partReplacement',
+              'custom']
+        && isDate(data.date)
+        && isOptionalIntInRange(data.get('odometerKm', null), 0, 2000000)
+        && isOptionalText(data.get('description', null), 500)
+        && isOptionalIntInRange(data.get('costAgorot', null), 0, 100000000)
+        && data.source in ['manual', 'invoice']
+        && isOptionalText(data.get('invoiceId', null), 128)
+        && isValidAttachment(data, uid, vehicleId, recordId);
+    }
+
+    // At most one JPG/PNG/PDF of at most 10 MB, stored inside the record's
+    // own folder (MNT-FR-07); never a URL.
+    function isValidAttachment(data, uid, vehicleId, recordId) {
+      let path = data.get('attachmentPath', null);
+      let type = data.get('attachmentType', null);
+      let size = data.get('attachmentSize', null);
+      return (path == null
+          && type == null
+          && size == null
+          && data.get('attachmentName', null) == null)
+        || (path is string
+          && type in ['jpg', 'png', 'pdf']
+          && path.matches('users/' + uid + '/vehicles/' + vehicleId
+               + '/maintenance/' + recordId + '/[A-Za-z0-9]{20}[.]' + type)
+          && size is int && size > 0 && size <= 10485760
+          && isOptionalText(data.get('attachmentName', null), 120));
+    }
+
+    function isValidFuel(data) {
+      return data.keys().hasAll([
+          'ownerId', 'vehicleId', 'date', 'liters', 'amountAgorot',
+          'odometerKm', 'fullTank', 'odometerDecreaseConfirmed',
+          'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'date', 'liters', 'amountAgorot',
+          'odometerKm', 'fullTank', 'odometerDecreaseConfirmed',
+          'createdAt', 'updatedAt'])
+        && isDate(data.date)
+        && data.liters is number && data.liters > 0 && data.liters <= 1000
+        && data.amountAgorot is int
+        && data.amountAgorot > 0 && data.amountAgorot <= 100000000
+        && data.odometerKm is int
+        && data.odometerKm >= 0 && data.odometerKm <= 2000000
+        && data.fullTank is bool
+        && data.odometerDecreaseConfirmed is bool;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll([
+          'ownerId', 'vehicleId', 'amountAgorot', 'date', 'category',
+          'currency', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'amountAgorot', 'date', 'category',
+          'note', 'currency', 'createdAt', 'updatedAt'])
+        && data.amountAgorot is int
+        && data.amountAgorot > 0 && data.amountAgorot <= 100000000
+        && isDate(data.date)
+        && data.category in
+             ['fuel', 'maintenance', 'insurance', 'licensing', 'tires',
+              'other']
+        && isOptionalText(data.get('note', null), 100)
+        && data.currency == 'ILS';
+    }
+
+    function isValidNextServiceReminder(data, reminderId) {
+      return data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'type', 'dueDate', 'status',
+          'sourceType', 'sourceId', 'createdAt', 'updatedAt'])
+        && data.type == 'nextService'
+        && isDate(data.dueDate)
+        && data.status == 'active'
+        && data.sourceType == 'maintenance'
+        && data.sourceId is string
+        && reminderId == 'nextService_' + data.sourceId;
+    }
+
+    function isDate(value) {
+      return value != null && isOptionalDate(value);
+    }
+
+    function isOptionalIntInRange(value, min, max) {
+      return value == null || (value is int && value >= min && value <= max);
     }
 
     function isValidVehicle(data, uid, vehicleId) {

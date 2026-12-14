@@ -12,6 +12,8 @@ extension DataMessages on AppLocalizations {
     DataFailure.unsupportedFileType => dataErrorUnsupportedFile,
     DataFailure.cameraUnavailable => dataErrorCamera,
     DataFailure.galleryUnavailable => dataErrorGallery,
+    DataFailure.filesUnavailable => dataErrorFiles,
+    DataFailure.noAppToOpenFile => dataErrorNoAppToOpen,
     DataFailure.fileStorageUnavailable => dataErrorFileStorage,
     DataFailure.storageQuotaExceeded => dataErrorStorageQuota,
     DataFailure.unknown => errorUnknown,

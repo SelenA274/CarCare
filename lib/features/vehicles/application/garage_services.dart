@@ -1,19 +1,44 @@
 import 'dart:typed_data';
 
 import '../../../shared/files/attachment_picker.dart';
+import '../../../shared/files/file_opener.dart';
 import '../../../shared/files/file_store.dart';
+import '../../expenses/domain/expense_repository.dart';
+import '../../fuel/domain/fuel_repository.dart';
+import '../../maintenance/domain/maintenance_repository.dart';
 import '../domain/vehicle_repository.dart';
 
-/// The services My Garage needs, created once in `main.dart` and replaced
-/// by fakes in tests.
+/// The services of the vehicle area: My Garage and the records stored under
+/// each vehicle (maintenance, fuel, expenses). Created once in `main.dart`
+/// and replaced by fakes in tests.
 class GarageServices {
   GarageServices({
     required this.repository,
     required this.fileStore,
     required this.picker,
+    required this.maintenance,
+    required this.reminders,
+    required this.fuel,
+    required this.expenses,
+    required this.fileOpener,
   }) : images = VehicleImageLoader(fileStore);
 
   final VehicleRepository repository;
+
+  /// Maintenance Log records (F2).
+  final MaintenanceRepository maintenance;
+
+  /// Next-service reminders accepted after a periodic service (FR-036).
+  final NextServiceReminderRepository reminders;
+
+  /// Fuel Log refuels.
+  final FuelRepository fuel;
+
+  /// Expenses entered in the expense form.
+  final ExpenseRepository expenses;
+
+  /// Opens attachments (PDF) in an app on the device.
+  final FileOpener fileOpener;
 
   /// `null` when file storage is not configured in this build: images are
   /// then not offered, and no upload is ever reported as successful.

@@ -79,4 +79,14 @@ class FakeAttachmentPicker implements AttachmentPicker {
     if (failure != null) throw DataException(failure!);
     return result;
   }
+
+  /// Number of document picks (files: JPG, PNG or PDF).
+  int fileRequests = 0;
+
+  @override
+  Future<PickedAttachment?> pickFile() async {
+    fileRequests++;
+    if (failure != null) throw DataException(failure!);
+    return result;
+  }
 }

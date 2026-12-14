@@ -616,5 +616,760 @@
   "configurationErrorMessage": "גרסה זו של האפליקציה אינה מוגדרת כראוי, ולכן היא לא תתחבר לשרת. נא להתקין את הגרסה הרשמית של האפליקציה.",
   "@configurationErrorMessage": {
     "description": "Body of the configuration error screen. No technical details for end users."
+  },
+  "recordsLoading": "טוען רשומות",
+  "@recordsLoading": {
+    "description": "Progress label"
+  },
+  "recordsLoadFailed": "לא ניתן לטעון את הרשומות. {reason}",
+  "@recordsLoadFailed": {
+    "description": "Load failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "recordDateNotSet": "לא נבחר",
+  "@recordDateNotSet": {
+    "description": "Empty date field"
+  },
+  "recordDateLabel": "תאריך",
+  "@recordDateLabel": {
+    "description": "Date field"
+  },
+  "recordDateRequired": "יש לבחור תאריך",
+  "@recordDateRequired": {
+    "description": "Field error"
+  },
+  "recordDateInFuture": "התאריך לא יכול להיות בעתיד",
+  "@recordDateInFuture": {
+    "description": "Field error"
+  },
+  "recordOdometerLabel": "קילומטראז׳ (ק״מ)",
+  "@recordOdometerLabel": {
+    "description": "Field label"
+  },
+  "recordOdometerInvalid": "יש להזין מספר שלם של ק״מ, ספרות בלבד",
+  "@recordOdometerInvalid": {
+    "description": "Field error"
+  },
+  "recordOdometerTooLarge": "יש להזין קילומטראז׳ של עד 2,000,000 ק״מ",
+  "@recordOdometerTooLarge": {
+    "description": "Field error"
+  },
+  "recordCostLabel": "עלות (₪)",
+  "@recordCostLabel": {
+    "description": "Field label"
+  },
+  "recordAmountInvalid": "יש להזין סכום, למשל 450 או 450.50",
+  "@recordAmountInvalid": {
+    "description": "Field error"
+  },
+  "recordAmountTooManyDecimals": "אפשר לכל היותר 2 ספרות אחרי הנקודה",
+  "@recordAmountTooManyDecimals": {
+    "description": "Field error"
+  },
+  "recordAmountTooLarge": "יש להזין סכום של עד 1,000,000 ₪",
+  "@recordAmountTooLarge": {
+    "description": "Field error"
+  },
+  "recordFormRequiredNote": "שדות המסומנים ב-* הם שדות חובה.",
+  "@recordFormRequiredNote": {
+    "description": "Form note"
+  },
+  "recordSave": "שמירה",
+  "@recordSave": {
+    "description": "Button"
+  },
+  "recordSaving": "שומר, נא להמתין",
+  "@recordSaving": {
+    "description": "Progress label"
+  },
+  "recordSaveFailed": "הרשומה לא נשמרה. {reason} הפרטים שהוזנו נשארו בטופס, ואפשר לנסות שוב.",
+  "@recordSaveFailed": {
+    "description": "Save failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "recordEdit": "עריכה",
+  "@recordEdit": {
+    "description": "Button"
+  },
+  "recordDelete": "מחיקה",
+  "@recordDelete": {
+    "description": "Button"
+  },
+  "recordDeleting": "מוחק, נא להמתין",
+  "@recordDeleting": {
+    "description": "Progress label"
+  },
+  "recordDeleteConfirm": "מחיקה",
+  "@recordDeleteConfirm": {
+    "description": "Dialog confirm"
+  },
+  "recordDeleteFailed": "הרשומה לא נמחקה. {reason}",
+  "@recordDeleteFailed": {
+    "description": "Delete failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "recordUnavailable": "הרשומה הזו כבר לא קיימת. ייתכן שנמחקה במכשיר אחר.",
+  "@recordUnavailable": {
+    "description": "Missing record"
+  },
+  "recordsArchivedReadOnly": "הרכב בארכיון. הרשומות שלו נשמרות לצפייה ולא ניתן לשנות אותן.",
+  "@recordsArchivedReadOnly": {
+    "description": "Archived notice"
+  },
+  "litersValue": "{value} ל׳",
+  "@litersValue": {
+    "description": "Liters with unit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kmPerLiterValue": "{value} ק״מ/ל׳",
+  "@kmPerLiterValue": {
+    "description": "Consumption with unit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataErrorFiles": "לא ניתן לפתוח את הקבצים במכשיר. אפשר לשמור את הרשומה בלי קובץ מצורף.",
+  "@dataErrorFiles": {
+    "description": "Data failure"
+  },
+  "dataErrorNoAppToOpen": "אין במכשיר אפליקציה שיכולה לפתוח את הקובץ.",
+  "@dataErrorNoAppToOpen": {
+    "description": "Data failure"
+  },
+  "maintenanceTypePeriodic": "טיפול תקופתי",
+  "@maintenanceTypePeriodic": {
+    "description": "Event type"
+  },
+  "maintenanceTypeRepair": "תיקון",
+  "@maintenanceTypeRepair": {
+    "description": "Event type"
+  },
+  "maintenanceTypeInspection": "בדיקת רכב",
+  "@maintenanceTypeInspection": {
+    "description": "Event type"
+  },
+  "maintenanceTypePartReplacement": "החלפת חלק",
+  "@maintenanceTypePartReplacement": {
+    "description": "Event type"
+  },
+  "maintenanceTypeCustom": "אירוע מותאם",
+  "@maintenanceTypeCustom": {
+    "description": "Event type"
+  },
+  "maintenanceSourceManual": "ידני",
+  "@maintenanceSourceManual": {
+    "description": "Source label"
+  },
+  "maintenanceSourceInvoice": "מחשבונית",
+  "@maintenanceSourceInvoice": {
+    "description": "Source label"
+  },
+  "maintenanceTypeFieldLabel": "סוג אירוע",
+  "@maintenanceTypeFieldLabel": {
+    "description": "Field label"
+  },
+  "maintenanceTypeRequired": "יש לבחור סוג אירוע",
+  "@maintenanceTypeRequired": {
+    "description": "Field error"
+  },
+  "maintenanceCostNegative": "העלות לא יכולה להיות שלילית",
+  "@maintenanceCostNegative": {
+    "description": "Field error"
+  },
+  "maintenanceDescriptionLabel": "תיאור",
+  "@maintenanceDescriptionLabel": {
+    "description": "Field label"
+  },
+  "maintenanceFormAddTitle": "הוספת רשומת תחזוקה",
+  "@maintenanceFormAddTitle": {
+    "description": "Title"
+  },
+  "maintenanceFormEditTitle": "עריכת רשומת תחזוקה",
+  "@maintenanceFormEditTitle": {
+    "description": "Title"
+  },
+  "maintenanceAttachmentLabel": "קובץ מצורף",
+  "@maintenanceAttachmentLabel": {
+    "description": "Section"
+  },
+  "maintenanceAttachmentUnavailable": "צירוף קבצים אינו זמין בגרסה זו של האפליקציה כי אחסון הקבצים לא הוגדר. אפשר לשמור את הרשומה בלי קובץ.",
+  "@maintenanceAttachmentUnavailable": {
+    "description": "Info"
+  },
+  "maintenanceAttachmentPending": "הקובץ יועלה בעת השמירה.",
+  "@maintenanceAttachmentPending": {
+    "description": "Info"
+  },
+  "maintenanceAttachmentWillBeRemoved": "הקובץ המצורף יוסר בעת השמירה.",
+  "@maintenanceAttachmentWillBeRemoved": {
+    "description": "Info"
+  },
+  "maintenanceAttachmentRemove": "הסרת הקובץ",
+  "@maintenanceAttachmentRemove": {
+    "description": "Button"
+  },
+  "maintenanceAttachmentChooseFile": "בחירת קובץ (PDF, JPG, PNG)",
+  "@maintenanceAttachmentChooseFile": {
+    "description": "Button"
+  },
+  "maintenanceAttachmentHint": "קובץ אחד לרשומה: JPG, PNG או PDF, עד 10MB.",
+  "@maintenanceAttachmentHint": {
+    "description": "Hint"
+  },
+  "maintenanceAttachmentUploadFailed": "הקובץ לא הועלה, ולכן הרשומה לא נשמרה. {reason} אפשר לנסות שוב, או להסיר את הקובץ ולשמור בלעדיו.",
+  "@maintenanceAttachmentUploadFailed": {
+    "description": "Upload failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceAttachmentPdf": "מסמך PDF",
+  "@maintenanceAttachmentPdf": {
+    "description": "Default doc name"
+  },
+  "maintenanceAttachmentOpen": "פתיחה",
+  "@maintenanceAttachmentOpen": {
+    "description": "Button"
+  },
+  "maintenanceAttachmentOpenFailed": "לא ניתן לפתוח את הקובץ. {reason}",
+  "@maintenanceAttachmentOpenFailed": {
+    "description": "Open failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceAttachmentLoadFailed": "לא ניתן לטעון את התמונה.",
+  "@maintenanceAttachmentLoadFailed": {
+    "description": "Image failure"
+  },
+  "maintenanceAttachmentImage": "תמונה מצורפת",
+  "@maintenanceAttachmentImage": {
+    "description": "Semantics"
+  },
+  "maintenanceSaved": "רשומת התחזוקה נשמרה",
+  "@maintenanceSaved": {
+    "description": "Snack bar"
+  },
+  "maintenanceDeleted": "רשומת התחזוקה נמחקה",
+  "@maintenanceDeleted": {
+    "description": "Snack bar"
+  },
+  "nextServiceTitle": "ליצור תזכורת לטיפול הבא?",
+  "@nextServiceTitle": {
+    "description": "Dialog title"
+  },
+  "nextServiceBody": "טיפול תקופתי נדרש בדרך כלל שוב בעוד כ-6 חודשים. אפשר לשנות את התאריך.",
+  "@nextServiceBody": {
+    "description": "Dialog body"
+  },
+  "nextServiceDateLabel": "תאריך מוצע",
+  "@nextServiceDateLabel": {
+    "description": "Label"
+  },
+  "nextServiceChangeDate": "שינוי תאריך",
+  "@nextServiceChangeDate": {
+    "description": "Button"
+  },
+  "nextServiceAccept": "יצירת תזכורת",
+  "@nextServiceAccept": {
+    "description": "Button"
+  },
+  "nextServiceDecline": "לא עכשיו",
+  "@nextServiceDecline": {
+    "description": "Button"
+  },
+  "nextServiceSaved": "נקבעה תזכורת לטיפול הבא ל-{date}",
+  "@nextServiceSaved": {
+    "description": "Snack bar",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nextServiceFailed": "התזכורת לא נשמרה. {reason}",
+  "@nextServiceFailed": {
+    "description": "Failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceHistoryTitle": "היסטוריית תחזוקה",
+  "@maintenanceHistoryTitle": {
+    "description": "Title"
+  },
+  "maintenanceAdd": "הוספת רשומה",
+  "@maintenanceAdd": {
+    "description": "Button"
+  },
+  "maintenanceEmptyTitle": "אין עדיין רשומות תחזוקה",
+  "@maintenanceEmptyTitle": {
+    "description": "Empty"
+  },
+  "maintenanceEmptyBody": "כדאי לתעד טיפולים ותיקונים כדי לשמור את ההיסטוריה המלאה של הרכב.",
+  "@maintenanceEmptyBody": {
+    "description": "Empty"
+  },
+  "maintenanceEmptyArchivedBody": "לא תועדו טיפולים לרכב הזה.",
+  "@maintenanceEmptyArchivedBody": {
+    "description": "Empty"
+  },
+  "maintenanceCountLabel": "רשומות",
+  "@maintenanceCountLabel": {
+    "description": "Stat"
+  },
+  "maintenanceTotalLabel": "עלות כוללת",
+  "@maintenanceTotalLabel": {
+    "description": "Stat"
+  },
+  "maintenanceHasAttachment": "קובץ מצורף",
+  "@maintenanceHasAttachment": {
+    "description": "Tag"
+  },
+  "maintenanceNoCost": "ללא עלות",
+  "@maintenanceNoCost": {
+    "description": "List"
+  },
+  "maintenanceDetailsTitle": "רשומת תחזוקה",
+  "@maintenanceDetailsTitle": {
+    "description": "Title"
+  },
+  "maintenanceDetailsSection": "פרטים",
+  "@maintenanceDetailsSection": {
+    "description": "Section"
+  },
+  "maintenanceInvoiceLink": "חשבונית",
+  "@maintenanceInvoiceLink": {
+    "description": "Label"
+  },
+  "maintenanceInvoiceLinked": "מקושרת לחשבונית שאושרה",
+  "@maintenanceInvoiceLinked": {
+    "description": "Value"
+  },
+  "maintenanceDeleteTitle": "למחוק את רשומת התחזוקה?",
+  "@maintenanceDeleteTitle": {
+    "description": "Dialog"
+  },
+  "maintenanceDeleteBody": "הרשומה והקובץ המצורף יימחקו לצמיתות, והעלות שלה תוסר מסיכום ההוצאות.",
+  "@maintenanceDeleteBody": {
+    "description": "Dialog"
+  },
+  "fuelLogTitle": "יומן תדלוקים",
+  "@fuelLogTitle": {
+    "description": "Title"
+  },
+  "fuelAdd": "הוספת תדלוק",
+  "@fuelAdd": {
+    "description": "Button"
+  },
+  "fuelFormAddTitle": "הוספת תדלוק",
+  "@fuelFormAddTitle": {
+    "description": "Title"
+  },
+  "fuelFormEditTitle": "עריכת תדלוק",
+  "@fuelFormEditTitle": {
+    "description": "Title"
+  },
+  "fuelLitersLabel": "ליטרים",
+  "@fuelLitersLabel": {
+    "description": "Field"
+  },
+  "fuelAmountLabel": "סכום ששולם (₪)",
+  "@fuelAmountLabel": {
+    "description": "Field"
+  },
+  "fuelOdometerLabel": "קילומטראז׳ בעת התדלוק (ק״מ)",
+  "@fuelOdometerLabel": {
+    "description": "Field"
+  },
+  "fuelFullTankLabel": "מיכל מלא",
+  "@fuelFullTankLabel": {
+    "description": "Switch"
+  },
+  "fuelFullTankHint": "יש לכבות בתדלוק חלקי. הצריכה מחושבת ממיכל מלא למיכל מלא.",
+  "@fuelFullTankHint": {
+    "description": "Hint"
+  },
+  "fuelLitersRequired": "יש להזין כמות ליטרים",
+  "@fuelLitersRequired": {
+    "description": "Field error"
+  },
+  "fuelLitersInvalid": "יש להזין ליטרים, למשל 40 או 40.5",
+  "@fuelLitersInvalid": {
+    "description": "Field error"
+  },
+  "fuelLitersNotPositive": "כמות הליטרים חייבת להיות גדולה מאפס",
+  "@fuelLitersNotPositive": {
+    "description": "Field error"
+  },
+  "fuelLitersTooLarge": "יש להזין עד 1,000 ליטרים",
+  "@fuelLitersTooLarge": {
+    "description": "Field error"
+  },
+  "fuelAmountRequired": "יש להזין את הסכום ששולם",
+  "@fuelAmountRequired": {
+    "description": "Field error"
+  },
+  "fuelAmountNotPositive": "הסכום חייב להיות גדול מאפס",
+  "@fuelAmountNotPositive": {
+    "description": "Field error"
+  },
+  "fuelOdometerRequired": "יש להזין את הקילומטראז׳",
+  "@fuelOdometerRequired": {
+    "description": "Field error"
+  },
+  "fuelDecreaseTitle": "נמוך מהתדלוק הקודם",
+  "@fuelDecreaseTitle": {
+    "description": "Dialog"
+  },
+  "fuelDecreaseBody": "הקילומטראז׳ שהוזן ({odometer}) נמוך מזה של התדלוק הקודם ({previous} ב-{date}). אפשר לתקן אותו, או לאשר שהוא נכון. תדלוק שאושר כך לא ישמש לחישוב הצריכה.",
+  "@fuelDecreaseBody": {
+    "description": "Dialog",
+    "placeholders": {
+      "odometer": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelDecreaseCorrect": "תיקון",
+  "@fuelDecreaseCorrect": {
+    "description": "Button"
+  },
+  "fuelDecreaseConfirm": "אישור ושמירה",
+  "@fuelDecreaseConfirm": {
+    "description": "Button"
+  },
+  "fuelSaved": "התדלוק נשמר",
+  "@fuelSaved": {
+    "description": "Snack bar"
+  },
+  "fuelDeleted": "התדלוק נמחק",
+  "@fuelDeleted": {
+    "description": "Snack bar"
+  },
+  "fuelDeleteTitle": "למחוק את התדלוק?",
+  "@fuelDeleteTitle": {
+    "description": "Dialog"
+  },
+  "fuelDeleteBody": "התדלוק יימחק לצמיתות. הצריכה וסיכום ההוצאות יחושבו מחדש.",
+  "@fuelDeleteBody": {
+    "description": "Dialog"
+  },
+  "fuelConsumptionTitle": "צריכת דלק",
+  "@fuelConsumptionTitle": {
+    "description": "Section"
+  },
+  "fuelLatestConsumption": "תוצאה אחרונה",
+  "@fuelLatestConsumption": {
+    "description": "Label"
+  },
+  "fuelNotEnoughData": "אין עדיין מספיק נתונים",
+  "@fuelNotEnoughData": {
+    "description": "No result"
+  },
+  "fuelNotEnoughDataBody": "הצריכה מחושבת בין שני תדלוקים של מיכל מלא. יש להוסיף תדלוקים עם סימון \"מיכל מלא\" כדי לראות אותה.",
+  "@fuelNotEnoughDataBody": {
+    "description": "No result"
+  },
+  "fuelTrendTitle": "מגמה",
+  "@fuelTrendTitle": {
+    "description": "Section"
+  },
+  "fuelTrendNotEnough": "אין עדיין מספיק תוצאות למגמה. מגמה מוצגת החל משתי תוצאות צריכה.",
+  "@fuelTrendNotEnough": {
+    "description": "No trend"
+  },
+  "fuelTrendAverage": "ממוצע",
+  "@fuelTrendAverage": {
+    "description": "Label"
+  },
+  "fuelTrendChange": "שינוי מהתוצאה הקודמת",
+  "@fuelTrendChange": {
+    "description": "Label"
+  },
+  "fuelTrendBetter": "שיפור",
+  "@fuelTrendBetter": {
+    "description": "Trend"
+  },
+  "fuelTrendWorse": "ירידה",
+  "@fuelTrendWorse": {
+    "description": "Trend"
+  },
+  "fuelTrendSame": "ללא שינוי",
+  "@fuelTrendSame": {
+    "description": "Trend"
+  },
+  "fuelTrendChartLabel": "תרשים צריכה של {count} תוצאות",
+  "@fuelTrendChartLabel": {
+    "description": "Semantics",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelHistoryTitle": "תדלוקים",
+  "@fuelHistoryTitle": {
+    "description": "Section"
+  },
+  "fuelEmptyTitle": "אין עדיין תדלוקים",
+  "@fuelEmptyTitle": {
+    "description": "Empty"
+  },
+  "fuelEmptyBody": "כדאי לרשום כל תדלוק כדי לעקוב אחרי צריכת הדלק והעלויות.",
+  "@fuelEmptyBody": {
+    "description": "Empty"
+  },
+  "fuelEmptyArchivedBody": "לא נרשמו תדלוקים לרכב הזה.",
+  "@fuelEmptyArchivedBody": {
+    "description": "Empty"
+  },
+  "fuelFullTag": "מיכל מלא",
+  "@fuelFullTag": {
+    "description": "Tag"
+  },
+  "fuelPartialTag": "חלקי",
+  "@fuelPartialTag": {
+    "description": "Tag"
+  },
+  "fuelExcludedDecrease": "לא בחישוב: קילומטראז׳ נמוך מהקודם",
+  "@fuelExcludedDecrease": {
+    "description": "Tag"
+  },
+  "expenseCategoryFuel": "דלק",
+  "@expenseCategoryFuel": {
+    "description": "Category"
+  },
+  "expenseCategoryMaintenance": "תחזוקה ותיקונים",
+  "@expenseCategoryMaintenance": {
+    "description": "Category"
+  },
+  "expenseCategoryInsurance": "ביטוח",
+  "@expenseCategoryInsurance": {
+    "description": "Category"
+  },
+  "expenseCategoryLicensing": "רישוי ואגרות",
+  "@expenseCategoryLicensing": {
+    "description": "Category"
+  },
+  "expenseCategoryTires": "צמיגים",
+  "@expenseCategoryTires": {
+    "description": "Category"
+  },
+  "expenseCategoryOther": "אחר",
+  "@expenseCategoryOther": {
+    "description": "Category"
+  },
+  "expensesTitle": "הוצאות",
+  "@expensesTitle": {
+    "description": "Title"
+  },
+  "expenseAdd": "הוספת הוצאה",
+  "@expenseAdd": {
+    "description": "Button"
+  },
+  "expenseFormAddTitle": "הוספת הוצאה",
+  "@expenseFormAddTitle": {
+    "description": "Title"
+  },
+  "expenseFormEditTitle": "עריכת הוצאה",
+  "@expenseFormEditTitle": {
+    "description": "Title"
+  },
+  "expenseAmountLabel": "סכום (₪)",
+  "@expenseAmountLabel": {
+    "description": "Field"
+  },
+  "expenseCategoryLabel": "קטגוריה",
+  "@expenseCategoryLabel": {
+    "description": "Field"
+  },
+  "expenseVehicleLabel": "רכב",
+  "@expenseVehicleLabel": {
+    "description": "Field"
+  },
+  "expenseNoteLabel": "הערה",
+  "@expenseNoteLabel": {
+    "description": "Field"
+  },
+  "expenseAmountRequired": "יש להזין סכום",
+  "@expenseAmountRequired": {
+    "description": "Field error"
+  },
+  "expenseAmountNotPositive": "הסכום חייב להיות גדול מאפס",
+  "@expenseAmountNotPositive": {
+    "description": "Field error"
+  },
+  "expenseCategoryRequired": "יש לבחור קטגוריה",
+  "@expenseCategoryRequired": {
+    "description": "Field error"
+  },
+  "expenseVehicleRequired": "יש לבחור רכב",
+  "@expenseVehicleRequired": {
+    "description": "Field error"
+  },
+  "expenseAutoFuelNote": "תדלוקים מיומן התדלוקים נכללים בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות דלק שלא נרשמו שם, כדי שלא ייספרו פעמיים.",
+  "@expenseAutoFuelNote": {
+    "description": "Info"
+  },
+  "expenseAutoMaintenanceNote": "עלויות מהיסטוריית התחזוקה נכללות בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות שלא נרשמו שם, כדי שלא ייספרו פעמיים.",
+  "@expenseAutoMaintenanceNote": {
+    "description": "Info"
+  },
+  "expenseSaved": "ההוצאה נשמרה",
+  "@expenseSaved": {
+    "description": "Snack bar"
+  },
+  "expenseDeleted": "ההוצאה נמחקה",
+  "@expenseDeleted": {
+    "description": "Snack bar"
+  },
+  "expenseDeleteTitle": "למחוק את ההוצאה?",
+  "@expenseDeleteTitle": {
+    "description": "Dialog"
+  },
+  "expenseDeleteBody": "ההוצאה תימחק לצמיתות ותוסר מהסיכום.",
+  "@expenseDeleteBody": {
+    "description": "Dialog"
+  },
+  "expensesMonthlySummary": "סיכום חודשי",
+  "@expensesMonthlySummary": {
+    "description": "Section"
+  },
+  "expensesMonthTotal": "סך הכול לחודש",
+  "@expensesMonthTotal": {
+    "description": "Label"
+  },
+  "expensesPreviousMonth": "החודש הקודם",
+  "@expensesPreviousMonth": {
+    "description": "Tooltip"
+  },
+  "expensesNextMonth": "החודש הבא",
+  "@expensesNextMonth": {
+    "description": "Tooltip"
+  },
+  "expensesNoData": "אין נתונים",
+  "@expensesNoData": {
+    "description": "Empty month"
+  },
+  "expensesNoDataBody": "לא נרשמו לרכב הזה הוצאות, תדלוקים או עלויות תחזוקה בחודש הזה.",
+  "@expensesNoDataBody": {
+    "description": "Empty month"
+  },
+  "expensesListTitle": "רשימת הוצאות",
+  "@expensesListTitle": {
+    "description": "Section"
+  },
+  "expensesFilterRange": "טווח תאריכים",
+  "@expensesFilterRange": {
+    "description": "Filter"
+  },
+  "expensesRangeValue": "{start} – {end}",
+  "@expensesRangeValue": {
+    "description": "Range",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "expensesFilterReset": "הצגת החודש שנבחר",
+  "@expensesFilterReset": {
+    "description": "Button"
+  },
+  "expensesRangeTotal": "סך הכול לטווח",
+  "@expensesRangeTotal": {
+    "description": "Label"
+  },
+  "expensesRangeEmpty": "אין הוצאות בטווח התאריכים הזה.",
+  "@expensesRangeEmpty": {
+    "description": "Empty"
+  },
+  "expensesSourceManual": "הוצאה",
+  "@expensesSourceManual": {
+    "description": "Source tag"
+  },
+  "expensesSourceFuel": "יומן תדלוקים",
+  "@expensesSourceFuel": {
+    "description": "Source tag"
+  },
+  "expensesSourceMaintenance": "יומן טיפולים",
+  "@expensesSourceMaintenance": {
+    "description": "Source tag"
+  },
+  "expensesNoVehicles": "כדי להתחיל לעקוב אחרי הוצאות, יש להוסיף רכב.",
+  "@expensesNoVehicles": {
+    "description": "Empty"
+  },
+  "expensesArchivedVehicle": "{name} (בארכיון)",
+  "@expensesArchivedVehicle": {
+    "description": "Vehicle option",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expensesIncludesNote": "כולל אוטומטית תדלוקים ועלויות תחזוקה.",
+  "@expensesIncludesNote": {
+    "description": "Note"
+  },
+  "dashboardQuickActions": "פעולות מהירות",
+  "@dashboardQuickActions": {
+    "description": "Section"
+  },
+  "dashboardMonthExpenses": "הוצאות · {month}",
+  "@dashboardMonthExpenses": {
+    "description": "Card title",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardViewExpenses": "כל ההוצאות",
+  "@dashboardViewExpenses": {
+    "description": "Button"
+  },
+  "dashboardAddMaintenance": "הוספת טיפול",
+  "@dashboardAddMaintenance": {
+    "description": "Quick action"
+  },
+  "vehicleRecordsSection": "תיעוד ועלויות",
+  "@vehicleRecordsSection": {
+    "description": "Section"
   }
 }

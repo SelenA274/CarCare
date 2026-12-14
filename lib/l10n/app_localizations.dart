@@ -925,6 +925,1020 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'גרסה זו של האפליקציה אינה מוגדרת כראוי, ולכן היא לא תתחבר לשרת. נא להתקין את הגרסה הרשמית של האפליקציה.'**
   String get configurationErrorMessage;
+
+  /// Progress label
+  ///
+  /// In he, this message translates to:
+  /// **'טוען רשומות'**
+  String get recordsLoading;
+
+  /// Load failure
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את הרשומות. {reason}'**
+  String recordsLoadFailed(String reason);
+
+  /// Empty date field
+  ///
+  /// In he, this message translates to:
+  /// **'לא נבחר'**
+  String get recordDateNotSet;
+
+  /// Date field
+  ///
+  /// In he, this message translates to:
+  /// **'תאריך'**
+  String get recordDateLabel;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור תאריך'**
+  String get recordDateRequired;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'התאריך לא יכול להיות בעתיד'**
+  String get recordDateInFuture;
+
+  /// Field label
+  ///
+  /// In he, this message translates to:
+  /// **'קילומטראז׳ (ק״מ)'**
+  String get recordOdometerLabel;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מספר שלם של ק״מ, ספרות בלבד'**
+  String get recordOdometerInvalid;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין קילומטראז׳ של עד 2,000,000 ק״מ'**
+  String get recordOdometerTooLarge;
+
+  /// Field label
+  ///
+  /// In he, this message translates to:
+  /// **'עלות (₪)'**
+  String get recordCostLabel;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין סכום, למשל 450 או 450.50'**
+  String get recordAmountInvalid;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לכל היותר 2 ספרות אחרי הנקודה'**
+  String get recordAmountTooManyDecimals;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין סכום של עד 1,000,000 ₪'**
+  String get recordAmountTooLarge;
+
+  /// Form note
+  ///
+  /// In he, this message translates to:
+  /// **'שדות המסומנים ב-* הם שדות חובה.'**
+  String get recordFormRequiredNote;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get recordSave;
+
+  /// Progress label
+  ///
+  /// In he, this message translates to:
+  /// **'שומר, נא להמתין'**
+  String get recordSaving;
+
+  /// Save failure
+  ///
+  /// In he, this message translates to:
+  /// **'הרשומה לא נשמרה. {reason} הפרטים שהוזנו נשארו בטופס, ואפשר לנסות שוב.'**
+  String recordSaveFailed(String reason);
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה'**
+  String get recordEdit;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה'**
+  String get recordDelete;
+
+  /// Progress label
+  ///
+  /// In he, this message translates to:
+  /// **'מוחק, נא להמתין'**
+  String get recordDeleting;
+
+  /// Dialog confirm
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה'**
+  String get recordDeleteConfirm;
+
+  /// Delete failure
+  ///
+  /// In he, this message translates to:
+  /// **'הרשומה לא נמחקה. {reason}'**
+  String recordDeleteFailed(String reason);
+
+  /// Missing record
+  ///
+  /// In he, this message translates to:
+  /// **'הרשומה הזו כבר לא קיימת. ייתכן שנמחקה במכשיר אחר.'**
+  String get recordUnavailable;
+
+  /// Archived notice
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב בארכיון. הרשומות שלו נשמרות לצפייה ולא ניתן לשנות אותן.'**
+  String get recordsArchivedReadOnly;
+
+  /// Liters with unit
+  ///
+  /// In he, this message translates to:
+  /// **'{value} ל׳'**
+  String litersValue(String value);
+
+  /// Consumption with unit
+  ///
+  /// In he, this message translates to:
+  /// **'{value} ק״מ/ל׳'**
+  String kmPerLiterValue(String value);
+
+  /// Data failure
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לפתוח את הקבצים במכשיר. אפשר לשמור את הרשומה בלי קובץ מצורף.'**
+  String get dataErrorFiles;
+
+  /// Data failure
+  ///
+  /// In he, this message translates to:
+  /// **'אין במכשיר אפליקציה שיכולה לפתוח את הקובץ.'**
+  String get dataErrorNoAppToOpen;
+
+  /// Event type
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי'**
+  String get maintenanceTypePeriodic;
+
+  /// Event type
+  ///
+  /// In he, this message translates to:
+  /// **'תיקון'**
+  String get maintenanceTypeRepair;
+
+  /// Event type
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקת רכב'**
+  String get maintenanceTypeInspection;
+
+  /// Event type
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת חלק'**
+  String get maintenanceTypePartReplacement;
+
+  /// Event type
+  ///
+  /// In he, this message translates to:
+  /// **'אירוע מותאם'**
+  String get maintenanceTypeCustom;
+
+  /// Source label
+  ///
+  /// In he, this message translates to:
+  /// **'ידני'**
+  String get maintenanceSourceManual;
+
+  /// Source label
+  ///
+  /// In he, this message translates to:
+  /// **'מחשבונית'**
+  String get maintenanceSourceInvoice;
+
+  /// Field label
+  ///
+  /// In he, this message translates to:
+  /// **'סוג אירוע'**
+  String get maintenanceTypeFieldLabel;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור סוג אירוע'**
+  String get maintenanceTypeRequired;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'העלות לא יכולה להיות שלילית'**
+  String get maintenanceCostNegative;
+
+  /// Field label
+  ///
+  /// In he, this message translates to:
+  /// **'תיאור'**
+  String get maintenanceDescriptionLabel;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת רשומת תחזוקה'**
+  String get maintenanceFormAddTitle;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת רשומת תחזוקה'**
+  String get maintenanceFormEditTitle;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'קובץ מצורף'**
+  String get maintenanceAttachmentLabel;
+
+  /// Info
+  ///
+  /// In he, this message translates to:
+  /// **'צירוף קבצים אינו זמין בגרסה זו של האפליקציה כי אחסון הקבצים לא הוגדר. אפשר לשמור את הרשומה בלי קובץ.'**
+  String get maintenanceAttachmentUnavailable;
+
+  /// Info
+  ///
+  /// In he, this message translates to:
+  /// **'הקובץ יועלה בעת השמירה.'**
+  String get maintenanceAttachmentPending;
+
+  /// Info
+  ///
+  /// In he, this message translates to:
+  /// **'הקובץ המצורף יוסר בעת השמירה.'**
+  String get maintenanceAttachmentWillBeRemoved;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת הקובץ'**
+  String get maintenanceAttachmentRemove;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת קובץ (PDF, JPG, PNG)'**
+  String get maintenanceAttachmentChooseFile;
+
+  /// Hint
+  ///
+  /// In he, this message translates to:
+  /// **'קובץ אחד לרשומה: JPG, PNG או PDF, עד 10MB.'**
+  String get maintenanceAttachmentHint;
+
+  /// Upload failure
+  ///
+  /// In he, this message translates to:
+  /// **'הקובץ לא הועלה, ולכן הרשומה לא נשמרה. {reason} אפשר לנסות שוב, או להסיר את הקובץ ולשמור בלעדיו.'**
+  String maintenanceAttachmentUploadFailed(String reason);
+
+  /// Default doc name
+  ///
+  /// In he, this message translates to:
+  /// **'מסמך PDF'**
+  String get maintenanceAttachmentPdf;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחה'**
+  String get maintenanceAttachmentOpen;
+
+  /// Open failure
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לפתוח את הקובץ. {reason}'**
+  String maintenanceAttachmentOpenFailed(String reason);
+
+  /// Image failure
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את התמונה.'**
+  String get maintenanceAttachmentLoadFailed;
+
+  /// Semantics
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה מצורפת'**
+  String get maintenanceAttachmentImage;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת התחזוקה נשמרה'**
+  String get maintenanceSaved;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת התחזוקה נמחקה'**
+  String get maintenanceDeleted;
+
+  /// Dialog title
+  ///
+  /// In he, this message translates to:
+  /// **'ליצור תזכורת לטיפול הבא?'**
+  String get nextServiceTitle;
+
+  /// Dialog body
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי נדרש בדרך כלל שוב בעוד כ-6 חודשים. אפשר לשנות את התאריך.'**
+  String get nextServiceBody;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'תאריך מוצע'**
+  String get nextServiceDateLabel;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי תאריך'**
+  String get nextServiceChangeDate;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'יצירת תזכורת'**
+  String get nextServiceAccept;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'לא עכשיו'**
+  String get nextServiceDecline;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'נקבעה תזכורת לטיפול הבא ל-{date}'**
+  String nextServiceSaved(String date);
+
+  /// Failure
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת לא נשמרה. {reason}'**
+  String nextServiceFailed(String reason);
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'היסטוריית תחזוקה'**
+  String get maintenanceHistoryTitle;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת רשומה'**
+  String get maintenanceAdd;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין רשומות תחזוקה'**
+  String get maintenanceEmptyTitle;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי לתעד טיפולים ותיקונים כדי לשמור את ההיסטוריה המלאה של הרכב.'**
+  String get maintenanceEmptyBody;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'לא תועדו טיפולים לרכב הזה.'**
+  String get maintenanceEmptyArchivedBody;
+
+  /// Stat
+  ///
+  /// In he, this message translates to:
+  /// **'רשומות'**
+  String get maintenanceCountLabel;
+
+  /// Stat
+  ///
+  /// In he, this message translates to:
+  /// **'עלות כוללת'**
+  String get maintenanceTotalLabel;
+
+  /// Tag
+  ///
+  /// In he, this message translates to:
+  /// **'קובץ מצורף'**
+  String get maintenanceHasAttachment;
+
+  /// List
+  ///
+  /// In he, this message translates to:
+  /// **'ללא עלות'**
+  String get maintenanceNoCost;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת תחזוקה'**
+  String get maintenanceDetailsTitle;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'פרטים'**
+  String get maintenanceDetailsSection;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'חשבונית'**
+  String get maintenanceInvoiceLink;
+
+  /// Value
+  ///
+  /// In he, this message translates to:
+  /// **'מקושרת לחשבונית שאושרה'**
+  String get maintenanceInvoiceLinked;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את רשומת התחזוקה?'**
+  String get maintenanceDeleteTitle;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'הרשומה והקובץ המצורף יימחקו לצמיתות, והעלות שלה תוסר מסיכום ההוצאות.'**
+  String get maintenanceDeleteBody;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'יומן תדלוקים'**
+  String get fuelLogTitle;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תדלוק'**
+  String get fuelAdd;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תדלוק'**
+  String get fuelFormAddTitle;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת תדלוק'**
+  String get fuelFormEditTitle;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'ליטרים'**
+  String get fuelLitersLabel;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'סכום ששולם (₪)'**
+  String get fuelAmountLabel;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'קילומטראז׳ בעת התדלוק (ק״מ)'**
+  String get fuelOdometerLabel;
+
+  /// Switch
+  ///
+  /// In he, this message translates to:
+  /// **'מיכל מלא'**
+  String get fuelFullTankLabel;
+
+  /// Hint
+  ///
+  /// In he, this message translates to:
+  /// **'יש לכבות בתדלוק חלקי. הצריכה מחושבת ממיכל מלא למיכל מלא.'**
+  String get fuelFullTankHint;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין כמות ליטרים'**
+  String get fuelLitersRequired;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין ליטרים, למשל 40 או 40.5'**
+  String get fuelLitersInvalid;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'כמות הליטרים חייבת להיות גדולה מאפס'**
+  String get fuelLitersNotPositive;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין עד 1,000 ליטרים'**
+  String get fuelLitersTooLarge;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין את הסכום ששולם'**
+  String get fuelAmountRequired;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'הסכום חייב להיות גדול מאפס'**
+  String get fuelAmountNotPositive;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין את הקילומטראז׳'**
+  String get fuelOdometerRequired;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'נמוך מהתדלוק הקודם'**
+  String get fuelDecreaseTitle;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'הקילומטראז׳ שהוזן ({odometer}) נמוך מזה של התדלוק הקודם ({previous} ב-{date}). אפשר לתקן אותו, או לאשר שהוא נכון. תדלוק שאושר כך לא ישמש לחישוב הצריכה.'**
+  String fuelDecreaseBody(String odometer, String previous, String date);
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'תיקון'**
+  String get fuelDecreaseCorrect;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'אישור ושמירה'**
+  String get fuelDecreaseConfirm;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התדלוק נשמר'**
+  String get fuelSaved;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התדלוק נמחק'**
+  String get fuelDeleted;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את התדלוק?'**
+  String get fuelDeleteTitle;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'התדלוק יימחק לצמיתות. הצריכה וסיכום ההוצאות יחושבו מחדש.'**
+  String get fuelDeleteBody;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'צריכת דלק'**
+  String get fuelConsumptionTitle;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'תוצאה אחרונה'**
+  String get fuelLatestConsumption;
+
+  /// No result
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין מספיק נתונים'**
+  String get fuelNotEnoughData;
+
+  /// No result
+  ///
+  /// In he, this message translates to:
+  /// **'הצריכה מחושבת בין שני תדלוקים של מיכל מלא. יש להוסיף תדלוקים עם סימון \"מיכל מלא\" כדי לראות אותה.'**
+  String get fuelNotEnoughDataBody;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'מגמה'**
+  String get fuelTrendTitle;
+
+  /// No trend
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין מספיק תוצאות למגמה. מגמה מוצגת החל משתי תוצאות צריכה.'**
+  String get fuelTrendNotEnough;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'ממוצע'**
+  String get fuelTrendAverage;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי מהתוצאה הקודמת'**
+  String get fuelTrendChange;
+
+  /// Trend
+  ///
+  /// In he, this message translates to:
+  /// **'שיפור'**
+  String get fuelTrendBetter;
+
+  /// Trend
+  ///
+  /// In he, this message translates to:
+  /// **'ירידה'**
+  String get fuelTrendWorse;
+
+  /// Trend
+  ///
+  /// In he, this message translates to:
+  /// **'ללא שינוי'**
+  String get fuelTrendSame;
+
+  /// Semantics
+  ///
+  /// In he, this message translates to:
+  /// **'תרשים צריכה של {count} תוצאות'**
+  String fuelTrendChartLabel(String count);
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'תדלוקים'**
+  String get fuelHistoryTitle;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין תדלוקים'**
+  String get fuelEmptyTitle;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי לרשום כל תדלוק כדי לעקוב אחרי צריכת הדלק והעלויות.'**
+  String get fuelEmptyBody;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'לא נרשמו תדלוקים לרכב הזה.'**
+  String get fuelEmptyArchivedBody;
+
+  /// Tag
+  ///
+  /// In he, this message translates to:
+  /// **'מיכל מלא'**
+  String get fuelFullTag;
+
+  /// Tag
+  ///
+  /// In he, this message translates to:
+  /// **'חלקי'**
+  String get fuelPartialTag;
+
+  /// Tag
+  ///
+  /// In he, this message translates to:
+  /// **'לא בחישוב: קילומטראז׳ נמוך מהקודם'**
+  String get fuelExcludedDecrease;
+
+  /// Category
+  ///
+  /// In he, this message translates to:
+  /// **'דלק'**
+  String get expenseCategoryFuel;
+
+  /// Category
+  ///
+  /// In he, this message translates to:
+  /// **'תחזוקה ותיקונים'**
+  String get expenseCategoryMaintenance;
+
+  /// Category
+  ///
+  /// In he, this message translates to:
+  /// **'ביטוח'**
+  String get expenseCategoryInsurance;
+
+  /// Category
+  ///
+  /// In he, this message translates to:
+  /// **'רישוי ואגרות'**
+  String get expenseCategoryLicensing;
+
+  /// Category
+  ///
+  /// In he, this message translates to:
+  /// **'צמיגים'**
+  String get expenseCategoryTires;
+
+  /// Category
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get expenseCategoryOther;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות'**
+  String get expensesTitle;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת הוצאה'**
+  String get expenseAdd;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת הוצאה'**
+  String get expenseFormAddTitle;
+
+  /// Title
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת הוצאה'**
+  String get expenseFormEditTitle;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'סכום (₪)'**
+  String get expenseAmountLabel;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'קטגוריה'**
+  String get expenseCategoryLabel;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'רכב'**
+  String get expenseVehicleLabel;
+
+  /// Field
+  ///
+  /// In he, this message translates to:
+  /// **'הערה'**
+  String get expenseNoteLabel;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין סכום'**
+  String get expenseAmountRequired;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'הסכום חייב להיות גדול מאפס'**
+  String get expenseAmountNotPositive;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור קטגוריה'**
+  String get expenseCategoryRequired;
+
+  /// Field error
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור רכב'**
+  String get expenseVehicleRequired;
+
+  /// Info
+  ///
+  /// In he, this message translates to:
+  /// **'תדלוקים מיומן התדלוקים נכללים בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות דלק שלא נרשמו שם, כדי שלא ייספרו פעמיים.'**
+  String get expenseAutoFuelNote;
+
+  /// Info
+  ///
+  /// In he, this message translates to:
+  /// **'עלויות מהיסטוריית התחזוקה נכללות בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות שלא נרשמו שם, כדי שלא ייספרו פעמיים.'**
+  String get expenseAutoMaintenanceNote;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'ההוצאה נשמרה'**
+  String get expenseSaved;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'ההוצאה נמחקה'**
+  String get expenseDeleted;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את ההוצאה?'**
+  String get expenseDeleteTitle;
+
+  /// Dialog
+  ///
+  /// In he, this message translates to:
+  /// **'ההוצאה תימחק לצמיתות ותוסר מהסיכום.'**
+  String get expenseDeleteBody;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'סיכום חודשי'**
+  String get expensesMonthlySummary;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'סך הכול לחודש'**
+  String get expensesMonthTotal;
+
+  /// Tooltip
+  ///
+  /// In he, this message translates to:
+  /// **'החודש הקודם'**
+  String get expensesPreviousMonth;
+
+  /// Tooltip
+  ///
+  /// In he, this message translates to:
+  /// **'החודש הבא'**
+  String get expensesNextMonth;
+
+  /// Empty month
+  ///
+  /// In he, this message translates to:
+  /// **'אין נתונים'**
+  String get expensesNoData;
+
+  /// Empty month
+  ///
+  /// In he, this message translates to:
+  /// **'לא נרשמו לרכב הזה הוצאות, תדלוקים או עלויות תחזוקה בחודש הזה.'**
+  String get expensesNoDataBody;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'רשימת הוצאות'**
+  String get expensesListTitle;
+
+  /// Filter
+  ///
+  /// In he, this message translates to:
+  /// **'טווח תאריכים'**
+  String get expensesFilterRange;
+
+  /// Range
+  ///
+  /// In he, this message translates to:
+  /// **'{start} – {end}'**
+  String expensesRangeValue(String start, String end);
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת החודש שנבחר'**
+  String get expensesFilterReset;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'סך הכול לטווח'**
+  String get expensesRangeTotal;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'אין הוצאות בטווח התאריכים הזה.'**
+  String get expensesRangeEmpty;
+
+  /// Source tag
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאה'**
+  String get expensesSourceManual;
+
+  /// Source tag
+  ///
+  /// In he, this message translates to:
+  /// **'יומן תדלוקים'**
+  String get expensesSourceFuel;
+
+  /// Source tag
+  ///
+  /// In he, this message translates to:
+  /// **'יומן טיפולים'**
+  String get expensesSourceMaintenance;
+
+  /// Empty
+  ///
+  /// In he, this message translates to:
+  /// **'כדי להתחיל לעקוב אחרי הוצאות, יש להוסיף רכב.'**
+  String get expensesNoVehicles;
+
+  /// Vehicle option
+  ///
+  /// In he, this message translates to:
+  /// **'{name} (בארכיון)'**
+  String expensesArchivedVehicle(String name);
+
+  /// Note
+  ///
+  /// In he, this message translates to:
+  /// **'כולל אוטומטית תדלוקים ועלויות תחזוקה.'**
+  String get expensesIncludesNote;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות מהירות'**
+  String get dashboardQuickActions;
+
+  /// Card title
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות · {month}'**
+  String dashboardMonthExpenses(String month);
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'כל ההוצאות'**
+  String get dashboardViewExpenses;
+
+  /// Quick action
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת טיפול'**
+  String get dashboardAddMaintenance;
+
+  /// Section
+  ///
+  /// In he, this message translates to:
+  /// **'תיעוד ועלויות'**
+  String get vehicleRecordsSection;
 }
 
 class _AppLocalizationsDelegate

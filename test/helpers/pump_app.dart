@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_files.dart';
+import 'fake_record_repositories.dart';
 import 'fake_vehicle_repository.dart';
 
 /// Logical phone sizes used by the responsive tests.
@@ -27,10 +28,20 @@ GarageServices fakeGarageServices({
   FakeFileStore? fileStore,
   bool withFileStore = true,
   FakeAttachmentPicker? picker,
+  FakeMaintenanceRepository? maintenance,
+  FakeReminderRepository? reminders,
+  FakeFuelRepository? fuel,
+  FakeExpenseRepository? expenses,
+  FakeFileOpener? fileOpener,
 }) => GarageServices(
   repository: vehicles ?? FakeVehicleRepository(),
   fileStore: withFileStore ? (fileStore ?? FakeFileStore()) : null,
   picker: picker ?? FakeAttachmentPicker(),
+  maintenance: maintenance ?? FakeMaintenanceRepository(),
+  reminders: reminders ?? FakeReminderRepository(),
+  fuel: fuel ?? FakeFuelRepository(),
+  expenses: expenses ?? FakeExpenseRepository(),
+  fileOpener: fileOpener ?? FakeFileOpener(),
 );
 
 /// Pumps the full [CarCareApp] with fake repositories and settles.

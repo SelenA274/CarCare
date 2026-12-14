@@ -474,4 +474,562 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get configurationErrorMessage =>
       'This version of the app isn\'t set up correctly, so it won\'t connect to any server. Install the official version of the app.';
+
+  @override
+  String get recordsLoading => 'Loading records';
+
+  @override
+  String recordsLoadFailed(String reason) {
+    return 'Couldn\'t load the records. $reason';
+  }
+
+  @override
+  String get recordDateNotSet => 'Not selected';
+
+  @override
+  String get recordDateLabel => 'Date';
+
+  @override
+  String get recordDateRequired => 'Choose a date';
+
+  @override
+  String get recordDateInFuture => 'The date can\'t be in the future';
+
+  @override
+  String get recordOdometerLabel => 'Mileage (km)';
+
+  @override
+  String get recordOdometerInvalid => 'Enter whole kilometers, digits only';
+
+  @override
+  String get recordOdometerTooLarge => 'Enter a mileage up to 2,000,000 km';
+
+  @override
+  String get recordCostLabel => 'Cost (₪)';
+
+  @override
+  String get recordAmountInvalid => 'Enter an amount such as 450 or 450.50';
+
+  @override
+  String get recordAmountTooManyDecimals =>
+      'Use at most 2 digits after the decimal point';
+
+  @override
+  String get recordAmountTooLarge => 'Enter an amount up to ₪1,000,000';
+
+  @override
+  String get recordFormRequiredNote => 'Fields marked * are required.';
+
+  @override
+  String get recordSave => 'Save';
+
+  @override
+  String get recordSaving => 'Saving, please wait';
+
+  @override
+  String recordSaveFailed(String reason) {
+    return 'Not saved. $reason Your entries are still in the form, so you can try again.';
+  }
+
+  @override
+  String get recordEdit => 'Edit';
+
+  @override
+  String get recordDelete => 'Delete';
+
+  @override
+  String get recordDeleting => 'Deleting, please wait';
+
+  @override
+  String get recordDeleteConfirm => 'Delete';
+
+  @override
+  String recordDeleteFailed(String reason) {
+    return 'Not deleted. $reason';
+  }
+
+  @override
+  String get recordUnavailable =>
+      'This record no longer exists. It may have been deleted on another device.';
+
+  @override
+  String get recordsArchivedReadOnly =>
+      'This vehicle is archived. Its records are kept for viewing and can\'t be changed.';
+
+  @override
+  String litersValue(String value) {
+    return '$value L';
+  }
+
+  @override
+  String kmPerLiterValue(String value) {
+    return '$value km/L';
+  }
+
+  @override
+  String get dataErrorFiles =>
+      'Couldn\'t open the device\'s files. You can save the record without an attachment.';
+
+  @override
+  String get dataErrorNoAppToOpen =>
+      'No app on this device can open this file.';
+
+  @override
+  String get maintenanceTypePeriodic => 'Periodic maintenance';
+
+  @override
+  String get maintenanceTypeRepair => 'Repair';
+
+  @override
+  String get maintenanceTypeInspection => 'Vehicle inspection';
+
+  @override
+  String get maintenanceTypePartReplacement => 'Part replacement';
+
+  @override
+  String get maintenanceTypeCustom => 'Custom event';
+
+  @override
+  String get maintenanceSourceManual => 'Manual';
+
+  @override
+  String get maintenanceSourceInvoice => 'From invoice';
+
+  @override
+  String get maintenanceTypeFieldLabel => 'Event type';
+
+  @override
+  String get maintenanceTypeRequired => 'Choose an event type';
+
+  @override
+  String get maintenanceCostNegative => 'The cost can\'t be negative';
+
+  @override
+  String get maintenanceDescriptionLabel => 'Description';
+
+  @override
+  String get maintenanceFormAddTitle => 'Add maintenance record';
+
+  @override
+  String get maintenanceFormEditTitle => 'Edit maintenance record';
+
+  @override
+  String get maintenanceAttachmentLabel => 'Attachment';
+
+  @override
+  String get maintenanceAttachmentUnavailable =>
+      'Attachments aren\'t available in this version of the app because file storage isn\'t set up. You can save the record without one.';
+
+  @override
+  String get maintenanceAttachmentPending => 'Will be uploaded when you save.';
+
+  @override
+  String get maintenanceAttachmentWillBeRemoved =>
+      'The attachment will be removed when you save.';
+
+  @override
+  String get maintenanceAttachmentRemove => 'Remove attachment';
+
+  @override
+  String get maintenanceAttachmentChooseFile => 'Choose a file (PDF, JPG, PNG)';
+
+  @override
+  String get maintenanceAttachmentHint =>
+      'One file per record: JPG, PNG or PDF, up to 10 MB.';
+
+  @override
+  String maintenanceAttachmentUploadFailed(String reason) {
+    return 'The attachment wasn\'t uploaded, so the record wasn\'t saved. $reason You can try again, or remove the attachment and save without it.';
+  }
+
+  @override
+  String get maintenanceAttachmentPdf => 'PDF document';
+
+  @override
+  String get maintenanceAttachmentOpen => 'Open';
+
+  @override
+  String maintenanceAttachmentOpenFailed(String reason) {
+    return 'Couldn\'t open the file. $reason';
+  }
+
+  @override
+  String get maintenanceAttachmentLoadFailed => 'Couldn\'t load the image.';
+
+  @override
+  String get maintenanceAttachmentImage => 'Attached image';
+
+  @override
+  String get maintenanceSaved => 'Maintenance record saved';
+
+  @override
+  String get maintenanceDeleted => 'Maintenance record deleted';
+
+  @override
+  String get nextServiceTitle => 'Remind you about the next service?';
+
+  @override
+  String get nextServiceBody =>
+      'Periodic maintenance is usually due again in about 6 months. You can change the date.';
+
+  @override
+  String get nextServiceDateLabel => 'Suggested date';
+
+  @override
+  String get nextServiceChangeDate => 'Change date';
+
+  @override
+  String get nextServiceAccept => 'Create reminder';
+
+  @override
+  String get nextServiceDecline => 'Not now';
+
+  @override
+  String nextServiceSaved(String date) {
+    return 'Next-service reminder set for $date';
+  }
+
+  @override
+  String nextServiceFailed(String reason) {
+    return 'The reminder wasn\'t saved. $reason';
+  }
+
+  @override
+  String get maintenanceHistoryTitle => 'Maintenance history';
+
+  @override
+  String get maintenanceAdd => 'Add record';
+
+  @override
+  String get maintenanceEmptyTitle => 'No maintenance records yet';
+
+  @override
+  String get maintenanceEmptyBody =>
+      'Record services and repairs to keep this vehicle\'s full history.';
+
+  @override
+  String get maintenanceEmptyArchivedBody =>
+      'No maintenance was recorded for this vehicle.';
+
+  @override
+  String get maintenanceCountLabel => 'Records';
+
+  @override
+  String get maintenanceTotalLabel => 'Total cost';
+
+  @override
+  String get maintenanceHasAttachment => 'Attachment';
+
+  @override
+  String get maintenanceNoCost => 'No cost';
+
+  @override
+  String get maintenanceDetailsTitle => 'Maintenance record';
+
+  @override
+  String get maintenanceDetailsSection => 'Details';
+
+  @override
+  String get maintenanceInvoiceLink => 'Invoice';
+
+  @override
+  String get maintenanceInvoiceLinked => 'Linked to a confirmed invoice';
+
+  @override
+  String get maintenanceDeleteTitle => 'Delete this maintenance record?';
+
+  @override
+  String get maintenanceDeleteBody =>
+      'The record and its attachment will be deleted permanently, and its cost will be removed from the expense summary.';
+
+  @override
+  String get fuelLogTitle => 'Fuel log';
+
+  @override
+  String get fuelAdd => 'Add refuel';
+
+  @override
+  String get fuelFormAddTitle => 'Add refuel';
+
+  @override
+  String get fuelFormEditTitle => 'Edit refuel';
+
+  @override
+  String get fuelLitersLabel => 'Liters';
+
+  @override
+  String get fuelAmountLabel => 'Amount paid (₪)';
+
+  @override
+  String get fuelOdometerLabel => 'Odometer at refuel (km)';
+
+  @override
+  String get fuelFullTankLabel => 'Full tank';
+
+  @override
+  String get fuelFullTankHint =>
+      'Turn off for a partial refuel. Consumption is calculated from one full tank to the next.';
+
+  @override
+  String get fuelLitersRequired => 'Enter the liters';
+
+  @override
+  String get fuelLitersInvalid => 'Enter liters such as 40 or 40.5';
+
+  @override
+  String get fuelLitersNotPositive => 'Liters must be more than 0';
+
+  @override
+  String get fuelLitersTooLarge => 'Enter up to 1,000 liters';
+
+  @override
+  String get fuelAmountRequired => 'Enter the amount paid';
+
+  @override
+  String get fuelAmountNotPositive => 'The amount must be more than 0';
+
+  @override
+  String get fuelOdometerRequired => 'Enter the odometer reading';
+
+  @override
+  String get fuelDecreaseTitle => 'Lower than the previous refuel';
+
+  @override
+  String fuelDecreaseBody(String odometer, String previous, String date) {
+    return 'The odometer you entered ($odometer) is lower than at the previous refuel ($previous on $date). Correct it, or confirm that it is right. A refuel confirmed this way won\'t be used to calculate consumption.';
+  }
+
+  @override
+  String get fuelDecreaseCorrect => 'Correct it';
+
+  @override
+  String get fuelDecreaseConfirm => 'Confirm and save';
+
+  @override
+  String get fuelSaved => 'Refuel saved';
+
+  @override
+  String get fuelDeleted => 'Refuel deleted';
+
+  @override
+  String get fuelDeleteTitle => 'Delete this refuel?';
+
+  @override
+  String get fuelDeleteBody =>
+      'The refuel will be deleted permanently. Consumption and the expense summary will be recalculated.';
+
+  @override
+  String get fuelConsumptionTitle => 'Fuel consumption';
+
+  @override
+  String get fuelLatestConsumption => 'Latest result';
+
+  @override
+  String get fuelNotEnoughData => 'Not enough data yet';
+
+  @override
+  String get fuelNotEnoughDataBody =>
+      'Consumption is calculated between two full-tank refuels. Add refuels with \"Full tank\" on to see it.';
+
+  @override
+  String get fuelTrendTitle => 'Trend';
+
+  @override
+  String get fuelTrendNotEnough =>
+      'Not enough results for a trend yet. A trend is shown from two consumption results.';
+
+  @override
+  String get fuelTrendAverage => 'Average';
+
+  @override
+  String get fuelTrendChange => 'Change from previous result';
+
+  @override
+  String get fuelTrendBetter => 'Better';
+
+  @override
+  String get fuelTrendWorse => 'Worse';
+
+  @override
+  String get fuelTrendSame => 'No change';
+
+  @override
+  String fuelTrendChartLabel(String count) {
+    return 'Consumption chart of $count results';
+  }
+
+  @override
+  String get fuelHistoryTitle => 'Refuels';
+
+  @override
+  String get fuelEmptyTitle => 'No refuels yet';
+
+  @override
+  String get fuelEmptyBody =>
+      'Record each refuel to track fuel consumption and costs.';
+
+  @override
+  String get fuelEmptyArchivedBody =>
+      'No refuels were recorded for this vehicle.';
+
+  @override
+  String get fuelFullTag => 'Full tank';
+
+  @override
+  String get fuelPartialTag => 'Partial';
+
+  @override
+  String get fuelExcludedDecrease => 'Not used: odometer lower than before';
+
+  @override
+  String get expenseCategoryFuel => 'Fuel';
+
+  @override
+  String get expenseCategoryMaintenance => 'Maintenance & repairs';
+
+  @override
+  String get expenseCategoryInsurance => 'Insurance';
+
+  @override
+  String get expenseCategoryLicensing => 'Licensing & fees';
+
+  @override
+  String get expenseCategoryTires => 'Tires';
+
+  @override
+  String get expenseCategoryOther => 'Other';
+
+  @override
+  String get expensesTitle => 'Expenses';
+
+  @override
+  String get expenseAdd => 'Add expense';
+
+  @override
+  String get expenseFormAddTitle => 'Add expense';
+
+  @override
+  String get expenseFormEditTitle => 'Edit expense';
+
+  @override
+  String get expenseAmountLabel => 'Amount (₪)';
+
+  @override
+  String get expenseCategoryLabel => 'Category';
+
+  @override
+  String get expenseVehicleLabel => 'Vehicle';
+
+  @override
+  String get expenseNoteLabel => 'Note';
+
+  @override
+  String get expenseAmountRequired => 'Enter the amount';
+
+  @override
+  String get expenseAmountNotPositive => 'The amount must be more than 0';
+
+  @override
+  String get expenseCategoryRequired => 'Choose a category';
+
+  @override
+  String get expenseVehicleRequired => 'Choose a vehicle';
+
+  @override
+  String get expenseAutoFuelNote =>
+      'Refuels from the Fuel log are added to the summary automatically. Use this form only for fuel costs that aren\'t recorded there, so nothing is counted twice.';
+
+  @override
+  String get expenseAutoMaintenanceNote =>
+      'Costs from the Maintenance history are added to the summary automatically. Use this form only for costs that aren\'t recorded there, so nothing is counted twice.';
+
+  @override
+  String get expenseSaved => 'Expense saved';
+
+  @override
+  String get expenseDeleted => 'Expense deleted';
+
+  @override
+  String get expenseDeleteTitle => 'Delete this expense?';
+
+  @override
+  String get expenseDeleteBody =>
+      'The expense will be deleted permanently and removed from the summary.';
+
+  @override
+  String get expensesMonthlySummary => 'Monthly summary';
+
+  @override
+  String get expensesMonthTotal => 'Total for the month';
+
+  @override
+  String get expensesPreviousMonth => 'Previous month';
+
+  @override
+  String get expensesNextMonth => 'Next month';
+
+  @override
+  String get expensesNoData => 'No data';
+
+  @override
+  String get expensesNoDataBody =>
+      'No expenses, refuels or maintenance costs were recorded for this vehicle in this month.';
+
+  @override
+  String get expensesListTitle => 'Expenses list';
+
+  @override
+  String get expensesFilterRange => 'Date range';
+
+  @override
+  String expensesRangeValue(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get expensesFilterReset => 'Show the selected month';
+
+  @override
+  String get expensesRangeTotal => 'Total for the range';
+
+  @override
+  String get expensesRangeEmpty => 'No expenses in this date range.';
+
+  @override
+  String get expensesSourceManual => 'Expense';
+
+  @override
+  String get expensesSourceFuel => 'Fuel log';
+
+  @override
+  String get expensesSourceMaintenance => 'Maintenance log';
+
+  @override
+  String get expensesNoVehicles => 'Add a vehicle to start tracking expenses.';
+
+  @override
+  String expensesArchivedVehicle(String name) {
+    return '$name (archived)';
+  }
+
+  @override
+  String get expensesIncludesNote =>
+      'Includes refuels and maintenance costs automatically.';
+
+  @override
+  String get dashboardQuickActions => 'Quick actions';
+
+  @override
+  String dashboardMonthExpenses(String month) {
+    return 'Expenses · $month';
+  }
+
+  @override
+  String get dashboardViewExpenses => 'All expenses';
+
+  @override
+  String get dashboardAddMaintenance => 'Add maintenance';
+
+  @override
+  String get vehicleRecordsSection => 'Records and costs';
 }

@@ -13,9 +13,13 @@ import 'app/environment/environment_guard.dart';
 import 'app/environment/environment_widgets.dart';
 import 'app/environment/environments.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
+import 'features/expenses/data/firestore_expense_repository.dart';
+import 'features/fuel/data/firestore_fuel_repository.dart';
+import 'features/maintenance/data/firestore_maintenance_repository.dart';
 import 'features/vehicles/application/garage_services.dart';
 import 'features/vehicles/data/firestore_vehicle_repository.dart';
 import 'shared/files/attachment_picker.dart';
+import 'shared/files/file_opener.dart';
 import 'shared/files/file_store.dart';
 import 'shared/files/supabase_file_store.dart';
 
@@ -80,6 +84,11 @@ Future<void> main() async {
       repository: FirestoreVehicleRepository(fileStore: fileStore),
       fileStore: fileStore,
       picker: DeviceAttachmentPicker(),
+      maintenance: FirestoreMaintenanceRepository(fileStore: fileStore),
+      reminders: FirestoreNextServiceReminderRepository(),
+      fuel: FirestoreFuelRepository(),
+      expenses: FirestoreExpenseRepository(),
+      fileOpener: DeviceFileOpener(),
     ),
     locale: locale,
     // Loaded before the first frame, so the saved appearance is applied

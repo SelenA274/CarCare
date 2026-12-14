@@ -15,7 +15,10 @@
 //
 // Traceability: GAR-FR-10 / AC-09 (owner only), GAR-FR-02 / AC-03 and
 // GAR-FR-06 / AC-05 (server-side validation), GAR-FR-08 (archive is
-// read-only, no restore), GAR-FR-09 (delete only after marking).
+// read-only, no restore), GAR-FR-09 (delete only after marking);
+// Maintenance Log MNT-FR-01/07/08, Fuel Log FUEL-FR-01/02, Expenses
+// EXP-FR-01/02 (owner only, active vehicle, validated fields), FR-036
+// (next-service reminder).
 import 'dart:convert';
 import 'dart:io';
 
@@ -406,25 +409,259 @@ void main() {
 
     setUp(() async {
       await _create('alice', 'v1', _vehicle());
-      // Seeded with admin access: F1 has no rule that creates sub-data.
+      // Seeded with admin access: the document is not a valid record.
       final r = await _write(child, {'note': 'x'}, auth: _admin);
       expect(r.ok, isTrue, reason: r.body);
     });
 
-    test('the owner can read and delete it, but not create it in F1', () async {
-      expect((await _get(child, auth: alice)).ok, isTrue);
-      expect(
-        (await _write('users/alice/vehicles/v1/maintenance/m2', {
-          'note': 'y',
-        }, auth: alice)).status,
-        403,
-      );
-      expect((await _delete(child, auth: alice)).ok, isTrue);
-    });
+    test(
+      'the owner can read and delete it, but not create arbitrary data',
+      () async {
+        expect((await _get(child, auth: alice)).ok, isTrue);
+        expect(
+          (await _write('users/alice/vehicles/v1/maintenance/m2', {
+            'note': 'y',
+          }, auth: alice)).status,
+          403,
+        );
+        expect((await _delete(child, auth: alice)).ok, isTrue);
+      },
+    );
 
     test('another user cannot read or delete it', () async {
       expect((await _get(child, auth: bob)).status, 403);
       expect((await _delete(child, auth: bob)).status, 403);
+    });
+  });
+
+  group('vehicle records (Maintenance, Fuel, Expenses, reminder)', () {
+    const base = 'users/alice/vehicles/v1';
+
+    Map<String, Object?> maintenance({
+      String type = 'periodicService',
+      Object? cost = 45000,
+      String? path,
+      String? attachmentType,
+      int? size,
+      String source = 'manual',
+    }) => {
+      'ownerId': 'alice',
+      'vehicleId': 'v1',
+      'type': type,
+      'date': '2026-11-02',
+      'odometerKm': 52000,
+      'description': 'Oil and filters',
+      'costAgorot': cost,
+      'source': source,
+      'attachmentPath': path,
+      'attachmentType': attachmentType,
+      'attachmentSize': size,
+      'attachmentName': path == null ? null : 'invoice.pdf',
+    };
+
+    Map<String, Object?> fuel({
+      Object? liters = 40.5,
+      int amount = 28000,
+      int odometer = 52000,
+    }) => {
+      'ownerId': 'alice',
+      'vehicleId': 'v1',
+      'date': '2026-11-02',
+      'liters': liters,
+      'amountAgorot': amount,
+      'odometerKm': odometer,
+      'fullTank': true,
+      'odometerDecreaseConfirmed': false,
+    };
+
+    Map<String, Object?> expense({
+      int amount = 120000,
+      String category = 'insurance',
+      String? note = 'Annual policy',
+    }) => {
+      'ownerId': 'alice',
+      'vehicleId': 'v1',
+      'amountAgorot': amount,
+      'date': '2026-11-02',
+      'category': category,
+      'note': note,
+      'currency': 'ILS',
+    };
+
+    Future<_Response> create(
+      String path,
+      Map<String, Object?> data, {
+      String? auth,
+    }) => _write(
+      '$base/$path',
+      data,
+      auth: auth ?? alice,
+      serverTime: const ['createdAt', 'updatedAt'],
+      create: true,
+    );
+
+    Future<_Response> update(String path, Map<String, Object?> changes) =>
+        _write(
+          '$base/$path',
+          changes,
+          auth: alice,
+          serverTime: const ['updatedAt'],
+          merge: true,
+        );
+
+    setUp(() async {
+      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+    });
+
+    test('the owner adds, edits and deletes valid records', () async {
+      expect((await create('maintenance/m1', maintenance())).ok, isTrue);
+      expect((await create('fuel/f1', fuel())).ok, isTrue);
+      expect((await create('fuel/f2', fuel(liters: 40))).ok, isTrue);
+      expect((await create('expenses/e1', expense())).ok, isTrue);
+      expect(
+        (await create(
+          'expenses/e2',
+          expense(note: null, category: 'other'),
+        )).ok,
+        isTrue,
+      );
+      expect(
+        (await update('maintenance/m1', {'costAgorot': 50000})).ok,
+        isTrue,
+      );
+      expect((await update('fuel/f1', {'fullTank': false})).ok, isTrue);
+      expect((await update('expenses/e1', {'amountAgorot': 99})).ok, isTrue);
+      expect((await _delete('$base/fuel/f1', auth: alice)).ok, isTrue);
+    });
+
+    test('a maintenance attachment must be in the record\'s folder', () async {
+      const good = '$base/maintenance/m1/abcdefghijABCDEFGHIJ.pdf';
+      expect(
+        (await create(
+          'maintenance/m1',
+          maintenance(path: good, attachmentType: 'pdf', size: 1000),
+        )).ok,
+        isTrue,
+      );
+      for (final (path, type, size) in [
+        ('$base/maintenance/other/abcdefghijABCDEFGHIJ.pdf', 'pdf', 1000),
+        ('$base/maintenance/m2/abcdefghijABCDEFGHIJ.jpg', 'pdf', 1000),
+        ('https://example.com/x.pdf', 'pdf', 1000),
+        ('$base/maintenance/m2/abcdefghijABCDEFGHIJ.pdf', 'pdf', 10485761),
+        ('$base/maintenance/m2/abcdefghijABCDEFGHIJ.gif', 'gif', 1000),
+      ]) {
+        expect(
+          (await create(
+            'maintenance/m2',
+            maintenance(path: path, attachmentType: type, size: size),
+          )).status,
+          403,
+          reason: '$path $type $size',
+        );
+      }
+    });
+
+    test('invalid values are rejected', () async {
+      expect(
+        (await create('maintenance/m1', maintenance(type: 'wash'))).status,
+        403,
+      );
+      expect(
+        (await create('maintenance/m1', maintenance(cost: -1))).status,
+        403,
+      );
+      expect(
+        (await create('maintenance/m1', maintenance(source: 'invoice'))).status,
+        403,
+        reason: 'the form only creates manual records',
+      );
+      expect((await create('fuel/f1', fuel(liters: 0))).status, 403);
+      expect((await create('fuel/f1', fuel(amount: 0))).status, 403);
+      expect((await create('fuel/f1', fuel(odometer: -5))).status, 403);
+      expect((await create('expenses/e1', expense(amount: 0))).status, 403);
+      expect(
+        (await create('expenses/e1', expense(category: 'parking'))).status,
+        403,
+      );
+      expect(
+        (await create('expenses/e1', {...expense(), 'extra': 1})).status,
+        403,
+      );
+    });
+
+    test('ownership, ids and timestamps cannot be forged', () async {
+      expect((await create('expenses/e1', expense(), auth: bob)).status, 403);
+      expect(
+        (await create('expenses/e1', {...expense(), 'ownerId': 'bob'})).status,
+        403,
+      );
+      expect(
+        (await create('expenses/e1', {...expense(), 'vehicleId': 'v2'})).status,
+        403,
+      );
+      expect((await create('expenses/e1', expense())).ok, isTrue);
+      expect((await update('expenses/e1', {'vehicleId': 'v2'})).status, 403);
+      expect(
+        (await _write(
+          '$base/expenses/e1',
+          {'amountAgorot': 5},
+          auth: alice,
+          merge: true,
+        )).status,
+        403,
+        reason: 'updatedAt must be the server time',
+      );
+      expect((await _get('$base/expenses/e1', auth: bob)).status, 403);
+    });
+
+    test('records of an archived or missing vehicle cannot change', () async {
+      expect((await create('fuel/f1', fuel())).ok, isTrue);
+      expect((await _update('alice', 'v1', {'status': 'archived'})).ok, isTrue);
+      expect((await create('fuel/f2', fuel())).status, 403);
+      expect((await update('fuel/f1', {'fullTank': false})).status, 403);
+      expect(
+        (await _write(
+          'users/alice/vehicles/none/fuel/f1',
+          {...fuel(), 'vehicleId': 'none'},
+          auth: alice,
+          serverTime: const ['createdAt', 'updatedAt'],
+          create: true,
+        )).status,
+        403,
+      );
+      // Deleting stays possible (permanent deletion of the vehicle).
+      expect((await _delete('$base/fuel/f1', auth: alice)).ok, isTrue);
+    });
+
+    test('next-service reminder: only the accepted suggestion', () async {
+      Map<String, Object?> reminder({String sourceId = 'm1'}) => {
+        'ownerId': 'alice',
+        'vehicleId': 'v1',
+        'type': 'nextService',
+        'dueDate': '2027-05-02',
+        'status': 'active',
+        'sourceType': 'maintenance',
+        'sourceId': sourceId,
+      };
+      expect((await create('reminders/nextService_m1', reminder())).ok, isTrue);
+      expect(
+        (await update('reminders/nextService_m1', {
+          'dueDate': '2027-06-01',
+        })).ok,
+        isTrue,
+      );
+      expect(
+        (await create('reminders/nextService_m2', reminder())).status,
+        403,
+        reason: 'id must match the source record',
+      );
+      expect(
+        (await create('reminders/r1', {
+          ...reminder(),
+          'type': 'insurance',
+        })).status,
+        403,
+      );
     });
   });
 

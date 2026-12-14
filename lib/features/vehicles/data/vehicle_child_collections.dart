@@ -7,6 +7,11 @@
 /// (planned: `maintenance` F2, `reminders` F3, `fuel` F4, `expenses` F5,
 /// `invoices` F6), together with its own rules in `firestore.rules`.
 ///
-/// F1 stores no sub-collections, so the list is empty. Vehicle files are
-/// removed separately (everything under the vehicle's storage folder).
-const List<String> vehicleChildCollections = [];
+/// Vehicle files (including maintenance attachments) are removed
+/// separately: everything under the vehicle's storage folder.
+const List<String> vehicleChildCollections = [
+  'maintenance', // Maintenance Log
+  'reminders', // next-service reminders accepted after a periodic service
+  'fuel', // Fuel Log
+  'expenses', // Expenses
+];

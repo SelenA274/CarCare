@@ -35,6 +35,14 @@ enum DataFailure {
   /// image (GAR §9.3).
   galleryUnavailable,
 
+  /// The device's files could not be opened (no permission or no file
+  /// app). The record can still be saved without an attachment
+  /// (MNT §9.3).
+  filesUnavailable,
+
+  /// No app on the device can open this document.
+  noAppToOpenFile,
+
   /// File storage is not configured in this build, or the file service
   /// is temporarily unavailable, so files cannot be uploaded, shown or
   /// deleted.

@@ -12,14 +12,26 @@ enum AttachmentType {
   final String extension;
 
   bool get isImage => this != pdf;
+
+  /// The type stored under [extension] ("jpg", "png", "pdf"), or `null`.
+  static AttachmentType? fromExtension(Object? extension) {
+    for (final type in values) {
+      if (type.extension == extension) return type;
+    }
+    return null;
+  }
 }
 
 /// A file chosen by the user and validated, not yet uploaded.
 class PickedAttachment {
-  const PickedAttachment({required this.bytes, required this.type});
+  const PickedAttachment({required this.bytes, required this.type, this.name});
 
   final Uint8List bytes;
   final AttachmentType type;
+
+  /// The file name shown to the user (documents picked from files), or
+  /// `null` for photos.
+  final String? name;
 }
 
 /// Shared file rules for every feature that stores files

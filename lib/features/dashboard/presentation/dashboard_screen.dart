@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/widgets/account_menu_button.dart';
+import '../../expenses/presentation/vehicle_records_overview.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -23,8 +24,8 @@ import '../../../shared/widgets/result_snack_bar.dart';
 /// Shows the selected active vehicle with a selector when there are
 /// several, or the empty state with "Add vehicle" (GAR-AC-01). The page is a
 /// list of sections, so the empty state never blocks features that do not
-/// need a vehicle: F3–F7 add their cards and quick actions as further
-/// sections when they are implemented.
+/// need a vehicle. Below the selected vehicle: quick actions (refuel,
+/// expense, maintenance), this month's expenses and fuel consumption.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -158,11 +159,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onAddVehicle: _addVehicle,
       );
     }
-    return _SelectedVehicle(
-      vehicles: _garage.activeVehicles,
-      selected: selected,
-      onSelect: _garage.select,
-      onOpenDetails: () => _openDetails(selected),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SelectedVehicle(
+          vehicles: _garage.activeVehicles,
+          selected: selected,
+          onSelect: _garage.select,
+          onOpenDetails: () => _openDetails(selected),
+        ),
+        // Quick actions, this month's expenses and fuel consumption of the
+        // selected vehicle (Maintenance Log, Fuel Log, Expenses).
+        DashboardRecordsSection(
+          garage: _garage,
+          services: widget.services,
+          vehicle: selected,
+        ),
+      ],
     );
   }
 }

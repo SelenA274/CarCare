@@ -19,6 +19,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:car_care/app/app.dart';
+import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
+import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
+import 'package:car_care/features/maintenance/data/firestore_maintenance_repository.dart';
+import 'package:car_care/shared/files/file_opener.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
 import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:car_care/features/vehicles/application/garage_services.dart';
@@ -112,6 +116,11 @@ void main() {
           repository: FirestoreVehicleRepository(fileStore: null),
           fileStore: null,
           picker: DeviceAttachmentPicker(),
+          maintenance: FirestoreMaintenanceRepository(fileStore: null),
+          reminders: FirestoreNextServiceReminderRepository(),
+          fuel: FirestoreFuelRepository(),
+          expenses: FirestoreExpenseRepository(),
+          fileOpener: DeviceFileOpener(),
         ),
       ),
     );
