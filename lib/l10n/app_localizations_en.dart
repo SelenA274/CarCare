@@ -1032,4 +1032,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vehicleRecordsSection => 'Records and costs';
+
+  @override
+  String get recordDateInvalid => 'Choose a valid date';
+
+  @override
+  String recordTextTooLong(int max) {
+    return 'Too long (up to $max). Emoji and some symbols count as 2 or more.';
+  }
 }

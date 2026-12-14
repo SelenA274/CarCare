@@ -52,12 +52,15 @@ service cloud.firestore {
       allow delete: if signedInAs(uid)
         && (resource == null || resource.data.status == 'deleted');
 
-      // Sub-data of a vehicle (F2–F6). The owner may read and delete it, so
-      // permanent deletion can remove everything. Creating and changing
-      // sub-data is allowed only by each feature's own rules below.
-      match /{collection}/{docId} {
-        allow read, delete: if signedInAs(uid);
-      }
+      // Sub-data of a vehicle. Only the collections below exist; any other
+      // collection name under a vehicle is denied (no wildcard match: rules
+      // combine with OR, so a broad match would override the stricter
+      // per-collection delete rules).
+      //
+      // Read: the owner, whatever the vehicle's status (an archived
+      // vehicle's history stays readable).
+      // Delete: see canDeleteRecord() – never while the vehicle is
+      // archived (read-only, GAR-FR-08).
 
       // -------------------------------------------------- Maintenance Log
       // users/{uid}/vehicles/{vehicleId}/maintenance/{recordId} (MNT §9).
@@ -65,6 +68,17 @@ service cloud.firestore {
       // The form creates manual records; source and invoice link never
       // change afterwards (MNT-FR-08).
       match /maintenance/{recordId} {
+        allow read: if signedInAs(uid);
+
+        // While the vehicle is active, the record's next-service reminder
+        // must be deleted in the same write, so no reminder is left
+        // pointing to a missing record. During permanent deletion the
+        // reminders are removed with the rest of the vehicle.
+        allow delete: if signedInAs(uid)
+          && canDeleteRecord(uid, vehicleId)
+          && (vehicleIsBeingDeleted(uid, vehicleId)
+              || !existsAfter(nextServiceReminder(uid, vehicleId, recordId)));
+
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
@@ -78,12 +92,19 @@ service cloud.firestore {
           && isValidMaintenance(request.resource.data, uid, vehicleId, recordId)
           && request.resource.data.source == resource.data.source
           && request.resource.data.get('invoiceId', null)
-               == resource.data.get('invoiceId', null);
+               == resource.data.get('invoiceId', null)
+          // A record that is no longer a periodic service keeps no
+          // next-service reminder (it is deleted in the same write).
+          && (request.resource.data.type == 'periodicService'
+              || !existsAfter(nextServiceReminder(uid, vehicleId, recordId)));
       }
 
       // --------------------------------------------------------- Fuel Log
       // users/{uid}/vehicles/{vehicleId}/fuel/{recordId} (FUEL §9).
       match /fuel/{recordId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
+
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
@@ -98,6 +119,9 @@ service cloud.firestore {
       // --------------------------------------------------------- Expenses
       // users/{uid}/vehicles/{vehicleId}/expenses/{expenseId} (EXP §9).
       match /expenses/{expenseId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
+
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
@@ -112,25 +136,55 @@ service cloud.firestore {
       // -------------------------------------------- Next-service reminder
       // users/{uid}/vehicles/{vehicleId}/reminders/nextService_{recordId}
       // Created only when the user accepts the suggestion after a periodic
-      // service (MNT FR-036). Other reminder kinds belong to Service
+      // service (MNT FR-036), and always for an existing periodic-service
+      // record of the same vehicle. Other reminder kinds belong to Service
       // Reminders (F3) and its own rules.
       match /reminders/{reminderId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
+
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
-          && isValidNextServiceReminder(request.resource.data, reminderId);
+          && isValidNextServiceReminder(
+               request.resource.data, uid, vehicleId, reminderId);
 
         // Saving the same suggestion again (retry) updates the reminder.
         allow update: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isRecordUpdate(resource.data, request.resource.data)
-          && isValidNextServiceReminder(request.resource.data, reminderId);
+          && isValidNextServiceReminder(
+               request.resource.data, uid, vehicleId, reminderId);
       }
     }
 
+    function vehiclePath(uid, vehicleId) {
+      return /databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId);
+    }
+
+    function nextServiceReminder(uid, vehicleId, recordId) {
+      return /databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/reminders/$('nextService_' + recordId);
+    }
+
+    // Every lookup below reads the same vehicle document; Firestore counts
+    // repeated reads of one document once per request, so a batch of
+    // record deletions uses a single access call for the vehicle.
     function vehicleIsActive(uid, vehicleId) {
-      let vehicle = /databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId);
-      return exists(vehicle) && get(vehicle).data.status == 'active';
+      return exists(vehiclePath(uid, vehicleId))
+        && get(vehiclePath(uid, vehicleId)).data.status == 'active';
+    }
+
+    function vehicleIsBeingDeleted(uid, vehicleId) {
+      return !exists(vehiclePath(uid, vehicleId))
+        || get(vehiclePath(uid, vehicleId)).data.status == 'deleted';
+    }
+
+    // A vehicle record can be deleted while the vehicle is active (the
+    // user deletes it), and once the vehicle is marked as deleted or is
+    // already gone (permanent deletion, GAR-FR-09). Never while archived.
+    function canDeleteRecord(uid, vehicleId) {
+      return vehicleIsActive(uid, vehicleId)
+        || vehicleIsBeingDeleted(uid, vehicleId);
     }
 
     // Fields every vehicle record has, set by the server on creation.
@@ -160,7 +214,7 @@ service cloud.firestore {
         && data.type in
              ['periodicService', 'repair', 'inspection', 'partReplacement',
               'custom']
-        && isDate(data.date)
+        && isPastOrTodayDate(data.date)
         && isOptionalIntInRange(data.get('odometerKm', null), 0, 2000000)
         && isOptionalText(data.get('description', null), 500)
         && isOptionalIntInRange(data.get('costAgorot', null), 0, 100000000)
@@ -171,6 +225,11 @@ service cloud.firestore {
 
     // At most one JPG/PNG/PDF of at most 10 MB, stored inside the record's
     // own folder (MNT-FR-07); never a URL.
+    //
+    // users/{uid}/vehicles/{vehicleId}/maintenance/{recordId}/{name}.{ext}
+    // The path is split into segments and each segment is compared for
+    // equality; document ids are never put into a regular expression, so
+    // characters such as | * . in an id cannot widen the check.
     function isValidAttachment(data, uid, vehicleId, recordId) {
       let path = data.get('attachmentPath', null);
       let type = data.get('attachmentType', null);
@@ -181,10 +240,26 @@ service cloud.firestore {
           && data.get('attachmentName', null) == null)
         || (path is string
           && type in ['jpg', 'png', 'pdf']
-          && path.matches('users/' + uid + '/vehicles/' + vehicleId
-               + '/maintenance/' + recordId + '/[A-Za-z0-9]{20}[.]' + type)
+          && isFilePath(path, [
+               'users', uid, 'vehicles', vehicleId, 'maintenance', recordId],
+               [type])
           && size is int && size > 0 && size <= 10485760
           && isOptionalText(data.get('attachmentName', null), 120));
+    }
+
+    // [path] is exactly [folder] (segment by segment) followed by one file
+    // name: 20 letters or digits, a dot and one of [extensions].
+    function isFilePath(path, folder, extensions) {
+      let segments = path.split('/');
+      return segments.size() == folder.size() + 1
+        && segments[0:folder.size()] == folder
+        && isStoredFileName(segments[folder.size()], extensions);
+    }
+
+    function isStoredFileName(name, extensions) {
+      // Constant pattern; the extension is then compared for equality.
+      return name.matches('[A-Za-z0-9]{20}[.][a-z]{3}')
+        && name.split('[.]')[1] in extensions;
     }
 
     function isValidFuel(data) {
@@ -196,7 +271,7 @@ service cloud.firestore {
           'ownerId', 'vehicleId', 'date', 'liters', 'amountAgorot',
           'odometerKm', 'fullTank', 'odometerDecreaseConfirmed',
           'createdAt', 'updatedAt'])
-        && isDate(data.date)
+        && isPastOrTodayDate(data.date)
         && data.liters is number && data.liters > 0 && data.liters <= 1000
         && data.amountAgorot is int
         && data.amountAgorot > 0 && data.amountAgorot <= 100000000
@@ -215,7 +290,7 @@ service cloud.firestore {
           'note', 'currency', 'createdAt', 'updatedAt'])
         && data.amountAgorot is int
         && data.amountAgorot > 0 && data.amountAgorot <= 100000000
-        && isDate(data.date)
+        && isCalendarDate(data.date)
         && data.category in
              ['fuel', 'maintenance', 'insurance', 'licensing', 'tires',
               'other']
@@ -223,20 +298,77 @@ service cloud.firestore {
         && data.currency == 'ILS';
     }
 
-    function isValidNextServiceReminder(data, reminderId) {
+    // The reminder belongs to an existing periodic-service record of the
+    // same owner and vehicle, and its id is derived from that record's id
+    // (one reminder per record). The id check comes first, so sourceId is
+    // a single path segment before it is used in a lookup.
+    function isValidNextServiceReminder(data, uid, vehicleId, reminderId) {
       return data.keys().hasOnly([
           'ownerId', 'vehicleId', 'type', 'dueDate', 'status',
           'sourceType', 'sourceId', 'createdAt', 'updatedAt'])
         && data.type == 'nextService'
-        && isDate(data.dueDate)
+        && isCalendarDate(data.dueDate)
         && data.status == 'active'
         && data.sourceType == 'maintenance'
         && data.sourceId is string
-        && reminderId == 'nextService_' + data.sourceId;
+        && data.sourceId.size() > 0
+        && reminderId == 'nextService_' + data.sourceId
+        && isPeriodicServiceOf(
+             getAfter(/databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/maintenance/$(data.sourceId)),
+             uid, vehicleId);
     }
 
-    function isDate(value) {
-      return value != null && isOptionalDate(value);
+    function isPeriodicServiceOf(record, uid, vehicleId) {
+      return record != null
+        && record.data.type == 'periodicService'
+        && record.data.ownerId == uid
+        && record.data.vehicleId == vehicleId;
+    }
+
+    // A real calendar date as YYYY-MM-DD, years 1900–9999: rejects
+    // 2026-02-31, 2025-02-29, month 00/13, day 00, year 0000.
+    function isCalendarDate(value) {
+      return value is string
+        && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && isValidDay(
+             int(value.split('-')[0]),
+             int(value.split('-')[1]),
+             int(value.split('-')[2]));
+    }
+
+    function isValidDay(year, month, day) {
+      return year >= 1900
+        && month >= 1 && month <= 12
+        && day >= 1
+        && (day <= 28
+            || (month != 2 && day <= 30)
+            || (month != 2 && day == 31
+                && !(month in [4, 6, 9, 11]))
+            || (month == 2 && day == 29 && isLeapYear(year)));
+    }
+
+    function isLeapYear(year) {
+      return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    }
+
+    // Maintenance and refuels are recorded after they happened. The date
+    // is the user's local calendar date, which can be up to 14 hours ahead
+    // of UTC, so "today" is taken at UTC+14; the app checks the exact
+    // local date before saving.
+    function isPastOrTodayDate(value) {
+      return isCalendarDate(value)
+        && dateNumber(value) <= latestToday();
+    }
+
+    function dateNumber(value) {
+      return int(value.split('-')[0]) * 10000
+        + int(value.split('-')[1]) * 100
+        + int(value.split('-')[2]);
+    }
+
+    function latestToday() {
+      let t = request.time + duration.value(14, 'h');
+      return t.year() * 10000 + t.month() * 100 + t.day();
     }
 
     function isOptionalIntInRange(value, min, max) {
@@ -311,11 +443,13 @@ service cloud.firestore {
     }
 
     // Only a path inside the vehicle's own image folder; never a URL.
+    // users/{uid}/vehicles/{vehicleId}/image/{name}.{jpg|png}, checked
+    // segment by segment (see isFilePath).
     function isOptionalImagePath(value, uid, vehicleId) {
       return value == null
         || (value is string
-            && value.matches('users/' + uid + '/vehicles/' + vehicleId
-                + '/image/[A-Za-z0-9]{20}[.](jpg|png)'));
+            && isFilePath(value, ['users', uid, 'vehicles', vehicleId, 'image'],
+                 ['jpg', 'png']));
     }
   }
 }

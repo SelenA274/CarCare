@@ -33,16 +33,20 @@ GarageServices fakeGarageServices({
   FakeFuelRepository? fuel,
   FakeExpenseRepository? expenses,
   FakeFileOpener? fileOpener,
-}) => GarageServices(
-  repository: vehicles ?? FakeVehicleRepository(),
-  fileStore: withFileStore ? (fileStore ?? FakeFileStore()) : null,
-  picker: picker ?? FakeAttachmentPicker(),
-  maintenance: maintenance ?? FakeMaintenanceRepository(),
-  reminders: reminders ?? FakeReminderRepository(),
-  fuel: fuel ?? FakeFuelRepository(),
-  expenses: expenses ?? FakeExpenseRepository(),
-  fileOpener: fileOpener ?? FakeFileOpener(),
-);
+}) {
+  final reminderRepository = reminders ?? FakeReminderRepository();
+  return GarageServices(
+    repository: vehicles ?? FakeVehicleRepository(),
+    fileStore: withFileStore ? (fileStore ?? FakeFileStore()) : null,
+    picker: picker ?? FakeAttachmentPicker(),
+    maintenance:
+        maintenance ?? FakeMaintenanceRepository(reminders: reminderRepository),
+    reminders: reminderRepository,
+    fuel: fuel ?? FakeFuelRepository(),
+    expenses: expenses ?? FakeExpenseRepository(),
+    fileOpener: fileOpener ?? FakeFileOpener(),
+  );
+}
 
 /// Pumps the full [CarCareApp] with fake repositories and settles.
 Future<void> pumpCarCareApp(

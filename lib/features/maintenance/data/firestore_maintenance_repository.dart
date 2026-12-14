@@ -153,6 +153,12 @@ class FirestoreMaintenanceRepository implements MaintenanceRepository {
       // the source and invoice link the record already has.
       if (isNew) MaintenanceFields.source: MaintenanceSource.manual.name,
     },
+    // Only a periodic service has a next-service reminder (FR-036); one
+    // that is changed to another type loses it in the same write.
+    alsoDelete: [
+      if (details.type != MaintenanceEventType.periodicService)
+        FirestoreNextServiceReminderRepository.reminderOf(recordId),
+    ],
   );
 
   @override
@@ -161,10 +167,13 @@ class FirestoreMaintenanceRepository implements MaintenanceRepository {
     required String vehicleId,
     required String recordId,
   }) async {
+    // The record's next-service reminder goes with it, so no reminder is
+    // left pointing to a missing record.
     final data = await _store.delete(
       ownerId: ownerId,
       vehicleId: vehicleId,
       recordId: recordId,
+      alsoDelete: [FirestoreNextServiceReminderRepository.reminderOf(recordId)],
     );
     // The record is gone; its file is no longer referenced. Removing it is
     // best effort: anything left is removed with the vehicle's folder.
@@ -189,6 +198,10 @@ class FirestoreNextServiceReminderRepository
 
   /// One reminder per maintenance record, so a retry never duplicates it.
   static String reminderIdFor(String recordId) => 'nextService_$recordId';
+
+  /// The reminder document of the maintenance record [recordId].
+  static VehicleDocument reminderOf(String recordId) =>
+      (collection: collection, id: reminderIdFor(recordId));
 
   @override
   Future<void> saveNextServiceReminder({

@@ -28,7 +28,11 @@ extension ExpenseMessages on AppLocalizations {
     ExpenseFieldError.amountNotPositive => expenseAmountNotPositive,
     ExpenseFieldError.amountTooLarge => recordAmountTooLarge,
     ExpenseFieldError.dateRequired => recordDateRequired,
+    ExpenseFieldError.dateInvalid => recordDateInvalid,
     ExpenseFieldError.categoryRequired => expenseCategoryRequired,
+    ExpenseFieldError.noteTooLong => recordTextTooLong(
+      ExpenseValidators.noteMaxLength,
+    ),
     ExpenseFieldError.vehicleRequired => expenseVehicleRequired,
   };
 }

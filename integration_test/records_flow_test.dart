@@ -15,6 +15,7 @@
 // EXP-FR-01/05/06/07/08/09/10.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
@@ -30,6 +31,7 @@ import 'package:car_care/features/vehicles/data/firestore_vehicle_repository.dar
 import 'package:car_care/features/vehicles/domain/vehicle.dart';
 import 'package:car_care/firebase_options.dart';
 import 'package:car_care/l10n/app_localizations.dart';
+import 'package:car_care/shared/data/data_failure.dart';
 import 'package:car_care/shared/files/attachment_picker.dart';
 import 'package:car_care/shared/files/file_opener.dart';
 import 'package:car_care/shared/formatting/calendar_date.dart';
@@ -298,6 +300,202 @@ void main() {
           'permission-denied',
         ),
       ),
+    );
+  });
+
+  // ---------------------------------------------- security review fixes
+
+  Future<String> signUpFresh(String email) async {
+    await FirebaseAuth.instance.signOut();
+    await _resetEmulators();
+    return (await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: email,
+      password: 'secret123',
+    )).user!.uid;
+  }
+
+  Map<String, Object?> stamps(String uid, String vehicleId) => {
+    'ownerId': uid,
+    'vehicleId': vehicleId,
+    'createdAt': FieldValue.serverTimestamp(),
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
+
+  testWidgets('permanent deletion removes more than 400 records per '
+      'collection with the real deletion code and rules', (tester) async {
+    final uid = await signUpFresh('bulk.owner@example.com');
+    final vehicles = FirestoreVehicleRepository(fileStore: null);
+    await vehicles.saveNewVehicle(
+      ownerId: uid,
+      vehicleId: 'bulk',
+      details: const VehicleDetails(make: 'Toyota', model: 'Yaris', year: 2019),
+    );
+    final vehicle = FirebaseFirestore.instance.doc('users/$uid/vehicles/bulk');
+    const perCollection = 450; // more than one 400-document batch
+    const reminders = 30;
+
+    // Created by the owner through the rules (active vehicle).
+    for (final (collection, fields) in [
+      (
+        'maintenance',
+        {
+          'type': 'periodicService',
+          'date': '2026-11-02',
+          'odometerKm': null,
+          'description': null,
+          'costAgorot': 100,
+          'source': 'manual',
+          'attachmentPath': null,
+          'attachmentType': null,
+          'attachmentSize': null,
+          'attachmentName': null,
+        },
+      ),
+      (
+        'fuel',
+        {
+          'date': '2026-11-02',
+          'liters': 40.0,
+          'amountAgorot': 28000,
+          'odometerKm': 52000,
+          'fullTank': true,
+          'odometerDecreaseConfirmed': false,
+        },
+      ),
+      (
+        'expenses',
+        {
+          'amountAgorot': 100,
+          'date': '2026-11-02',
+          'category': 'other',
+          'note': null,
+          'currency': 'ILS',
+        },
+      ),
+    ]) {
+      for (var start = 0; start < perCollection; start += 225) {
+        final batch = FirebaseFirestore.instance.batch();
+        for (var i = start; i < start + 225; i++) {
+          batch.set(vehicle.collection(collection).doc('r$i'), {
+            ...fields,
+            ...stamps(uid, 'bulk'),
+          });
+        }
+        await batch.commit();
+      }
+    }
+    // Reminders look up their maintenance record: small batches.
+    for (var start = 0; start < reminders; start += 9) {
+      final batch = FirebaseFirestore.instance.batch();
+      for (var i = start; i < min(start + 9, reminders); i++) {
+        batch.set(vehicle.collection('reminders').doc('nextService_r$i'), {
+          'type': 'nextService',
+          'dueDate': '2027-05-02',
+          'status': 'active',
+          'sourceType': 'maintenance',
+          'sourceId': 'r$i',
+          ...stamps(uid, 'bulk'),
+        });
+      }
+      await batch.commit();
+    }
+    for (final c in ['maintenance', 'fuel', 'expenses']) {
+      expect((await vehicle.collection(c).count().get()).count, perCollection);
+    }
+
+    // Archived vehicles are deleted permanently through the same flow.
+    await vehicles.archiveVehicle(ownerId: uid, vehicleId: 'bulk');
+    await vehicles.deleteVehicle(ownerId: uid, vehicleId: 'bulk');
+
+    for (final c in ['maintenance', 'reminders', 'fuel', 'expenses']) {
+      expect((await vehicle.collection(c).count().get()).count, 0, reason: c);
+    }
+    expect((await vehicle.get()).exists, isFalse);
+  });
+
+  testWidgets('a periodic service and its reminder are removed together; '
+      'archived records stay', (tester) async {
+    final uid = await signUpFresh('reminder.owner@example.com');
+    final vehicles = FirestoreVehicleRepository(fileStore: null);
+    await vehicles.saveNewVehicle(
+      ownerId: uid,
+      vehicleId: 'car',
+      details: const VehicleDetails(make: 'Kia', model: 'Picanto', year: 2021),
+    );
+    final maintenance = FirestoreMaintenanceRepository(fileStore: null);
+    final reminderRepo = FirestoreNextServiceReminderRepository();
+    final vehicle = FirebaseFirestore.instance.doc('users/$uid/vehicles/car');
+    final date = CalendarDate.today().subtract(const Duration(days: 1));
+    MaintenanceDetails details(MaintenanceEventType type) =>
+        MaintenanceDetails(type: type, date: date);
+
+    Future<void> service(String id, MaintenanceEventType type) async {
+      await maintenance.saveRecord(
+        ownerId: uid,
+        vehicleId: 'car',
+        recordId: id,
+        isNew: true,
+        details: details(type),
+        attachment: null,
+      );
+    }
+
+    Future<void> remind(String id) => reminderRepo.saveNextServiceReminder(
+      ownerId: uid,
+      vehicleId: 'car',
+      recordId: id,
+      dueDate: CalendarDate.addMonths(date, 6),
+    );
+
+    Future<bool> reminderExists(String id) async =>
+        (await vehicle.collection('reminders').doc('nextService_$id').get())
+            .exists;
+
+    await service('m1', MaintenanceEventType.periodicService);
+    await service('m2', MaintenanceEventType.periodicService);
+    await service('r1', MaintenanceEventType.repair);
+    await remind('m1');
+    await remind('m2');
+    // A reminder needs an existing periodic service.
+    await expectLater(remind('r1'), throwsA(isA<DataException>()));
+    await expectLater(remind('missing'), throwsA(isA<DataException>()));
+
+    await maintenance.deleteRecord(
+      ownerId: uid,
+      vehicleId: 'car',
+      recordId: 'm1',
+    );
+    expect(await reminderExists('m1'), isFalse);
+
+    await maintenance.saveRecord(
+      ownerId: uid,
+      vehicleId: 'car',
+      recordId: 'm2',
+      isNew: false,
+      details: details(MaintenanceEventType.repair),
+      attachment: null,
+    );
+    expect(await reminderExists('m2'), isFalse);
+
+    // Archived: readable, not deletable (app and rules).
+    await vehicles.archiveVehicle(ownerId: uid, vehicleId: 'car');
+    await expectLater(
+      maintenance.deleteRecord(ownerId: uid, vehicleId: 'car', recordId: 'r1'),
+      throwsA(isA<DataException>()),
+    );
+    await expectLater(
+      vehicle.collection('maintenance').doc('r1').delete(),
+      throwsA(
+        isA<FirebaseException>().having(
+          (e) => e.code,
+          'code',
+          'permission-denied',
+        ),
+      ),
+    );
+    expect(
+      (await vehicle.collection('maintenance').doc('r1').get()).exists,
+      isTrue,
     );
   });
 }

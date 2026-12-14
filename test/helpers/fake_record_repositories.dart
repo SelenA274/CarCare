@@ -81,7 +81,14 @@ class FakeRecordTable<T> {
 }
 
 /// In-memory [MaintenanceRepository].
+///
+/// Like the Firestore repository, deleting a record or changing it to a
+/// type other than periodic service also removes its next-service reminder
+/// from [reminders].
 class FakeMaintenanceRepository implements MaintenanceRepository {
+  FakeMaintenanceRepository({this.reminders});
+
+  final FakeReminderRepository? reminders;
   final FakeRecordTable<MaintenanceRecord> table = FakeRecordTable(
     'maintenance',
   );
@@ -110,28 +117,36 @@ class FakeMaintenanceRepository implements MaintenanceRepository {
     required bool isNew,
     required MaintenanceDetails details,
     required MaintenanceAttachment? attachment,
-  }) => table.save(
-    ownerId,
-    vehicleId,
-    recordId,
-    isNew,
-    (existing) => MaintenanceRecord(
-      id: recordId,
-      vehicleId: vehicleId,
-      details: details,
-      source: existing?.source ?? MaintenanceSource.manual,
-      invoiceId: existing?.invoiceId,
-      attachment: attachment,
-      createdAt: existing?.createdAt ?? clock(),
-    ),
-  );
+  }) async {
+    await table.save(
+      ownerId,
+      vehicleId,
+      recordId,
+      isNew,
+      (existing) => MaintenanceRecord(
+        id: recordId,
+        vehicleId: vehicleId,
+        details: details,
+        source: existing?.source ?? MaintenanceSource.manual,
+        invoiceId: existing?.invoiceId,
+        attachment: attachment,
+        createdAt: existing?.createdAt ?? clock(),
+      ),
+    );
+    if (details.type != MaintenanceEventType.periodicService) {
+      reminders?.reminders.remove(recordId);
+    }
+  }
 
   @override
   Future<void> deleteRecord({
     required String ownerId,
     required String vehicleId,
     required String recordId,
-  }) => table.delete(ownerId, vehicleId, recordId);
+  }) async {
+    await table.delete(ownerId, vehicleId, recordId);
+    reminders?.reminders.remove(recordId);
+  }
 }
 
 /// A next-service reminder saved through [FakeReminderRepository].

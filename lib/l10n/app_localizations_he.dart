@@ -1028,4 +1028,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get vehicleRecordsSection => 'תיעוד ועלויות';
+
+  @override
+  String get recordDateInvalid => 'יש לבחור תאריך תקין';
+
+  @override
+  String recordTextTooLong(int max) {
+    return 'הטקסט ארוך מדי (עד $max). אימוג׳י וחלק מהסמלים נספרים כ-2 או יותר.';
+  }
 }

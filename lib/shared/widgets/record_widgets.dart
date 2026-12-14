@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme_tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/data_failure.dart';
+import '../formatting/text_limit.dart';
 import '../presentation/data_messages.dart';
 import '../presentation/record_formats.dart';
 import 'app_buttons.dart';
@@ -405,3 +406,23 @@ class SectionCard extends StatelessWidget {
     );
   }
 }
+
+/// A `TextField.buildCounter` showing "length/limit" for [controller]'s
+/// text, where length is counted as `firestore.rules` counts it
+/// (TextLimit.storedLength): emoji count 2 or more. Flutter's own counter
+/// counts characters as displayed and would disagree with the server.
+InputCounterWidgetBuilder storedLengthCounter(
+  TextEditingController controller,
+  int limit,
+) => (context, {required currentLength, required isFocused, maxLength}) {
+  final theme = Theme.of(context);
+  final length = TextLimit.storedLength(controller.text);
+  return Text(
+    ltr('$length/$limit'),
+    style: theme.textTheme.bodySmall?.copyWith(
+      color: length > limit
+          ? theme.colorScheme.error
+          : theme.colorScheme.onSurfaceVariant,
+    ),
+  );
+};

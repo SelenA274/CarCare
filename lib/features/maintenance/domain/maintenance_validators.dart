@@ -1,5 +1,6 @@
 import '../../../shared/formatting/calendar_date.dart';
 import '../../../shared/formatting/decimal_input.dart';
+import '../../../shared/formatting/text_limit.dart';
 import 'maintenance_record.dart';
 
 /// Field errors of the maintenance form (MNT-FR-02, MNT-FR-04).
@@ -9,6 +10,9 @@ enum MaintenanceFieldError {
 
   /// A maintenance event is recorded after it happened.
   dateInFuture,
+
+  /// Outside the supported calendar range (CalendarDate.minYear …).
+  dateInvalid,
   odometerInvalid,
   odometerTooLarge,
   costInvalid,
@@ -17,6 +21,10 @@ enum MaintenanceFieldError {
   costTooManyDecimals,
   costNegative,
   costTooLarge,
+
+  /// Longer than [MaintenanceValidators.descriptionMaxLength] as the server
+  /// counts it (see TextLimit).
+  descriptionTooLong,
 }
 
 /// Pure validation and parsing for the maintenance form. The same limits
@@ -33,11 +41,21 @@ abstract final class MaintenanceValidators {
 
   static MaintenanceFieldError? date(DateTime? value, {DateTime? now}) {
     if (value == null) return MaintenanceFieldError.dateRequired;
+    if (!CalendarDate.isSupported(value)) {
+      return MaintenanceFieldError.dateInvalid;
+    }
     if (CalendarDate.dateOnly(value).isAfter(CalendarDate.today(now))) {
       return MaintenanceFieldError.dateInFuture;
     }
     return null;
   }
+
+  /// Optional; at most [descriptionMaxLength] UTF-16 code units once
+  /// trimmed, the unit `firestore.rules` counts.
+  static MaintenanceFieldError? description(String? value) =>
+      TextLimit.fits(value, descriptionMaxLength)
+      ? null
+      : MaintenanceFieldError.descriptionTooLong;
 
   /// Optional whole number of km.
   static MaintenanceFieldError? odometer(String? value) {

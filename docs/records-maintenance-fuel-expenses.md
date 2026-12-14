@@ -61,6 +61,26 @@ timestamps, attachment paths inside the record's own folder, and source
 `manual` for records created in the form. Tests:
 `test_emulator/firestore_rules_test.dart`.
 
+Hardening after the security review:
+- File paths (vehicle image, maintenance attachment) are split into
+  segments and compared for equality; ids are never put into a regular
+  expression.
+- Only the four collections exist under a vehicle; others are denied.
+  Records can be deleted while the vehicle is active or once it is marked
+  as deleted (or gone), never while archived. Permanent deletion keeps its
+  400-document batches: every delete reads the same vehicle document,
+  which counts as one access call (verified on the emulator, which enforces
+  the limit).
+- Dates must be real calendar dates (1900–9999). Maintenance and refuels
+  cannot be in the future (UTC+14 tolerance in the rules; the app checks
+  the local date). Expenses may be in the future.
+- Text limits are counted in UTF-16 code units, as the rules count them
+  (`TextLimit`); emoji count 2 or more.
+- A next-service reminder must point to an existing periodic service of the
+  same vehicle. Deleting that record, or changing its type, deletes the
+  reminder in the same transaction; the rules refuse a write that would
+  leave it behind (except during permanent deletion).
+
 The rules are **not deployed**. Until they are deployed, the production
 database rejects every new maintenance, fuel and expense record. Deploying
 needs approval:

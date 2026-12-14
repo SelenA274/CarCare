@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../shared/formatting/calendar_date.dart';
 import '../../../shared/formatting/decimal_input.dart';
+import '../../../shared/formatting/text_limit.dart';
 
 /// The six fixed expense categories (EXP-FR-02, master PRD §8).
 enum ExpenseCategory { fuel, maintenance, insurance, licensing, tires, other }
@@ -76,7 +77,14 @@ enum ExpenseFieldError {
   amountNotPositive,
   amountTooLarge,
   dateRequired,
+
+  /// Outside the supported calendar range (CalendarDate.minYear …).
+  dateInvalid,
   categoryRequired,
+
+  /// Longer than [ExpenseValidators.noteMaxLength] as the server counts it
+  /// (see TextLimit).
+  noteTooLong,
   vehicleRequired,
 }
 
@@ -97,8 +105,20 @@ abstract final class ExpenseValidators {
         DecimalInputError.tooLarge => ExpenseFieldError.amountTooLarge,
       };
 
-  static ExpenseFieldError? date(DateTime? value) =>
-      value == null ? ExpenseFieldError.dateRequired : null;
+  /// Required, a supported calendar date. Expenses may be in the future
+  /// (no restriction in the Expenses PRD).
+  static ExpenseFieldError? date(DateTime? value) {
+    if (value == null) return ExpenseFieldError.dateRequired;
+    if (!CalendarDate.isSupported(value)) return ExpenseFieldError.dateInvalid;
+    return null;
+  }
+
+  /// Optional; at most [noteMaxLength] UTF-16 code units once trimmed, the
+  /// unit `firestore.rules` counts.
+  static ExpenseFieldError? note(String? value) =>
+      TextLimit.fits(value, noteMaxLength)
+      ? null
+      : ExpenseFieldError.noteTooLong;
 
   static ExpenseFieldError? category(ExpenseCategory? value) =>
       value == null ? ExpenseFieldError.categoryRequired : null;

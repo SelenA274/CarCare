@@ -6,6 +6,9 @@ import 'fuel_record.dart';
 enum FuelFieldError {
   dateRequired,
   dateInFuture,
+
+  /// Outside the supported calendar range (CalendarDate.minYear …).
+  dateInvalid,
   litersRequired,
   litersInvalid,
   litersTooManyDecimals,
@@ -37,6 +40,7 @@ abstract final class FuelValidators {
 
   static FuelFieldError? date(DateTime? value, {DateTime? now}) {
     if (value == null) return FuelFieldError.dateRequired;
+    if (!CalendarDate.isSupported(value)) return FuelFieldError.dateInvalid;
     if (CalendarDate.dateOnly(value).isAfter(CalendarDate.today(now))) {
       return FuelFieldError.dateInFuture;
     }

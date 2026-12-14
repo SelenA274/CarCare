@@ -1371,5 +1371,18 @@
   "vehicleRecordsSection": "תיעוד ועלויות",
   "@vehicleRecordsSection": {
     "description": "Section"
+  },
+  "recordDateInvalid": "יש לבחור תאריך תקין",
+  "@recordDateInvalid": {
+    "description": "Field error: date outside the supported calendar range"
+  },
+  "recordTextTooLong": "הטקסט ארוך מדי (עד {max}). אימוג׳י וחלק מהסמלים נספרים כ-2 או יותר.",
+  "@recordTextTooLong": {
+    "description": "Field error: description or note longer than the limit, counted as stored (emoji count 2 or more)",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

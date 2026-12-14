@@ -99,12 +99,16 @@ class VehicleRecordStore {
   /// Fails with [DataFailure.notFound] when the vehicle (or, for an edit,
   /// the record) no longer exists, and with
   /// [DataFailure.notAllowedInCurrentState] when the vehicle is not active.
+  ///
+  /// [alsoDelete] are other documents of the same vehicle removed in the
+  /// same transaction (e.g. a reminder that no longer applies).
   Future<void> save({
     required String ownerId,
     required String vehicleId,
     required String recordId,
     required bool isNew,
     required Map<String, Object?> fields,
+    List<VehicleDocument> alsoDelete = const [],
   }) => _run('save', () async {
     final vehicleRef = _vehicle(ownerId, vehicleId);
     final ref = _records(ownerId, vehicleId).doc(recordId);
@@ -129,6 +133,7 @@ class VehicleRecordStore {
           updatedAtField: FieldValue.serverTimestamp(),
         });
       }
+      _deleteAll(tx, ownerId, vehicleId, alsoDelete);
       return _Outcome.done;
     }, timeout: serverConfirmationTimeout);
     _check(outcome);
@@ -140,10 +145,14 @@ class VehicleRecordStore {
   ///
   /// Records of an archived vehicle are kept (read-only, GAR-FR-08):
   /// fails with [DataFailure.notAllowedInCurrentState].
+  ///
+  /// [alsoDelete] are removed in the same transaction, also when the record
+  /// itself is already gone.
   Future<Map<String, dynamic>?> delete({
     required String ownerId,
     required String vehicleId,
     required String recordId,
+    List<VehicleDocument> alsoDelete = const [],
   }) => _run('delete', () async {
     final vehicleRef = _vehicle(ownerId, vehicleId);
     final ref = _records(ownerId, vehicleId).doc(recordId);
@@ -154,6 +163,7 @@ class VehicleRecordStore {
         return const _Deleted(_Outcome.notAllowed, null);
       }
       final existing = await tx.get(ref);
+      _deleteAll(tx, ownerId, vehicleId, alsoDelete);
       if (!existing.exists) return const _Deleted(_Outcome.done, null);
       tx.delete(ref);
       return _Deleted(_Outcome.done, existing.data());
@@ -161,6 +171,19 @@ class VehicleRecordStore {
     _check(result.outcome);
     return result.data;
   });
+
+  void _deleteAll(
+    Transaction tx,
+    String ownerId,
+    String vehicleId,
+    List<VehicleDocument> documents,
+  ) {
+    for (final d in documents) {
+      tx.delete(
+        _vehicle(ownerId, vehicleId).collection(d.collection).doc(d.id),
+      );
+    }
+  }
 
   /// Fails with `unavailable` (reported as [DataFailure.network]) when the
   /// server cannot be reached, before any write is started.
@@ -209,3 +232,6 @@ class _Deleted {
   final _Outcome outcome;
   final Map<String, dynamic>? data;
 }
+
+/// A document in one of a vehicle's sub-collections.
+typedef VehicleDocument = ({String collection, String id});

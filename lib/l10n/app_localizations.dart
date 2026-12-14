@@ -1939,6 +1939,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'תיעוד ועלויות'**
   String get vehicleRecordsSection;
+
+  /// Field error: date outside the supported calendar range
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור תאריך תקין'**
+  String get recordDateInvalid;
+
+  /// Field error: description or note longer than the limit, counted as stored (emoji count 2 or more)
+  ///
+  /// In he, this message translates to:
+  /// **'הטקסט ארוך מדי (עד {max}). אימוג׳י וחלק מהסמלים נספרים כ-2 או יותר.'**
+  String recordTextTooLong(int max);
 }
 
 class _AppLocalizationsDelegate

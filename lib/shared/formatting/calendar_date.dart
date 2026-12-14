@@ -4,7 +4,7 @@
 /// instant, so storing a plain date avoids time-zone shifts. The same format
 /// is used for vehicle dates (F1).
 abstract final class CalendarDate {
-  static final RegExp _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+  static final RegExp _pattern = RegExp(r'^([0-9]{4})-([0-9]{2})-([0-9]{2})$');
 
   /// [value] at local midnight.
   static DateTime dateOnly(DateTime value) =>
@@ -19,7 +19,21 @@ abstract final class CalendarDate {
         '${two(date.month)}-${two(date.day)}';
   }
 
-  /// Parses `YYYY-MM-DD`; `null` for anything else.
+  /// The earliest year of a record date. `firestore.rules`
+  /// (isCalendarDate) accepts the same range, so every stored date can be
+  /// read back.
+  static const int minYear = 1900;
+
+  /// The latest year that fits `YYYY`.
+  static const int maxYear = 9999;
+
+  /// Whether [date] is in the range a record date can be stored with.
+  static bool isSupported(DateTime date) =>
+      date.year >= minYear && date.year <= maxYear;
+
+  /// Parses `YYYY-MM-DD`; `null` for anything else, for impossible dates
+  /// (2026-02-31, 2025-02-29, month 13, day 00) and for years outside
+  /// [minYear]–[maxYear] (e.g. 0000).
   static DateTime? parse(Object? value) {
     if (value is! String) return null;
     final match = _pattern.firstMatch(value);
@@ -27,8 +41,10 @@ abstract final class CalendarDate {
     final year = int.parse(match.group(1)!);
     final month = int.parse(match.group(2)!);
     final day = int.parse(match.group(3)!);
+    if (year < minYear || year > maxYear) return null;
+    if (month < 1 || month > 12 || day < 1) return null;
     final date = DateTime(year, month, day);
-    // Rejects impossible dates such as 2026-02-31.
+    // Rejects impossible dates such as 2026-02-31 (DateTime rolls over).
     if (date.month != month || date.day != day) return null;
     return date;
   }

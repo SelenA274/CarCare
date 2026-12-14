@@ -43,6 +43,10 @@ extension MaintenanceMessages on AppLocalizations {
           recordAmountTooManyDecimals,
         MaintenanceFieldError.costNegative => maintenanceCostNegative,
         MaintenanceFieldError.costTooLarge => recordAmountTooLarge,
+        MaintenanceFieldError.dateInvalid => recordDateInvalid,
+        MaintenanceFieldError.descriptionTooLong => recordTextTooLong(
+          MaintenanceValidators.descriptionMaxLength,
+        ),
       };
 }
 

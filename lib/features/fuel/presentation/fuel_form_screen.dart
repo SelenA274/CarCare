@@ -364,6 +364,7 @@ extension FuelMessages on AppLocalizations {
   String fuelFieldErrorMessage(FuelFieldError error) => switch (error) {
     FuelFieldError.dateRequired => recordDateRequired,
     FuelFieldError.dateInFuture => recordDateInFuture,
+    FuelFieldError.dateInvalid => recordDateInvalid,
     FuelFieldError.litersRequired => fuelLitersRequired,
     FuelFieldError.litersInvalid => fuelLitersInvalid,
     FuelFieldError.litersTooManyDecimals => recordAmountTooManyDecimals,

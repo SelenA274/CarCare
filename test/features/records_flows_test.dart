@@ -29,8 +29,8 @@ class _Harness {
   final vehicles = FakeVehicleRepository(
     initial: [testVehicle(id: 'v1', createdAt: DateTime(2025))],
   );
-  final maintenance = FakeMaintenanceRepository();
   final reminders = FakeReminderRepository();
+  late final maintenance = FakeMaintenanceRepository(reminders: reminders);
   final fuel = FakeFuelRepository();
   final expenses = FakeExpenseRepository();
   final fileStore = FakeFileStore();
@@ -182,6 +182,76 @@ void main() {
       await _tap(tester, find.byKey(const Key('confirm.ok')));
       expect(h.maintenance.records('u1', 'v1'), isEmpty);
       expect(find.byKey(const Key('maintenance.empty')), findsOneWidget);
+    });
+
+    testWidgets('a description too long for the server is caught', (
+      tester,
+    ) async {
+      final h = _Harness();
+      await h.start(tester);
+      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await _choose(
+        tester,
+        'maintenanceForm.type',
+        h.l10n.maintenanceTypeLabel(MaintenanceEventType.repair),
+      );
+      await _enter(
+        tester,
+        'maintenanceForm.description',
+        'ع' * 499 + '\u{1F600}', // Arabic + emoji: 501 as stored
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(h.l10n.recordTextTooLong(500)), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('maintenanceForm.save')));
+      expect(h.maintenance.table.saveCalls, 0);
+    });
+
+    testWidgets('the reminder goes when its service is deleted or is no '
+        'longer periodic', (tester) async {
+      final h = _Harness();
+      final date = today.subtract(const Duration(days: 1));
+      for (final id in ['m1', 'm2']) {
+        h.maintenance.seed(
+          'u1',
+          MaintenanceRecord(
+            id: id,
+            vehicleId: 'v1',
+            details: MaintenanceDetails(
+              type: MaintenanceEventType.periodicService,
+              date: date,
+            ),
+          ),
+        );
+        await h.reminders.saveNextServiceReminder(
+          ownerId: 'u1',
+          vehicleId: 'v1',
+          recordId: id,
+          dueDate: CalendarDate.addMonths(date, 6),
+        );
+      }
+      await h.start(tester);
+      await _tap(tester, find.byKey(const Key('dashboard.openMaintenance')));
+
+      // Delete m1.
+      await _tap(tester, find.byKey(const Key('maintenance.record.m1')));
+      await _tap(tester, find.byKey(const Key('maintenance.delete')));
+      await _tap(tester, find.byKey(const Key('confirm.ok')));
+      expect(h.reminders.reminders.keys, ['m2']);
+
+      // Change m2 to a repair.
+      await _tap(tester, find.byKey(const Key('maintenance.record.m2')));
+      await _tap(tester, find.byKey(const Key('maintenance.edit')));
+      await _choose(
+        tester,
+        'maintenanceForm.type',
+        h.l10n.maintenanceTypeLabel(MaintenanceEventType.repair),
+      );
+      await _tap(tester, find.byKey(const Key('maintenanceForm.save')));
+      expect(
+        h.maintenance.records('u1', 'v1').single.details.type,
+        MaintenanceEventType.repair,
+      );
+      expect(h.reminders.reminders, isEmpty);
     });
 
     testWidgets('a repair offers no reminder', (tester) async {
@@ -403,6 +473,36 @@ void main() {
       expect(
         h.expenses.expenses('u1', 'v1').single.details.amountAgorot,
         100000,
+      );
+    });
+
+    testWidgets('a note too long for the server is caught in the form '
+        '(emoji count 2)', (tester) async {
+      final h = _Harness();
+      await h.start(tester);
+      await _tap(tester, find.byKey(const Key('dashboard.addExpense')));
+      await _enter(tester, 'expenseForm.amount', '50');
+      await _choose(
+        tester,
+        'expenseForm.category',
+        h.l10n.expenseCategoryName(ExpenseCategory.other),
+      );
+      // 51 emoji: 51 characters on screen, 102 as stored.
+      await _enter(tester, 'expenseForm.note', '\u{1F600}' * 51);
+      await tester.pumpAndSettle();
+      expect(find.text(h.l10n.recordTextTooLong(100)), findsOneWidget);
+      expect(find.text('\u2066102/100\u2069'), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('expenseForm.save')));
+      expect(h.expenses.table.saveCalls, 0);
+
+      // 50 emoji (100 as stored) fit.
+      await _enter(tester, 'expenseForm.note', '\u{1F600}' * 50);
+      await tester.pumpAndSettle();
+      expect(find.text(h.l10n.recordTextTooLong(100)), findsNothing);
+      await _tap(tester, find.byKey(const Key('expenseForm.save')));
+      expect(
+        h.expenses.expenses('u1', 'v1').single.details.note,
+        '\u{1F600}' * 50,
       );
     });
 

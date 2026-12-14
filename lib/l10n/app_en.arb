@@ -383,5 +383,7 @@
   "dashboardMonthExpenses": "Expenses · {month}",
   "dashboardViewExpenses": "All expenses",
   "dashboardAddMaintenance": "Add maintenance",
-  "vehicleRecordsSection": "Records and costs"
+  "vehicleRecordsSection": "Records and costs",
+  "recordDateInvalid": "Choose a valid date",
+  "recordTextTooLong": "Too long (up to {max}). Emoji and some symbols count as 2 or more."
 }

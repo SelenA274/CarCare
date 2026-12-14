@@ -248,7 +248,19 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
             enabled: !saving,
             minLines: 2,
             maxLines: 5,
-            maxLength: MaintenanceValidators.descriptionMaxLength,
+            // Counted as the server counts it (emoji count 2 or more), with
+            // an error while typing instead of a silent cut-off.
+            buildCounter: storedLengthCounter(
+              _description,
+              MaintenanceValidators.descriptionMaxLength,
+            ),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: (v) {
+              final error = MaintenanceValidators.description(v);
+              return error == null
+                  ? null
+                  : l10n.maintenanceFieldErrorMessage(error);
+            },
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.maintenanceDescriptionLabel,

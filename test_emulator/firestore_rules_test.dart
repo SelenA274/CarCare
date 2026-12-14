@@ -21,6 +21,7 @@
 // (next-service reminder).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -104,8 +105,34 @@ Map<String, Object?> _fields(Map<String, Object?> data) => {
 
 String _vehiclePath(String uid, String id) => 'users/$uid/vehicles/$id';
 
-/// Commits one write the way the SDK does: [data] fields, plus server
+/// One set/update write as the SDK sends it: [data] fields, plus server
 /// timestamps for [serverTime] fields.
+Map<String, Object?> _setOp(
+  String path,
+  Map<String, Object?> data, {
+  List<String> serverTime = const [],
+  bool create = false,
+  bool merge = false,
+}) => {
+  'update': {'name': '$_db/$path', 'fields': _fields(data)},
+  if (merge) 'updateMask': {'fieldPaths': data.keys.toList()},
+  if (serverTime.isNotEmpty)
+    'updateTransforms': [
+      for (final f in serverTime)
+        {'fieldPath': f, 'setToServerValue': 'REQUEST_TIME'},
+    ],
+  if (create) 'currentDocument': {'exists': false},
+};
+
+Map<String, Object?> _deleteOp(String path) => {'delete': '$_db/$path'};
+
+/// Commits [writes] atomically (one batch / transaction commit).
+Future<_Response> _commit(
+  List<Map<String, Object?>> writes, {
+  required String auth,
+}) => _request('POST', '$_db:commit', auth: auth, body: {'writes': writes});
+
+/// Commits one write the way the SDK does.
 Future<_Response> _write(
   String path,
   Map<String, Object?> data, {
@@ -113,25 +140,27 @@ Future<_Response> _write(
   List<String> serverTime = const [],
   bool create = false,
   bool merge = false,
-}) => _request(
-  'POST',
-  '$_db:commit',
-  auth: auth,
-  body: {
-    'writes': [
-      {
-        'update': {'name': '$_db/$path', 'fields': _fields(data)},
-        if (merge) 'updateMask': {'fieldPaths': data.keys.toList()},
-        if (serverTime.isNotEmpty)
-          'updateTransforms': [
-            for (final f in serverTime)
-              {'fieldPath': f, 'setToServerValue': 'REQUEST_TIME'},
-          ],
-        if (create) 'currentDocument': {'exists': false},
-      },
-    ],
-  },
-);
+}) => _commit([
+  _setOp(path, data, serverTime: serverTime, create: create, merge: merge),
+], auth: auth);
+
+/// Writes [count] documents [prefix]0 … with admin access (test setup).
+Future<List<String>> _seedMany(
+  String collectionPath,
+  String prefix,
+  int count,
+  Map<String, Object?> Function(int i) data,
+) async {
+  final paths = [for (var i = 0; i < count; i++) '$collectionPath/$prefix$i'];
+  for (var start = 0; start < count; start += 400) {
+    final chunk = paths.sublist(start, min(start + 400, count));
+    final r = await _commit([
+      for (final (j, path) in chunk.indexed) _setOp(path, data(start + j)),
+    ], auth: _admin);
+    expect(r.ok, isTrue, reason: r.body);
+  }
+  return paths;
+}
 
 Future<_Response> _delete(String path, {required String auth}) => _request(
   'POST',
@@ -188,6 +217,97 @@ Future<_Response> _update(
   serverTime: const ['updatedAt'],
   merge: true,
 );
+
+// ------------------------------------------------- security review fixes
+
+const _file = 'AbCdEfGhIjKlMnOpQrSt';
+
+/// The UTC calendar date [days] from now, as YYYY-MM-DD.
+String _utcDay(int days) {
+  final d = DateTime.now().toUtc().add(Duration(days: days));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.year.toString().padLeft(4, '0')}-${two(d.month)}-${two(d.day)}';
+}
+
+Map<String, Object?> _maintenanceDoc({
+  String uid = 'alice',
+  required String vehicleId,
+  String type = 'periodicService',
+  String date = '2026-11-02',
+  String? path,
+  String? attachmentType,
+}) => {
+  'ownerId': uid,
+  'vehicleId': vehicleId,
+  'type': type,
+  'date': date,
+  'odometerKm': null,
+  'description': null,
+  'costAgorot': 45000,
+  'source': 'manual',
+  'attachmentPath': path,
+  'attachmentType': attachmentType,
+  'attachmentSize': path == null ? null : 1000,
+  'attachmentName': null,
+};
+
+Map<String, Object?> _fuelDoc({
+  required String vehicleId,
+  String date = '2026-11-02',
+}) => {
+  'ownerId': 'alice',
+  'vehicleId': vehicleId,
+  'date': date,
+  'liters': 40.5,
+  'amountAgorot': 28000,
+  'odometerKm': 52000,
+  'fullTank': true,
+  'odometerDecreaseConfirmed': false,
+};
+
+Map<String, Object?> _expenseDoc({
+  required String vehicleId,
+  String date = '2026-11-02',
+  String? note,
+}) => {
+  'ownerId': 'alice',
+  'vehicleId': vehicleId,
+  'amountAgorot': 1000,
+  'date': date,
+  'category': 'other',
+  'note': note,
+  'currency': 'ILS',
+};
+
+Map<String, Object?> _reminderDoc({
+  required String vehicleId,
+  required String sourceId,
+  String dueDate = '2027-05-02',
+}) => {
+  'ownerId': 'alice',
+  'vehicleId': vehicleId,
+  'type': 'nextService',
+  'dueDate': dueDate,
+  'status': 'active',
+  'sourceType': 'maintenance',
+  'sourceId': sourceId,
+};
+
+Map<String, Object?> _newOp(String path, Map<String, Object?> data) => _setOp(
+  path,
+  data,
+  serverTime: const ['createdAt', 'updatedAt'],
+  create: true,
+);
+
+Map<String, Object?> _updateOp(String path, Map<String, Object?> changes) =>
+    _setOp(path, changes, serverTime: const ['updatedAt'], merge: true);
+
+/// Sets the vehicle's status as the app does (status + updatedAt only).
+Future<void> _setStatus(String uid, String vehicleId, String status) async {
+  final r = await _update(uid, vehicleId, {'status': status});
+  expect(r.ok, isTrue, reason: r.body);
+}
 
 void main() {
   final alice = _token('alice');
@@ -629,8 +749,9 @@ void main() {
         )).status,
         403,
       );
-      // Deleting stays possible (permanent deletion of the vehicle).
-      expect((await _delete('$base/fuel/f1', auth: alice)).ok, isTrue);
+      // Archived records are read-only: readable, not deletable.
+      expect((await _get('$base/fuel/f1', auth: alice)).ok, isTrue);
+      expect((await _delete('$base/fuel/f1', auth: alice)).status, 403);
     });
 
     test('next-service reminder: only the accepted suggestion', () async {
@@ -643,6 +764,8 @@ void main() {
         'sourceType': 'maintenance',
         'sourceId': sourceId,
       };
+      // The reminder references an existing periodic service.
+      expect((await create('maintenance/m1', maintenance())).ok, isTrue);
       expect((await create('reminders/nextService_m1', reminder())).ok, isTrue);
       expect(
         (await update('reminders/nextService_m1', {
@@ -663,6 +786,788 @@ void main() {
         403,
       );
     });
+  });
+
+  group('fix 1: file paths are checked segment by segment', () {
+    Future<_Response> vehicleWithImage(String id, String imagePath) =>
+        _create('alice', id, {..._vehicle(), 'imagePath': imagePath});
+
+    test(
+      'regex characters in a vehicle id cannot widen the image check',
+      () async {
+        // With the old regex rules, the id "x|.*" turned the pattern into an
+        // alternation that accepted any user's image.
+        for (final (id, path) in [
+          ('x|.*', 'users/bob/vehicles/v1/image/$_file.jpg'),
+          ('x|.*', 'users/alice/vehicles/other/image/$_file.jpg'),
+          ('v.1', 'users/alice/vehicles/vX1/image/$_file.jpg'),
+          ('v*', 'users/alice/vehicles/vvvv/image/$_file.jpg'),
+          ('v*', 'users/alice/vehicles//image/$_file.jpg'),
+          ('v1', 'users/alice/vehicles/v1/image/x/$_file.jpg'),
+          ('v1', 'users/alice/vehicles/v1/image/$_file.gif'),
+          ('v1', 'users/alice/vehicles/v1/image/$_file.pdf'),
+          ('v1', 'users/alice/vehicles/v1/image/short.jpg'),
+          ('v1', 'users/alice/vehicles/v1/image/$_file.jpg.png'),
+          ('v1', '/users/alice/vehicles/v1/image/$_file.jpg'),
+        ]) {
+          expect(
+            (await vehicleWithImage(id, path)).status,
+            403,
+            reason: '$id -> $path',
+          );
+        }
+        // Each id accepts exactly its own folder.
+        for (final id in ['x|.*', 'v.1', 'v*', 'v1']) {
+          final r = await vehicleWithImage(
+            id,
+            'users/alice/vehicles/$id/image/$_file.png',
+          );
+          expect(r.ok, isTrue, reason: '$id ${r.body}');
+        }
+      },
+    );
+
+    test('a maintenance attachment must be in its own record folder', () async {
+      for (final id in ['car.1', 'car|*', 'car2']) {
+        expect((await _create('alice', id, _vehicle())).ok, isTrue);
+      }
+      Future<_Response> attach(
+        String vehicleId,
+        String recordId,
+        String path, [
+        String type = 'pdf',
+      ]) => _commit([
+        _newOp(
+          'users/alice/vehicles/$vehicleId/maintenance/$recordId',
+          _maintenanceDoc(
+            vehicleId: vehicleId,
+            path: path,
+            attachmentType: type,
+          ),
+        ),
+      ], auth: _token('alice'));
+
+      for (final (vehicleId, recordId, path, type) in [
+        // Another vehicle of the same user.
+        (
+          'car.1',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/m1/$_file.pdf',
+          'pdf',
+        ),
+        // "." in the vehicle id is not a wildcard.
+        (
+          'car.1',
+          'm1',
+          'users/alice/vehicles/carX1/maintenance/m1/$_file.pdf',
+          'pdf',
+        ),
+        // "|" and "*" in the vehicle id.
+        (
+          'car|*',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/m1/$_file.pdf',
+          'pdf',
+        ),
+        (
+          'car|*',
+          'm1',
+          'users/bob/vehicles/car2/maintenance/m1/$_file.pdf',
+          'pdf',
+        ),
+        // Regex characters in the record id.
+        (
+          'car2',
+          'm|.*',
+          'users/alice/vehicles/car2/maintenance/other/$_file.pdf',
+          'pdf',
+        ),
+        (
+          'car2',
+          'm*',
+          'users/alice/vehicles/car2/maintenance/mmm/$_file.pdf',
+          'pdf',
+        ),
+        (
+          'car2',
+          'm.1',
+          'users/alice/vehicles/car2/maintenance/mX1/$_file.pdf',
+          'pdf',
+        ),
+        // Another record of the same vehicle.
+        (
+          'car2',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/m2/$_file.pdf',
+          'pdf',
+        ),
+        // Wrong number of segments.
+        (
+          'car2',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/m1/x/$_file.pdf',
+          'pdf',
+        ),
+        (
+          'car2',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/$_file.pdf',
+          'pdf',
+        ),
+        // Extension must match the stored type.
+        (
+          'car2',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/m1/$_file.jpg',
+          'pdf',
+        ),
+        (
+          'car2',
+          'm1',
+          'users/alice/vehicles/car2/maintenance/m1/$_file.gif',
+          'gif',
+        ),
+      ]) {
+        expect(
+          (await attach(vehicleId, recordId, path, type)).status,
+          403,
+          reason: '$vehicleId/$recordId -> $path ($type)',
+        );
+      }
+      for (final (vehicleId, recordId) in [
+        ('car.1', 'm.1'),
+        ('car|*', 'm|.*'),
+        ('car2', 'm*'),
+      ]) {
+        final r = await attach(
+          vehicleId,
+          recordId,
+          'users/alice/vehicles/$vehicleId/maintenance/$recordId/$_file.jpg',
+          'jpg',
+        );
+        expect(r.ok, isTrue, reason: '$vehicleId/$recordId ${r.body}');
+      }
+    });
+  });
+
+  group('fix 2: deleting records follows the vehicle status', () {
+    final alice = _token('alice');
+    const base = 'users/alice/vehicles/v1';
+    final paths = [
+      '$base/maintenance/m1',
+      '$base/fuel/f1',
+      '$base/expenses/e1',
+      '$base/reminders/nextService_m1',
+    ];
+
+    setUp(() async {
+      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+      final r = await _commit([
+        _newOp(paths[0], _maintenanceDoc(vehicleId: 'v1')),
+        _newOp(paths[1], _fuelDoc(vehicleId: 'v1')),
+        _newOp(paths[2], _expenseDoc(vehicleId: 'v1')),
+        _newOp(paths[3], _reminderDoc(vehicleId: 'v1', sourceId: 'm1')),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    test('active vehicle: the owner deletes records', () async {
+      expect((await _delete(paths[1], auth: alice)).ok, isTrue);
+      expect((await _delete(paths[2], auth: alice)).ok, isTrue);
+      expect((await _delete(paths[3], auth: alice)).ok, isTrue);
+      expect((await _delete(paths[0], auth: alice)).ok, isTrue);
+    });
+
+    test('archived vehicle: records are readable but not deletable', () async {
+      await _setStatus('alice', 'v1', 'archived');
+      for (final path in paths) {
+        expect((await _get(path, auth: alice)).ok, isTrue, reason: path);
+        expect((await _delete(path, auth: alice)).status, 403, reason: path);
+      }
+      expect(
+        (await _commit([
+          for (final p in paths) _deleteOp(p),
+        ], auth: alice)).status,
+        403,
+      );
+    });
+
+    test(
+      'vehicle marked as deleted, or gone: records can be removed',
+      () async {
+        await _setStatus('alice', 'v1', 'deleted');
+        expect(
+          (await _delete(paths[0], auth: alice)).ok,
+          isTrue,
+          reason: 'no reminder check during permanent deletion',
+        );
+        expect((await _delete(paths[1], auth: alice)).ok, isTrue);
+        expect(
+          (await _delete(_vehiclePath('alice', 'v1'), auth: alice)).ok,
+          isTrue,
+        );
+        // Leftovers of a vehicle that no longer exists can still be removed.
+        expect((await _delete(paths[2], auth: alice)).ok, isTrue);
+        expect((await _delete(paths[3], auth: alice)).ok, isTrue);
+      },
+    );
+
+    test('signed out and other users cannot read or delete', () async {
+      for (final path in paths) {
+        expect((await _get(path)).status, 403, reason: path);
+        expect((await _get(path, auth: _token('bob'))).status, 403);
+        expect((await _delete(path, auth: _token('bob'))).status, 403);
+        expect(
+          (await _request(
+            'POST',
+            '$_db:commit',
+            body: {
+              'writes': [_deleteOp(path)],
+            },
+          )).status,
+          403,
+        );
+      }
+    });
+
+    test('unknown sub-collections are denied', () async {
+      final r = await _write('$base/notes/n1', {'x': 1}, auth: _admin);
+      expect(r.ok, isTrue);
+      expect((await _get('$base/notes/n1', auth: alice)).status, 403);
+      expect((await _delete('$base/notes/n1', auth: alice)).status, 403);
+      expect(
+        (await _write('$base/notes/n2', {'x': 1}, auth: alice)).status,
+        403,
+      );
+    });
+  });
+
+  group('fix 2: large deletion batches (permanent deletion)', () {
+    final alice = _token('alice');
+    const base = 'users/alice/vehicles/v1';
+
+    setUp(() async {
+      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+    });
+
+    for (final (collection, prefix, doc) in [
+      (
+        'maintenance',
+        'm',
+        (int i) => {
+          ..._maintenanceDoc(vehicleId: 'v1'),
+          'createdAt': DateTime(2026),
+          'updatedAt': DateTime(2026),
+        },
+      ),
+      (
+        'reminders',
+        'nextService_m',
+        (int i) => {
+          ..._reminderDoc(vehicleId: 'v1', sourceId: 'm$i'),
+          'createdAt': DateTime(2026),
+          'updatedAt': DateTime(2026),
+        },
+      ),
+      ('fuel', 'f', (int i) => _fuelDoc(vehicleId: 'v1')),
+      ('expenses', 'e', (int i) => _expenseDoc(vehicleId: 'v1')),
+    ]) {
+      test(
+        '$collection: 400 deletions in one batch (vehicle deleted)',
+        () async {
+          final paths = await _seedMany('$base/$collection', prefix, 500, doc);
+          await _setStatus('alice', 'v1', 'deleted');
+          // The app's batch size.
+          final r400 = await _commit([
+            for (final p in paths.take(400)) _deleteOp(p),
+          ], auth: alice);
+          expect(r400.ok, isTrue, reason: r400.body);
+          // The rest, then the vehicle itself.
+          final rest = await _commit([
+            for (final p in paths.skip(400)) _deleteOp(p),
+          ], auth: alice);
+          expect(rest.ok, isTrue, reason: rest.body);
+          expect(
+            (await _delete(_vehiclePath('alice', 'v1'), auth: alice)).ok,
+            isTrue,
+          );
+        },
+      );
+    }
+
+    test('500 deletions (Firestore maximum) across collections', () async {
+      final paths = [
+        ...await _seedMany(
+          '$base/fuel',
+          'f',
+          250,
+          (i) => _fuelDoc(vehicleId: 'v1'),
+        ),
+        ...await _seedMany(
+          '$base/maintenance',
+          'm',
+          250,
+          (i) => {
+            ..._maintenanceDoc(vehicleId: 'v1'),
+            'createdAt': DateTime(2026),
+            'updatedAt': DateTime(2026),
+          },
+        ),
+      ];
+      await _setStatus('alice', 'v1', 'deleted');
+      final r = await _commit([
+        for (final p in paths) _deleteOp(p),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    test('400 deletions of an active vehicle\'s refuels', () async {
+      final paths = await _seedMany(
+        '$base/fuel',
+        'f',
+        400,
+        (i) => _fuelDoc(vehicleId: 'v1'),
+      );
+      final r = await _commit([
+        for (final p in paths) _deleteOp(p),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    test(
+      'a large batch is still denied while the vehicle is archived',
+      () async {
+        final paths = await _seedMany(
+          '$base/expenses',
+          'e',
+          400,
+          (i) => _expenseDoc(vehicleId: 'v1'),
+        );
+        await _setStatus('alice', 'v1', 'archived');
+        // A smaller denied batch is reported as permission denied.
+        final r50 = await _commit([
+          for (final p in paths.take(50)) _deleteOp(p),
+        ], auth: alice);
+        expect(r50.status, 403, reason: r50.body);
+        // For 400 denied deletions the emulator fails while building the
+        // error response ("http2 exception", 500) instead of returning 403.
+        // What matters is that the commit is rejected and nothing is gone.
+        final r400 = await _commit([
+          for (final p in paths) _deleteOp(p),
+        ], auth: alice);
+        expect(r400.ok, isFalse, reason: r400.body);
+        for (final p in [paths.first, paths[199], paths.last]) {
+          expect((await _get(p, auth: alice)).ok, isTrue, reason: p);
+        }
+      },
+    );
+  });
+
+  group('fix 4: calendar dates', () {
+    final alice = _token('alice');
+    const base = 'users/alice/vehicles/v1';
+
+    setUp(() async {
+      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+    });
+
+    const impossible = [
+      '2026-02-31',
+      '2026-02-29',
+      '2025-02-29',
+      '1900-02-29',
+      '2026-04-31',
+      '2026-06-31',
+      '2026-09-31',
+      '2026-11-31',
+      '2026-13-01',
+      '2026-00-10',
+      '2026-01-00',
+      '2026-01-32',
+      '0000-01-01',
+      '1899-12-31',
+      '2026-1-01',
+      '26-01-01',
+      '2026/01/01',
+      '',
+    ];
+    const valid = [
+      '2024-02-29',
+      '2000-02-29',
+      '1900-01-01',
+      '2025-12-31',
+      '2026-01-31',
+      '2025-04-30',
+      '2025-02-28',
+    ];
+
+    test('impossible dates are rejected for every record type', () async {
+      var n = 0;
+      for (final date in impossible) {
+        for (final (collection, data) in [
+          ('maintenance', _maintenanceDoc(vehicleId: 'v1', date: date)),
+          ('fuel', _fuelDoc(vehicleId: 'v1', date: date)),
+          ('expenses', _expenseDoc(vehicleId: 'v1', date: date)),
+        ]) {
+          final r = await _commit([
+            _newOp('$base/$collection/x${n++}', data),
+          ], auth: alice);
+          expect(r.status, 403, reason: '$collection $date');
+        }
+      }
+    });
+
+    test('valid past dates, leap days and month ends are accepted', () async {
+      var n = 0;
+      for (final date in valid) {
+        for (final (collection, data) in [
+          ('maintenance', _maintenanceDoc(vehicleId: 'v1', date: date)),
+          ('fuel', _fuelDoc(vehicleId: 'v1', date: date)),
+          ('expenses', _expenseDoc(vehicleId: 'v1', date: date)),
+        ]) {
+          final r = await _commit([
+            _newOp('$base/$collection/y${n++}', data),
+          ], auth: alice);
+          expect(r.ok, isTrue, reason: '$collection $date ${r.body}');
+        }
+      }
+    });
+
+    test(
+      'maintenance and refuels cannot be in the future; expenses can',
+      () async {
+        final today = _utcDay(0);
+        final future = _utcDay(2);
+        expect(
+          (await _commit([
+            _newOp(
+              '$base/maintenance/t',
+              _maintenanceDoc(vehicleId: 'v1', date: today),
+            ),
+          ], auth: alice)).ok,
+          isTrue,
+        );
+        expect(
+          (await _commit([
+            _newOp('$base/fuel/t', _fuelDoc(vehicleId: 'v1', date: today)),
+          ], auth: alice)).ok,
+          isTrue,
+        );
+        expect(
+          (await _commit([
+            _newOp(
+              '$base/maintenance/f',
+              _maintenanceDoc(vehicleId: 'v1', date: future),
+            ),
+          ], auth: alice)).status,
+          403,
+        );
+        expect(
+          (await _commit([
+            _newOp('$base/fuel/f', _fuelDoc(vehicleId: 'v1', date: future)),
+          ], auth: alice)).status,
+          403,
+        );
+        expect(
+          (await _commit([
+            _newOp(
+              '$base/fuel/far',
+              _fuelDoc(vehicleId: 'v1', date: '2099-01-01'),
+            ),
+          ], auth: alice)).status,
+          403,
+        );
+        // An edit cannot move a record into the future either.
+        expect(
+          (await _commit([
+            _updateOp('$base/fuel/t', {'date': future}),
+          ], auth: alice)).status,
+          403,
+        );
+        // Expenses: no future restriction in the Expenses PRD.
+        expect(
+          (await _commit([
+            _newOp(
+              '$base/expenses/f',
+              _expenseDoc(vehicleId: 'v1', date: future),
+            ),
+          ], auth: alice)).ok,
+          isTrue,
+        );
+      },
+    );
+
+    test('a reminder due date must be a real date', () async {
+      expect(
+        (await _commit([
+          _newOp('$base/maintenance/m1', _maintenanceDoc(vehicleId: 'v1')),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/reminders/nextService_m1',
+            _reminderDoc(
+              vehicleId: 'v1',
+              sourceId: 'm1',
+              dueDate: '2027-02-29',
+            ),
+          ),
+        ], auth: alice)).status,
+        403,
+      );
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/reminders/nextService_m1',
+            _reminderDoc(
+              vehicleId: 'v1',
+              sourceId: 'm1',
+              dueDate: '2028-02-29',
+            ),
+          ),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+    });
+  });
+
+  group('fix 3: text length as the rules count it (UTF-16 code units)', () {
+    final alice = _token('alice');
+    const base = 'users/alice/vehicles/v1';
+
+    setUp(() async {
+      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+    });
+
+    // Must match ExpenseValidators / MaintenanceValidators in the app.
+    test('expense note: 100 units accepted, 101 rejected', () async {
+      var n = 0;
+      Future<int> note(String text) async => (await _commit([
+        _newOp(
+          '$base/expenses/n${n++}',
+          _expenseDoc(vehicleId: 'v1', note: text),
+        ),
+      ], auth: alice)).status;
+      expect(await note('a' * 100), 200);
+      expect(await note('a' * 101), 403);
+      expect(await note('א' * 100), 200, reason: 'Hebrew');
+      expect(await note('א' * 101), 403, reason: 'Hebrew');
+      expect(await note('ع' * 100), 200, reason: 'Arabic');
+      expect(await note('ع' * 101), 403, reason: 'Arabic');
+      expect(await note('\u{1F600}' * 50), 200, reason: '50 emoji = 100 units');
+      expect(await note('\u{1F600}' * 51), 403, reason: '51 emoji = 102 units');
+      expect(await note('${'a' * 98}\u{1F600}'), 200, reason: 'mixed, 100');
+      expect(await note('${'a' * 99}\u{1F600}'), 403, reason: 'mixed, 101');
+      expect(
+        await note('\u{1F44D}\u{1F3FD}' * 25),
+        200,
+        reason: '25 x 4 units',
+      );
+      expect(
+        await note('\u{1F44D}\u{1F3FD}' * 26),
+        403,
+        reason: '26 x 4 units',
+      );
+    });
+
+    test('maintenance description: 500 units accepted, 501 rejected', () async {
+      var n = 0;
+      Future<int> description(String text) async => (await _commit([
+        _newOp('$base/maintenance/d${n++}', {
+          ..._maintenanceDoc(vehicleId: 'v1'),
+          'description': text,
+        }),
+      ], auth: alice)).status;
+      expect(await description('א' * 500), 200);
+      expect(await description('א' * 501), 403);
+      expect(await description('\u{1F600}' * 250), 200);
+      expect(await description('\u{1F600}' * 251), 403);
+    });
+  });
+
+  group('fix 5: next-service reminders reference a periodic service', () {
+    final alice = _token('alice');
+    const base = 'users/alice/vehicles/v1';
+    const base2 = 'users/alice/vehicles/v2';
+
+    setUp(() async {
+      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+      expect((await _create('alice', 'v2', _vehicle())).ok, isTrue);
+      final r = await _commit([
+        _newOp('$base/maintenance/m1', _maintenanceDoc(vehicleId: 'v1')),
+        _newOp(
+          '$base/maintenance/r1',
+          _maintenanceDoc(vehicleId: 'v1', type: 'repair'),
+        ),
+        _newOp('$base2/maintenance/m2', _maintenanceDoc(vehicleId: 'v2')),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    Future<int> reminder(
+      String vehiclePath,
+      String id,
+      Map<String, Object?> data,
+    ) async => (await _commit([
+      _newOp('$vehiclePath/reminders/$id', data),
+    ], auth: alice)).status;
+
+    test('only for an existing periodic service of the same vehicle', () async {
+      expect(
+        await reminder(
+          base,
+          'nextService_m1',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'm1'),
+        ),
+        200,
+      );
+      // Retry of the same suggestion updates it.
+      expect(
+        (await _commit([
+          _updateOp('$base/reminders/nextService_m1', {
+            'dueDate': '2027-06-01',
+          }),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+      expect(
+        await reminder(
+          base,
+          'nextService_missing',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'missing'),
+        ),
+        403,
+        reason: 'no such record',
+      );
+      expect(
+        await reminder(
+          base,
+          'nextService_r1',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'r1'),
+        ),
+        403,
+        reason: 'not a periodic service',
+      );
+      expect(
+        await reminder(
+          base,
+          'nextService_m2',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'm2'),
+        ),
+        403,
+        reason: 'record of another vehicle',
+      );
+      expect(
+        await reminder(
+          base2,
+          'nextService_m1',
+          _reminderDoc(vehicleId: 'v2', sourceId: 'm1'),
+        ),
+        403,
+        reason: 'record of another vehicle',
+      );
+      expect(
+        await reminder(
+          base,
+          'nextService_m1x',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'm1'),
+        ),
+        403,
+        reason: 'id must match the record',
+      );
+      expect(
+        await reminder(
+          base,
+          'other',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'm1'),
+        ),
+        403,
+      );
+      expect(
+        await reminder(
+          base,
+          'nextService_m1',
+          _reminderDoc(vehicleId: 'v1', sourceId: '../../v2/maintenance/m2'),
+        ),
+        403,
+      );
+      expect(
+        await reminder(
+          base,
+          'nextService_',
+          _reminderDoc(vehicleId: 'v1', sourceId: ''),
+        ),
+        403,
+      );
+    });
+
+    test('record and reminder can be created in one write', () async {
+      final r = await _commit([
+        _newOp('$base/maintenance/m3', _maintenanceDoc(vehicleId: 'v1')),
+        _newOp(
+          '$base/reminders/nextService_m3',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'm3'),
+        ),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+    });
+
+    test('deleting the record must delete its reminder too', () async {
+      expect(
+        await reminder(
+          base,
+          'nextService_m1',
+          _reminderDoc(vehicleId: 'v1', sourceId: 'm1'),
+        ),
+        200,
+      );
+      expect(
+        (await _delete('$base/maintenance/m1', auth: alice)).status,
+        403,
+        reason: 'would orphan the reminder',
+      );
+      final r = await _commit([
+        _deleteOp('$base/maintenance/m1'),
+        _deleteOp('$base/reminders/nextService_m1'),
+      ], auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+      // A record without a reminder is deleted on its own.
+      expect((await _delete('$base/maintenance/r1', auth: alice)).ok, isTrue);
+    });
+
+    test(
+      'changing the type away from periodic service drops the reminder',
+      () async {
+        expect(
+          await reminder(
+            base,
+            'nextService_m1',
+            _reminderDoc(vehicleId: 'v1', sourceId: 'm1'),
+          ),
+          200,
+        );
+        expect(
+          (await _commit([
+            _updateOp('$base/maintenance/m1', {'type': 'repair'}),
+          ], auth: alice)).status,
+          403,
+        );
+        // Other edits keep the reminder.
+        expect(
+          (await _commit([
+            _updateOp('$base/maintenance/m1', {'costAgorot': 1}),
+          ], auth: alice)).ok,
+          isTrue,
+        );
+        final r = await _commit([
+          _updateOp('$base/maintenance/m1', {'type': 'repair'}),
+          _deleteOp('$base/reminders/nextService_m1'),
+        ], auth: alice);
+        expect(r.ok, isTrue, reason: r.body);
+      },
+    );
   });
 
   test('anything outside users/{uid}/vehicles is denied', () async {

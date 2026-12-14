@@ -330,7 +330,17 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           key: const Key('expenseForm.note'),
           controller: _note,
           enabled: !busy,
-          maxLength: ExpenseValidators.noteMaxLength,
+          // Counted as the server counts it (emoji count 2 or more), with
+          // an error while typing instead of a silent cut-off.
+          buildCounter: storedLengthCounter(
+            _note,
+            ExpenseValidators.noteMaxLength,
+          ),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: (v) {
+            final error = ExpenseValidators.note(v);
+            return error == null ? null : l10n.expenseFieldErrorMessage(error);
+          },
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(labelText: l10n.expenseNoteLabel),
         ),
