@@ -191,6 +191,23 @@ class LocalReminderNotifier implements ReminderNotifier {
     return {for (final p in pending) p.id};
   }
 
+  /// Creates the Android channel, or renames it in the app's language
+  /// (shown in the device's notification settings). Called before each
+  /// notification is shown or scheduled: Android drops a notification
+  /// whose channel does not exist ("No Channel found"), and
+  /// `AndroidNotificationChannelAction.update` never creates one.
+  /// Creating an existing channel keeps the user's own settings for it.
+  Future<void> _ensureChannel(NotificationChannelTexts channel) async {
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        _channelId,
+        channel.name,
+        description: channel.description,
+        importance: Importance.high,
+      ),
+    );
+  }
+
   NotificationDetails _details(NotificationChannelTexts channel) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
@@ -201,9 +218,8 @@ class LocalReminderNotifier implements ReminderNotifier {
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
-          // The channel's name and description follow the app language
-          // (shown in the device's notification settings).
-          channelAction: AndroidNotificationChannelAction.update,
+          // Default action (createIfNotExists): when an alarm fires, the
+          // plugin also creates the channel if it is missing.
         ),
         iOS: const DarwinNotificationDetails(),
       );
@@ -218,6 +234,7 @@ class LocalReminderNotifier implements ReminderNotifier {
     String? payload,
   }) async {
     if (!_ready) return false;
+    await _ensureChannel(channel);
     Future<void> zoned(AndroidScheduleMode mode) => _plugin.zonedSchedule(
       id: id,
       // The wall-clock time in the device's zone (09:00 stays 09:00 across
@@ -258,6 +275,7 @@ class LocalReminderNotifier implements ReminderNotifier {
     String? payload,
   }) async {
     if (!_ready) return;
+    await _ensureChannel(channel);
     await _plugin.show(
       id: id,
       title: texts.title,
