@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 
 import 'ai_service.dart';
@@ -103,10 +104,17 @@ Schema toFirebaseSchema(AiSchema schema) => switch (schema) {
 /// shown or logged, since it may echo request content.
 AiFailure mapFirebaseAiError(Object error) => switch (error) {
   SocketException() || http.ClientException() => AiFailure.network,
+  // The SDK gets the App Check and sign-in tokens before sending, without
+  // catching their errors (BUG-F7-01).
+  FirebaseException(:final plugin, :final code, :final message)
+      when plugin == 'firebase_app_check' || plugin == 'firebase_auth' =>
+    _tokenFailure(plugin, code, message ?? ''),
   QuotaExceeded() => AiFailure.quotaExceeded,
   // Firebase AI Logic is not enabled for the project, or the request was
   // rejected as not coming from this app (App Check / API key).
   ServiceApiNotEnabled() || InvalidApiKey() => AiFailure.notConfigured,
+  ServerException(:final message) when message.contains('App Check') =>
+    AiFailure.notConfigured,
   UnsupportedUserLocation() || ServerException() => AiFailure.unavailable,
   FirebaseAISdkException() => AiFailure.invalidResponse,
   // A plain FirebaseAIException is what the SDK throws for a blocked
@@ -116,3 +124,26 @@ AiFailure mapFirebaseAiError(Object error) => switch (error) {
   FirebaseAIException() => AiFailure.unavailable,
   _ => AiFailure.unknown,
 };
+
+/// Signs of a connection problem in a token error's message (the plugins
+/// report them with the code "unknown").
+final RegExp _networkProblem = RegExp(
+  r'unable to resolve host|unknownhost|network|timed? ?out|timeout|'
+  r'failed to connect|connection|unreachable|socket',
+  caseSensitive: false,
+);
+
+/// A failure to get the App Check or sign-in token before the request.
+AiFailure _tokenFailure(String plugin, String code, String message) {
+  if (code == 'network-request-failed' || _networkProblem.hasMatch(message)) {
+    return AiFailure.network;
+  }
+  if (plugin != 'firebase_app_check') return AiFailure.unknown;
+  // App Check limits repeated failed attempts for a while.
+  if (message.toLowerCase().contains('too many attempts')) {
+    return AiFailure.unavailable;
+  }
+  // The attestation (Play Integrity, or the debug token) was refused: this
+  // build is not set up for the AI service, and retrying does not help.
+  return AiFailure.notConfigured;
+}

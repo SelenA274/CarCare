@@ -279,6 +279,34 @@ void main() {
     expect(h.fileStore.uploadCalls, 1);
   });
 
+  // BUG-F7-01: what the user sees for the failures the fixed mapping gives.
+  for (final (failure, retry) in [
+    (AiFailure.network, true),
+    (AiFailure.notConfigured, false),
+  ]) {
+    testWidgets('BUG-F7-01: a ${failure.name} failure is never shown as a '
+        'success; retry ${retry ? 'is' : 'is not'} offered, manual entry '
+        'always', (tester) async {
+      final h = _Harness(consent: true);
+      h.scanning.ai.failure = failure;
+      await h.start(tester);
+      await _openScan(tester);
+      await _tap(tester, find.byKey(const Key('invoice.takePhoto')));
+
+      expect(
+        find.text(h.l10n.invoiceReadFailed(h.l10n.aiFailureMessage(failure))),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('invoice.retry')),
+        retry ? findsOneWidget : findsNothing,
+      );
+      expect(find.byKey(const Key('invoice.manualEntry')), findsOneWidget);
+      expect(find.byKey(const Key('invoice.confirmSave')), findsNothing);
+      expect(h.maintenance.records('u1', 'v1'), isEmpty);
+    });
+  }
+
   testWidgets('a periodic service from an invoice offers the next-service '
       'reminder, like the form (FR-036)', (tester) async {
     final h = _Harness(consent: true, answer: _answer(type: 'periodicService'));
