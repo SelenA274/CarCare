@@ -1,0 +1,4 @@
+# flutter test integration_test/gemini_app_check_rejection_test.dart -d emulator-5554, 2026-12-15, BEFORE the BUG-F7-01 fix. The emulator had no DNS at the time (see report §5.2), so the App Check token request never reached the server: this run shows the no-network path, not a server rejection. Unmodified lines.
+[app-check-rejection] sdk: FirebaseException · [firebase_app_check/unknown] Unable to resolve host "firebaseappcheck.googleapis.com": No address associated with hostname
+[app-check-rejection] app failure: unknown
+00:23 +1: All tests passed!

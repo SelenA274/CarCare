@@ -1,0 +1,109 @@
+# adb logcat -d -v time (emulator-5554), captured 2026-12-15; emulator clock is UTC (13:42 UTC = 15:42 local).
+# Filter: lines between 13:42:00 and 13:43:59 from tags flutter ([CarCare]) and Firestore. Lines are unmodified; App Check debug-token lines are excluded by this filter.
+12-15 13:42:31.322 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=End of stream or IOException, cause=null}.
+12-15 13:42:31.327 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:31.327 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:156)
+12-15 13:42:31.327 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:31.327 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:31.327 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:31.327 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:31.327 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:31.327 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:31.327 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:31.327 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:31.327 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:31.327 W/Firestore(29634): Caused by: android.system.GaiException: android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-15 13:42:31.327 W/Firestore(29634): 	at libcore.io.Linux.android_getaddrinfo(Native Method)
+12-15 13:42:31.327 W/Firestore(29634): 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:134)
+12-15 13:42:31.327 W/Firestore(29634): 	at libcore.io.BlockGuardOs.android_getaddrinfo(BlockGuardOs.java:222)
+12-15 13:42:31.327 W/Firestore(29634): 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:134)
+12-15 13:42:31.327 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:135)
+12-15 13:42:31.327 W/Firestore(29634): 	... 9 more
+12-15 13:42:31.327 W/Firestore(29634): }.
+12-15 13:42:32.451 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:32.451 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:124)
+12-15 13:42:32.451 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:32.451 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:32.451 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:32.451 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:32.451 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:32.451 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:32.451 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:32.451 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:32.451 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:32.451 W/Firestore(29634): }.
+12-15 13:42:33.438 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:33.438 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:124)
+12-15 13:42:33.438 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:33.438 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:33.438 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:33.438 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:33.438 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:33.438 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:33.438 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:33.438 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:33.438 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:33.438 W/Firestore(29634): }.
+12-15 13:42:35.421 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:35.421 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:156)
+12-15 13:42:35.421 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:35.421 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:35.421 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:35.421 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:35.421 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:35.421 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:35.421 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:35.421 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:35.421 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:35.421 W/Firestore(29634): Caused by: android.system.GaiException: android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-15 13:42:35.421 W/Firestore(29634): 	at libcore.io.Linux.android_getaddrinfo(Native Method)
+12-15 13:42:35.421 W/Firestore(29634): 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:134)
+12-15 13:42:35.421 W/Firestore(29634): 	at libcore.io.BlockGuardOs.android_getaddrinfo(BlockGuardOs.java:222)
+12-15 13:42:35.421 W/Firestore(29634): 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:134)
+12-15 13:42:35.421 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:135)
+12-15 13:42:35.421 W/Firestore(29634): 	... 9 more
+12-15 13:42:35.421 W/Firestore(29634): }.
+12-15 13:42:40.263 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:40.263 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:156)
+12-15 13:42:40.263 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:40.263 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:40.263 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:40.263 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:40.263 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:40.263 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:40.263 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:40.263 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:40.263 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:40.263 W/Firestore(29634): Caused by: android.system.GaiException: android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-15 13:42:40.263 W/Firestore(29634): 	at libcore.io.Linux.android_getaddrinfo(Native Method)
+12-15 13:42:40.263 W/Firestore(29634): 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:134)
+12-15 13:42:40.263 W/Firestore(29634): 	at libcore.io.BlockGuardOs.android_getaddrinfo(BlockGuardOs.java:222)
+12-15 13:42:40.263 W/Firestore(29634): 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:134)
+12-15 13:42:40.263 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:135)
+12-15 13:42:40.263 W/Firestore(29634): 	... 9 more
+12-15 13:42:40.263 W/Firestore(29634): }.
+12-15 13:42:41.728 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:41.728 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:124)
+12-15 13:42:41.728 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:41.728 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:41.728 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:41.728 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:41.728 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:41.728 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:41.728 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:41.728 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:41.728 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:41.728 W/Firestore(29634): }.
+12-15 13:42:41.730 W/Firestore(29634): (27.2.0) [WatchStream]: (cec2ec5) Stream closed with status: Status{code=UNAVAILABLE, description=Unable to resolve host firestore.googleapis.com, cause=java.net.UnknownHostException: Unable to resolve host "firestore.googleapis.com": No address associated with hostname
+12-15 13:42:41.730 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:124)
+12-15 13:42:41.730 W/Firestore(29634): 	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:103)
+12-15 13:42:41.730 W/Firestore(29634): 	at java.net.InetAddress.getAllByName(InetAddress.java:1152)
+12-15 13:42:41.730 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$JdkAddressResolver.resolveAddress(DnsNameResolver.java:600)
+12-15 13:42:41.730 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.resolveAddresses(DnsNameResolver.java:213)
+12-15 13:42:41.730 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver.doResolve(DnsNameResolver.java:267)
+12-15 13:42:41.730 W/Firestore(29634): 	at io.grpc.internal.DnsNameResolver$Resolve.run(DnsNameResolver.java:302)
+12-15 13:42:41.730 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 13:42:41.730 W/Firestore(29634): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 13:42:41.730 W/Firestore(29634): 	at java.lang.Thread.run(Thread.java:1572)
+12-15 13:42:41.730 W/Firestore(29634): }.
+12-15 13:42:41.956 I/flutter (29634): [CarCare][consent] read failed: unavailable
