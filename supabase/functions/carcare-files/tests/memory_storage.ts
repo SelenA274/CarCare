@@ -2,10 +2,10 @@
 // index.ts. Test-only.
 
 import { StorageError } from "../handler.ts";
-import type { FileStorage } from "../handler.ts";
+import type { Bytes, FileStorage } from "../handler.ts";
 
 export class MemoryStorage implements FileStorage {
-  readonly objects = new Map<string, { bytes: Uint8Array; contentType: string }>();
+  readonly objects = new Map<string, { bytes: Bytes; contentType: string }>();
   /** When set, the next operation fails with this error. */
   failNext: Error | null = null;
   /** Milliseconds each upload waits before storing (to interleave requests). */
@@ -17,7 +17,7 @@ export class MemoryStorage implements FileStorage {
     if (failure) throw failure;
   }
 
-  async upload(path: string, bytes: Uint8Array, contentType: string) {
+  async upload(path: string, bytes: Bytes, contentType: string) {
     this.#maybeFail();
     if (this.uploadDelayMs > 0) {
       await new Promise((r) => setTimeout(r, this.uploadDelayMs));

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 
 import { FirebaseTokenVerifier } from "../firebase_token.ts";
 import {
+  type Bytes,
   handleRequest,
   isOwnFilePath,
   isOwnVehicleFolder,
@@ -76,7 +77,7 @@ function call(
   });
 }
 
-const upload = (path: string, bytes: Uint8Array, token = tokenA) =>
+const upload = (path: string, bytes: Bytes, token = tokenA) =>
   call("upload", { token, query: { path }, body: bytes });
 const download = (path: string, token = tokenA) =>
   call("download", { token, method: "GET", query: { path } });
