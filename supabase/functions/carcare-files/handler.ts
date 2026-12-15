@@ -38,6 +38,14 @@ export const STALE_RESERVATION_SECONDS = 15 * 60;
 
 export type FileType = "jpg" | "png" | "pdf";
 
+/**
+ * File bytes backed by a plain ArrayBuffer (never a SharedArrayBuffer), as
+ * Response and Request bodies require. `Uint8Array<ArrayBuffer>` in
+ * TypeScript >= 5.7 (Deno 2.2+); plain `Uint8Array` before (the Deno 2.1
+ * line of Supabase Edge Runtime). Written this way so both type-check.
+ */
+export type Bytes = ReturnType<Uint8Array["slice"]>;
+
 export const CONTENT_TYPES: Record<FileType, string> = {
   jpg: "image/jpeg",
   png: "image/png",
@@ -47,9 +55,9 @@ export const CONTENT_TYPES: Record<FileType, string> = {
 /** Storage operations used by the function (Supabase Storage in index.ts). */
 export interface FileStorage {
   /** Fails with StorageError("conflict") if the object exists. */
-  upload(path: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  upload(path: string, bytes: Bytes, contentType: string): Promise<void>;
   /** Fails with StorageError("notFound") if the object does not exist. */
-  download(path: string): Promise<Uint8Array>;
+  download(path: string): Promise<Bytes>;
   /** Removes the objects; missing objects are ignored. */
   remove(paths: string[]): Promise<void>;
   /** Whether the object exists. */
@@ -167,7 +175,7 @@ const error = (status: number, code: string) => json(status, { error: code });
 async function readLimited(
   request: Request,
   limit: number,
-): Promise<Uint8Array | null> {
+): Promise<Bytes | null> {
   const declared = request.headers.get("content-length");
   if (declared !== null && Number(declared) > limit) return null;
   if (!request.body) return new Uint8Array(0);

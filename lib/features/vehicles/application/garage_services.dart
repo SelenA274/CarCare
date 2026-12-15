@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../../shared/files/attachment_picker.dart';
 import '../../../shared/files/file_opener.dart';
 import '../../../shared/files/file_store.dart';
+import '../../account/application/account_deletion.dart';
 import '../../assistant/domain/assistant.dart';
 import '../../expenses/domain/expense_repository.dart';
 import '../../fuel/domain/fuel_repository.dart';
@@ -30,6 +31,7 @@ class GarageServices {
     this.invoiceScanning,
     this.assistant,
     this.notifications,
+    this.userRecord,
   }) : images = VehicleImageLoader(fileStore);
 
   final VehicleRepository repository;
@@ -67,6 +69,10 @@ class GarageServices {
   /// The device's reminder notifications (REM-FR-03). `null` when this
   /// build has none (tests): reminders are then shown in the app only.
   final ReminderNotifier? notifications;
+
+  /// The user's own record, deleted with the account (FR-005). Without it
+  /// account deletion is not offered.
+  final UserRecordStore? userRecord;
 
   /// `null` when file storage is not configured in this build: images are
   /// then not offered, and no upload is ever reported as successful.

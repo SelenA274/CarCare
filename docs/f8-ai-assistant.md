@@ -1,8 +1,10 @@
 # F8 – AI Assistant and History Analysis (AI)
 
-Status: **implemented and tested locally (emulators, simulated AI)**, 14/12/2026.
-Not yet run against a real Gemini model; it uses the same Firebase AI
-Logic setup as F7 (`docs/f7-invoice-scanning.md` §6).
+Status: **implemented; AI enabled in `carcare-f449a`** (15/12/2026). The
+flow is tested locally with simulated AI (14/12/2026). The real Gemini
+path (same Firebase AI Logic setup as F7, `docs/f7-invoice-scanning.md`
+§6) is verified by one synthetic request only; assistant answers and
+history analysis from the real model have not been checked yet (§4).
 
 Source: `docs/CarCare_PRD_AIAssistant_v1.0.docx` (AI-FR-01 … 10), master PRD
 v1.1 (FR-025, FR-026, FR-031, US-07, US-10, SCR-10, W-10, §10, §11, OQ-16).
@@ -61,7 +63,7 @@ per minute shared by all AI features, no content in logs),
 | D3 | "Limited" below 3 records | PRD: few data = limited conclusion; the threshold is a proposal |
 | D4 | The basis is computed by the app, not taken from the model | It is always correct (AI-FR-06, NFR-13) |
 | D5 | At most 60 maintenance records and 120 other costs (newest), descriptions ≤ 200 characters | Request size and free-tier limits |
-| D6 | The assistant is hidden when the build has no AI (production today) | Same as F7 |
+| D6 | The assistant is hidden when the build has no AI (`aiModel: ''`); shown since AI was enabled on 15/12/2026 | Same as F7 |
 | D7 | Only active vehicles can be chosen | Archived vehicles are read-only history; can be added if wanted |
 | D8 | Cost totals (overall, per year, per recent 24 months, per category) are computed by the app in agorot from the whole cost ledger and sent as `totals`; the model must quote them and never calculate amounts | In QA, Gemini added 2026 maintenance up to ₪3,895.30 instead of ₪3,795.30. A figure that is not in `totals` (e.g. an average) is answered as "not available" |
 | D9 | A question bubble takes the direction of its own text (first strong letter, like HTML `dir="auto"`) | An English question in the Hebrew UI showed its "?" at the wrong end |
@@ -74,8 +76,10 @@ per minute shared by all AI features, no content in logs),
 | Widget – full flow, states, HE/RTL, small phone, 2× text, a11y | `test/features/assistant/assistant_flow_test.dart` | 10 passed |
 | Shared AI (boolean schema) | `test/shared/ai_test.dart` | 12 passed |
 | Whole suite | `flutter test` | 716 passed |
+| **Real Gemini** (opt-in, real project), 15/12/2026 | `integration_test/gemini_smoke_test.dart` | 1 passed on an Android emulator: one synthetic text request (`AiPurpose.assistant`), `gemini-3.5-flash-lite` |
 
-No rules change: nothing is stored.
+All rows except "Real Gemini" use simulated AI or fakes. No rules change:
+nothing is stored.
 
 Local manual run: `USE_AI_SIMULATOR=true` (see `docs/environments.md`). The
 simulator answers from the request: general vs vehicle answers, safety
@@ -84,7 +88,10 @@ typical amount.
 
 ## 4. Still needed / limitations
 
-- Real Gemini not verified (needs AI Logic and App Check, F7 §6).
+- Real Gemini reachable (one synthetic request, 15/12/2026), but the
+  assistant screen and history analysis have not been run against it on a
+  device. App Check is enforced for Firebase AI Logic (15/12/2026, F7 §6),
+  and F7 Test 01 passed with it on (F7 §5.1).
 - AI-NFR-05: the 20-question check of real answers (incl. questions
   without data) needs the real model.
 - Prompts are in English with "answer in Hebrew/English"; Hebrew answer

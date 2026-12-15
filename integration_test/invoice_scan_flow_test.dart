@@ -8,7 +8,7 @@
 // (it deletes all emulator data; installs, then uninstalls the app):
 //   firebase emulators:exec --config firebase.isolated.json \
 //     --project carcare-f449a --only auth,firestore \
-//     "flutter test integration_test/invoice_scan_flow_test.dart --flavor prod -d <android-emulator-id>"
+//     "flutter test integration_test/invoice_scan_flow_test.dart -d <android-emulator-id>"
 //
 // Traceability: MNT US03 AC4 (original invoice from the record),
 // INV-AC-04/06/07 (record linked to the invoice, consent

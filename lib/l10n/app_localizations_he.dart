@@ -153,6 +153,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String languageTooltip(String language) {
+    return 'שפה: $language';
+  }
+
+  @override
+  String get languageHebrew => 'עברית';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get accountMenuTooltip => 'חשבון';
 
   @override
@@ -308,7 +319,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get vehicleYearRequired => 'יש להזין שנת ייצור';
 
   @override
-  String get vehicleYearInvalid => 'יש להזין שנה בת 4 ספרות';
+  String get vehicleYearInvalid => 'יש להזין שנה מ-1900 ועד השנה הבאה';
 
   @override
   String get vehicleOdometerInvalid => 'יש להזין מספר שלם';
@@ -1661,4 +1672,96 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get remindersDebugClear => 'בדיקה: הסרת התראות הבדיקה';
+
+  @override
+  String get accountSettingsMenuItem => 'הגדרות חשבון';
+
+  @override
+  String get accountSettingsTitle => 'הגדרות חשבון';
+
+  @override
+  String get accountProfileSection => 'פרופיל';
+
+  @override
+  String get accountEmailLabel => 'דוא״ל';
+
+  @override
+  String get accountDisplayNameLabel => 'שם תצוגה';
+
+  @override
+  String get accountDisplayNameHint => 'איך האפליקציה תפנה אליך';
+
+  @override
+  String get accountDisplayNameTooLong => 'עד 50 תווים';
+
+  @override
+  String get accountDisplayNameSave => 'שמירת השם';
+
+  @override
+  String get accountDisplayNameSaved => 'השם נשמר';
+
+  @override
+  String get accountDisplayNameSaveFailed =>
+      'השם לא נשמר. כדאי לבדוק את החיבור ולנסות שוב.';
+
+  @override
+  String get accountPreferencesSection => 'העדפות';
+
+  @override
+  String get accountLanguageLabel => 'שפה';
+
+  @override
+  String get accountNotificationsLabel => 'התראות';
+
+  @override
+  String get accountNotificationsGranted => 'מותרות';
+
+  @override
+  String get accountNotificationsNotRequested => 'טרם התבקשה הרשאה';
+
+  @override
+  String get accountNotificationsDenied =>
+      'חסומות: התזכורות יוצגו רק באפליקציה';
+
+  @override
+  String get accountNotificationsUnavailable => 'לא זמינות במכשיר זה';
+
+  @override
+  String get accountNotificationsOpenSettings => 'פתיחת ההגדרות';
+
+  @override
+  String get accountDangerSection => 'מחיקת חשבון';
+
+  @override
+  String get accountDeleteButton => 'מחיקת החשבון';
+
+  @override
+  String get accountDeleteTitle => 'למחוק את החשבון לצמיתות?';
+
+  @override
+  String get accountDeleteBody =>
+      'החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.';
+
+  @override
+  String get accountDeletePasswordLabel => 'סיסמה';
+
+  @override
+  String get accountDeleteConfirm => 'מחיקה לצמיתות';
+
+  @override
+  String get accountDeleteCancel => 'ביטול';
+
+  @override
+  String get accountDeleteWrongPassword => 'הסיסמה שגויה. דבר לא נמחק.';
+
+  @override
+  String get accountDeleteNetwork =>
+      'אין חיבור. החשבון לא נמחק, אך ייתכן שחלק מהנתונים כבר נמחקו. כדאי לבדוק את החיבור ולנסות שוב.';
+
+  @override
+  String get accountDeleteFailed =>
+      'לא ניתן היה למחוק את החשבון. ייתכן שחלק מהנתונים כבר נמחקו. כדאי לנסות שוב מאוחר יותר.';
+
+  @override
+  String get accountDeleted => 'החשבון וכל הנתונים שלו נמחקו.';
 }

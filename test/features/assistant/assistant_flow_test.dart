@@ -354,6 +354,25 @@ void main() {
     expect(directionOf(tester, '2026?'), TextDirection.rtl);
   });
 
+  testWidgets('an answer in another language than the UI keeps its own '
+      'direction', (tester) async {
+    final h = _Harness(withVehicle: false);
+    h.ai.response = _answer('Rotate the tyres every 10,000 km.');
+    await h.start(tester, locale: _he);
+    await _open(tester);
+    await _ask(tester, 'How often should I rotate my tyres?');
+    SelectableText answer(String text) => tester.widget<SelectableText>(
+      find.widgetWithText(SelectableText, text),
+    );
+    expect(
+      answer('Rotate the tyres every 10,000 km.').textDirection,
+      TextDirection.ltr,
+    );
+    h.ai.response = _answer('כל 10,000 ק"מ.');
+    await _ask(tester, 'כל כמה זמן?');
+    expect(answer('כל 10,000 ק"מ.').textDirection, TextDirection.rtl);
+  });
+
   testWidgets('a Hebrew question keeps RTL in the English UI', (tester) async {
     await _Harness(withVehicle: false).start(tester);
     await _open(tester);

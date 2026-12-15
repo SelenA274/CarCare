@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../app/appearance/language_button.dart';
 import '../../../app/appearance/theme_mode_button.dart';
 import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -231,8 +232,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             icon: const Icon(Icons.garage_outlined),
             onPressed: _openList,
           ),
+          const LanguageButton(),
           const ThemeModeButton(),
-          AccountMenuButton(repository: widget.authRepository),
+          AccountMenuButton(
+            repository: widget.authRepository,
+            services: widget.services,
+            ownerId: widget.ownerId,
+          ),
           const SizedBox(width: AppSpacing.sm),
         ],
       ),

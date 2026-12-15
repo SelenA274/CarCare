@@ -62,6 +62,44 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  AccountProfile? currentProfile() {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    return AccountProfile(email: user.email, displayName: user.displayName);
+  }
+
+  @override
+  Future<void> updateDisplayName(String displayName) =>
+      _run(AuthOperation.account, () async {
+        final user = _requireUser();
+        await user.updateDisplayName(displayName.trim());
+        await user.reload();
+      });
+
+  @override
+  Future<void> reauthenticate({required String password}) =>
+      _run(AuthOperation.signIn, () async {
+        final user = _requireUser();
+        final email = user.email;
+        if (email == null) {
+          throw const AuthException(AuthFailure.unknown);
+        }
+        await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: email, password: password),
+        );
+      });
+
+  @override
+  Future<void> deleteAccount() =>
+      _run(AuthOperation.account, () => _requireUser().delete());
+
+  User _requireUser() {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException(AuthFailure.unknown);
+    return user;
+  }
+
   Future<void> _run(
     AuthOperation operation,
     Future<void> Function() action,

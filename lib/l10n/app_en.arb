@@ -43,6 +43,9 @@
   "appearanceLight": "Light",
   "appearanceDark": "Dark",
   "appearanceTooltip": "Appearance: {mode}",
+  "languageTooltip": "Language: {language}",
+  "languageHebrew": "עברית",
+  "languageEnglish": "English",
   "accountMenuTooltip": "Account",
   "signOutMenuItem": "Sign out",
   "signOutDialogTitle": "Sign out?",
@@ -113,7 +116,7 @@
   "vehicleMakeRequired": "Enter the make",
   "vehicleModelRequired": "Enter the model",
   "vehicleYearRequired": "Enter the year",
-  "vehicleYearInvalid": "Enter a 4-digit year",
+  "vehicleYearInvalid": "Enter a year from 1900 to next year",
   "vehicleOdometerInvalid": "Enter a whole number",
   "vehicleOdometerNegative": "Mileage can't be negative",
   "vehicleSaveFailed": "The vehicle wasn't saved. {reason} What you entered is still in the form.",
@@ -551,5 +554,121 @@
   "exactAlarmsBanner": "Reminders may arrive up to an hour late. To get them exactly at 09:00, allow alarms and reminders.",
   "exactAlarmsAllow": "Allow exact timing",
   "remindersDebugTapTest": "Test: notification that opens a reminder, in a minute",
-  "remindersDebugClear": "Test: remove test notifications"
+  "remindersDebugClear": "Test: remove test notifications",
+  "accountSettingsMenuItem": "Account settings",
+  "@accountSettingsMenuItem": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountSettingsTitle": "Account settings",
+  "@accountSettingsTitle": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountProfileSection": "Profile",
+  "@accountProfileSection": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountEmailLabel": "Email",
+  "@accountEmailLabel": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDisplayNameLabel": "Display name",
+  "@accountDisplayNameLabel": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDisplayNameHint": "How the app addresses you",
+  "@accountDisplayNameHint": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDisplayNameTooLong": "Use up to 50 characters",
+  "@accountDisplayNameTooLong": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDisplayNameSave": "Save name",
+  "@accountDisplayNameSave": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDisplayNameSaved": "Name saved",
+  "@accountDisplayNameSaved": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDisplayNameSaveFailed": "The name was not saved. Check the connection and try again.",
+  "@accountDisplayNameSaveFailed": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountPreferencesSection": "Preferences",
+  "@accountPreferencesSection": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountLanguageLabel": "Language",
+  "@accountLanguageLabel": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountNotificationsLabel": "Notifications",
+  "@accountNotificationsLabel": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountNotificationsGranted": "Allowed",
+  "@accountNotificationsGranted": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountNotificationsNotRequested": "Not requested yet",
+  "@accountNotificationsNotRequested": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountNotificationsDenied": "Blocked: reminders appear only in the app",
+  "@accountNotificationsDenied": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountNotificationsUnavailable": "Not available on this device",
+  "@accountNotificationsUnavailable": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountNotificationsOpenSettings": "Open settings",
+  "@accountNotificationsOpenSettings": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDangerSection": "Delete account",
+  "@accountDangerSection": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteButton": "Delete account",
+  "@accountDeleteButton": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteTitle": "Delete your account permanently?",
+  "@accountDeleteTitle": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteBody": "Your account and all its data will be deleted immediately and permanently: every vehicle (active and archived) with its maintenance records, refuels, expenses, reminders, invoices, images and files, and your settings. This cannot be undone. Backups are deleted according to the cloud provider's policy.\n\nEnter your password to confirm.",
+  "@accountDeleteBody": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeletePasswordLabel": "Password",
+  "@accountDeletePasswordLabel": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteConfirm": "Delete permanently",
+  "@accountDeleteConfirm": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteCancel": "Cancel",
+  "@accountDeleteCancel": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteWrongPassword": "Wrong password. Nothing was deleted.",
+  "@accountDeleteWrongPassword": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteNetwork": "No connection. The account was not deleted, but some data may already be deleted. Check the connection and try again.",
+  "@accountDeleteNetwork": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleteFailed": "The account could not be deleted. Some data may already be deleted. Try again later.",
+  "@accountDeleteFailed": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  },
+  "accountDeleted": "Your account and all its data were deleted.",
+  "@accountDeleted": {
+    "description": "Account settings (SCR-13, FR-004/FR-005)."
+  }
 }

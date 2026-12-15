@@ -10,6 +10,7 @@ import 'package:car_care/shared/ai/guarded_ai_service.dart';
 import 'package:car_care/shared/ai/simulated_ai_service.dart';
 import 'package:car_care/shared/presentation/ai_messages.dart';
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -43,7 +44,11 @@ void main() {
       await expectLater(
         ai.generate(_request(timeout: const Duration(milliseconds: 20))),
         throwsA(
-          isA<AiException>().having((e) => e.failure, 'failure', AiFailure.timeout),
+          isA<AiException>().having(
+            (e) => e.failure,
+            'failure',
+            AiFailure.timeout,
+          ),
         ),
       );
     });
@@ -67,7 +72,11 @@ void main() {
       await expectLater(
         ai.generate(_request()),
         throwsA(
-          isA<AiException>().having((e) => e.failure, 'failure', AiFailure.unknown),
+          isA<AiException>().having(
+            (e) => e.failure,
+            'failure',
+            AiFailure.unknown,
+          ),
         ),
       );
     });
@@ -138,10 +147,7 @@ void main() {
 
   group('mapFirebaseAiError', () {
     test('maps provider errors to provider-independent failures', () {
-      expect(
-        mapFirebaseAiError(const SocketException('x')),
-        AiFailure.network,
-      );
+      expect(mapFirebaseAiError(const SocketException('x')), AiFailure.network);
       expect(mapFirebaseAiError(http.ClientException('x')), AiFailure.network);
       expect(mapFirebaseAiError(QuotaExceeded('x')), AiFailure.quotaExceeded);
       expect(
@@ -167,6 +173,81 @@ void main() {
         AiFailure.invalidResponse,
       );
       expect(mapFirebaseAiError(StateError('x')), AiFailure.unknown);
+    });
+
+    // BUG-F7-01 (docs/f7-invoice-scanning.md §5.2): firebase_ai fetches the
+    // App Check and Auth tokens before the request without catching their
+    // errors, so they arrive as plain FirebaseExceptions. Seen on the
+    // emulator without DNS: reported as "unknown" instead of "no
+    // connection" (INV-FR-10).
+    test('BUG-F7-01: a token fetch without network is a network failure', () {
+      expect(
+        mapFirebaseAiError(
+          FirebaseException(
+            plugin: 'firebase_app_check',
+            code: 'unknown',
+            message:
+                'Unable to resolve host "firebaseappcheck.googleapis.com": '
+                'No address associated with hostname',
+          ),
+        ),
+        AiFailure.network,
+      );
+      expect(
+        mapFirebaseAiError(
+          FirebaseAuthException(code: 'network-request-failed'),
+        ),
+        AiFailure.network,
+      );
+      expect(
+        mapFirebaseAiError(
+          FirebaseException(
+            plugin: 'firebase_app_check',
+            code: 'unknown',
+            message: 'java.net.SocketTimeoutException: timeout',
+          ),
+        ),
+        AiFailure.network,
+      );
+    });
+
+    test('BUG-F7-01: App Check rejecting the app is "not set up" (no retry); '
+        'App Check throttling is "unavailable"', () {
+      for (final message in [
+        'Error returned from API. code: 403 body: App attestation failed.',
+        'The debug token is invalid.',
+      ]) {
+        final failure = mapFirebaseAiError(
+          FirebaseException(
+            plugin: 'firebase_app_check',
+            code: 'unknown',
+            message: message,
+          ),
+        );
+        expect(failure, AiFailure.notConfigured, reason: message);
+        expect(AiException(failure).isRetryable, isFalse);
+      }
+      expect(
+        mapFirebaseAiError(
+          ServerException('Firebase App Check token is invalid.'),
+        ),
+        AiFailure.notConfigured,
+      );
+      expect(
+        mapFirebaseAiError(
+          FirebaseException(
+            plugin: 'firebase_app_check',
+            code: 'unknown',
+            message: 'Too many attempts.',
+          ),
+        ),
+        AiFailure.unavailable,
+      );
+      // Other sign-in problems stay unknown.
+      expect(
+        mapFirebaseAiError(FirebaseAuthException(code: 'user-token-expired')),
+        AiFailure.unknown,
+      );
     });
   });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/appearance/language_button.dart';
 import '../../../../app/appearance/theme_mode_button.dart';
 import '../../../../app/theme_tokens.dart';
 import '../../../../shared/brand/car_care_logo.dart';
@@ -193,6 +194,7 @@ class _Hero extends StatelessWidget {
                         children: [
                           ?leading,
                           const Spacer(),
+                          LanguageButton(color: tokens.heroForeground),
                           ThemeModeButton(color: tokens.heroForeground),
                         ],
                       ),

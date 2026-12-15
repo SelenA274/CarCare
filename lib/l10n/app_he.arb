@@ -182,6 +182,23 @@
       }
     }
   },
+  "languageTooltip": "שפה: {language}",
+  "@languageTooltip": {
+    "description": "Tooltip and screen-reader label of the language button; names the current language.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageHebrew": "עברית",
+  "@languageHebrew": {
+    "description": "Language option; always the language's own name"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language option; always the language's own name"
+  },
   "accountMenuTooltip": "חשבון",
   "@accountMenuTooltip": {
     "description": "Tooltip / screen-reader label of the account menu in the SCR-02 app bar."
@@ -393,9 +410,9 @@
   "@vehicleYearRequired": {
     "description": "Validation: year missing (GAR-AC-03)."
   },
-  "vehicleYearInvalid": "יש להזין שנה בת 4 ספרות",
+  "vehicleYearInvalid": "יש להזין שנה מ-1900 ועד השנה הבאה",
   "@vehicleYearInvalid": {
-    "description": "Validation: year is not a 4-digit number."
+    "description": "Validation: year is not a 4-digit number from 1900 to next year."
   },
   "vehicleOdometerInvalid": "יש להזין מספר שלם",
   "@vehicleOdometerInvalid": {
@@ -2165,5 +2182,34 @@
   "remindersDebugClear": "בדיקה: הסרת התראות הבדיקה",
   "@remindersDebugClear": {
     "description": "Debug menu (D9): removes test notifications"
-  }
+  },
+  "accountSettingsMenuItem": "הגדרות חשבון",
+  "accountSettingsTitle": "הגדרות חשבון",
+  "accountProfileSection": "פרופיל",
+  "accountEmailLabel": "דוא״ל",
+  "accountDisplayNameLabel": "שם תצוגה",
+  "accountDisplayNameHint": "איך האפליקציה תפנה אליך",
+  "accountDisplayNameTooLong": "עד 50 תווים",
+  "accountDisplayNameSave": "שמירת השם",
+  "accountDisplayNameSaved": "השם נשמר",
+  "accountDisplayNameSaveFailed": "השם לא נשמר. כדאי לבדוק את החיבור ולנסות שוב.",
+  "accountPreferencesSection": "העדפות",
+  "accountLanguageLabel": "שפה",
+  "accountNotificationsLabel": "התראות",
+  "accountNotificationsGranted": "מותרות",
+  "accountNotificationsNotRequested": "טרם התבקשה הרשאה",
+  "accountNotificationsDenied": "חסומות: התזכורות יוצגו רק באפליקציה",
+  "accountNotificationsUnavailable": "לא זמינות במכשיר זה",
+  "accountNotificationsOpenSettings": "פתיחת ההגדרות",
+  "accountDangerSection": "מחיקת חשבון",
+  "accountDeleteButton": "מחיקת החשבון",
+  "accountDeleteTitle": "למחוק את החשבון לצמיתות?",
+  "accountDeleteBody": "החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.",
+  "accountDeletePasswordLabel": "סיסמה",
+  "accountDeleteConfirm": "מחיקה לצמיתות",
+  "accountDeleteCancel": "ביטול",
+  "accountDeleteWrongPassword": "הסיסמה שגויה. דבר לא נמחק.",
+  "accountDeleteNetwork": "אין חיבור. החשבון לא נמחק, אך ייתכן שחלק מהנתונים כבר נמחקו. כדאי לבדוק את החיבור ולנסות שוב.",
+  "accountDeleteFailed": "לא ניתן היה למחוק את החשבון. ייתכן שחלק מהנתונים כבר נמחקו. כדאי לנסות שוב מאוחר יותר.",
+  "accountDeleted": "החשבון וכל הנתונים שלו נמחקו."
 }

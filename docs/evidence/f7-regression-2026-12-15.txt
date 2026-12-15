@@ -1,0 +1,10 @@
+# Regression runs, 2026-12-15 (unmodified summary lines of each run's output).
+## flutter test (baseline, before any change in this task)
++846: All tests passed!
+## flutter test (after the BUG-F7-01 fix and the new tests)
++880: All tests passed!
+## firebase emulators:exec --config firebase.isolated.json --project demo-carcare-isolated --only firestore "flutter test test_emulator"
++84: All tests passed!
+## firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test/invoice_scan_flow_test.dart -d emulator-5554" (local emulators only)
+00:00 +0: scan, consent, review and confirm create one record "from invoice" and approve the invoice
+00:19 +1: All tests passed!

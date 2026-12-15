@@ -478,6 +478,40 @@ void main() {
       expect(maintenance.records('u1', 'v1'), hasLength(1));
     });
 
+    test('NFR-09: a double tap on "Confirm and save" sends one save and '
+        'creates one record', () async {
+      final c = create(consent: true);
+      await c.pick(InvoiceSource.camera);
+      final first = c.confirm(details);
+      final second = c.confirm(details); // while the first is running
+      expect(await second, isFalse);
+      expect(await first, isTrue);
+      expect(scanning.invoices.approveCalls, 1);
+      expect(maintenance.records('u1', 'v1'), hasLength(1));
+    });
+
+    test(
+      'recording the invoice failed after the upload: the retry does not '
+      'upload again and nothing reaches the AI before it is recorded',
+      () async {
+        final c = create(consent: true);
+        scanning.invoices.createFailure = DataFailure.network;
+        await c.pick(InvoiceSource.camera);
+        expect(c.step, InvoiceScanStep.processing);
+        expect(c.dataFailure, DataFailure.network);
+        expect(c.aiFailure, isNull);
+        expect(scanning.ai.requests, isEmpty);
+        expect(files.uploadCalls, 1);
+
+        scanning.invoices.createFailure = null;
+        await c.retry();
+        expect(c.step, InvoiceScanStep.review);
+        expect(files.uploadCalls, 1);
+        expect(scanning.invoices.invoices, hasLength(1));
+        expect(scanning.ai.requests, hasLength(1));
+      },
+    );
+
     test('INV-FR-10: an AI failure offers retry; the retry does not upload '
         'or record the invoice again', () async {
       final c = create(consent: true);

@@ -1,0 +1,6 @@
+# adb logcat -d -v time (emulator-5554), captured 2026-12-15; emulator clock is UTC. Process 29634 is the app process that ran Test 01 (see f7-test01-logcat-consent-network-error.txt).
+# Filter: I/flutter lines of process 29634 containing [CarCare]. Lines are unmodified. The SDK's own debug-token lines are not included.
+12-15 13:25:54.183 I/flutter (29634): [CarCare][env] App Check active · debug provider, token from local configuration
+12-15 13:25:54.188 I/flutter (29634): [CarCare][env] CarCare · Firebase project carcare-f449a · auth server · data server · files configured · ai gemini-3.5-flash-lite
+12-15 13:40:43.231 I/flutter (29634): [CarCare][auth] signIn failed: code=invalid-credential message=The supplied auth credential is incorrect, malformed or has expired.
+12-15 13:42:41.956 I/flutter (29634): [CarCare][consent] read failed: unavailable

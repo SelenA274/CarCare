@@ -31,6 +31,21 @@ void main() {
       }
     });
 
+    // BUG-QA-01 (QA 15/12/2026): year 3000 was accepted and stored.
+    test('year is from 1900 to next year', () {
+      final today = DateTime(2026, 12, 15);
+      for (final ok in ['1900', '2026', '2027']) {
+        expect(VehicleValidators.year(ok, today: today), isNull, reason: ok);
+      }
+      for (final bad in ['1899', '1000', '2028', '3000', '9999']) {
+        expect(
+          VehicleValidators.year(bad, today: today),
+          VehicleFieldError.yearInvalid,
+          reason: bad,
+        );
+      }
+    });
+
     test('odometer is optional, whole and never negative (GAR-AC-05)', () {
       expect(VehicleValidators.odometer(''), isNull);
       expect(VehicleValidators.odometer('0'), isNull);

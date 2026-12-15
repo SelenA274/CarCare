@@ -292,6 +292,34 @@ void main() {
         expect(instruction, contains('Never add, subtract'));
       }
     });
+
+    // BUG-QA-02 (QA 15/12/2026): a real Hebrew analysis contained "太郎"
+    // and Arabic letters inside a Hebrew word; answers showed raw dates
+    // ("2026-12-10") and amounts ("850.0 ILS").
+    test('both are told the script and the date and amount formats', () {
+      for (final instruction in [
+        AiCarAssistant.assistantInstruction('he'),
+        AiCarAssistant.analysisInstruction('he'),
+        AiCarAssistant.assistantInstruction('en'),
+        AiCarAssistant.analysisInstruction('en'),
+      ]) {
+        expect(
+          instruction,
+          contains('Never mix in letters of another alphabet'),
+        );
+        expect(instruction, contains('Arabic letters for Arabic'));
+        expect(instruction, contains('₪2,500'));
+        expect(instruction, contains('never as raw dates'));
+      }
+    });
+
+    // BUG-QA-03: "2026 ?" in the Hebrew UI, after an English exchange, was
+    // answered in English.
+    test('a question without a language gets the app language, whatever '
+        'the earlier messages use', () {
+      final he = AiCarAssistant.assistantInstruction('he');
+      expect(he, contains('write in Hebrew, even when earlier messages'));
+    });
   });
 
   group('AssistantParser', () {
@@ -373,9 +401,21 @@ void main() {
         final request = ai.requests.single;
         expect(request.purpose, AiPurpose.assistant);
         expect(request.responseSchema, AiCarAssistant.answerSchema);
+        // The answer follows the question's language; the app language
+        // (Hebrew here) is only the fallback.
         expect(
           request.systemInstruction,
-          contains('Write every text in Hebrew.'),
+          contains('same language as the user\'s latest question'),
+        );
+        expect(
+          request.systemInstruction,
+          contains(
+            'cannot be told (for example only numbers), write in Hebrew,',
+          ),
+        );
+        expect(
+          request.systemInstruction,
+          isNot(contains('Write every text in Hebrew.')),
         );
         expect(
           request.systemInstruction,
@@ -410,7 +450,9 @@ void main() {
       expect(last, contains('"make":"Toyota"'));
       expect(
         ai.requests.single.systemInstruction,
-        contains('Write every text in English.'),
+        contains(
+          'cannot be told (for example only numbers), write in English,',
+        ),
       );
     });
 
@@ -437,6 +479,162 @@ void main() {
         request.systemInstruction,
         contains('never orders or a diagnosis'),
       );
+    });
+
+    test('BUG-QA-03: a question without words names the app language next '
+        'to it, even after English messages', () async {
+      final ai = FakeAiService(response: _answerJson('OK'));
+      final assistant = AiCarAssistant(ai);
+      const history = [
+        AssistantExchange(question: 'Fuel in November?', answer: '₪420'),
+      ];
+      String lastTurn() =>
+          (ai.requests.last.turns.last.parts.single as AiTextPart).text;
+
+      await assistant.ask(
+        question: '2026 ?',
+        history: history,
+        vehicle: null,
+        languageCode: 'he',
+      );
+      expect(
+        lastTurn(),
+        endsWith('The question has no words: write the answer in Hebrew.'),
+      );
+
+      await assistant.ask(
+        question: 'And in 2026?',
+        history: history,
+        vehicle: null,
+        languageCode: 'he',
+      );
+      expect(lastTurn(), isNot(contains('has no words')));
+    });
+
+    group('BUG-QA-02 / H1: letters of another alphabet in an answer', () {
+      Future<String> ask(
+        _SequenceAi ai,
+        String question, {
+        List<AssistantExchange> history = const [],
+      }) async => (await AiCarAssistant(ai).ask(
+        question: question,
+        history: history,
+        vehicle: null,
+        languageCode: 'he',
+      )).text;
+
+      test('a stray letter makes the request run once more', () async {
+        final ai = _SequenceAi([
+          _answerJson('מומלץ לגשת למכنאי מוסמך.'),
+          _answerJson('מומלץ לגשת למכונאי מוסמך.'),
+        ]);
+        expect(await ask(ai, 'מה לעשות?'), 'מומלץ לגשת למכונאי מוסמך.');
+        expect(ai.requests, 2);
+      });
+
+      test('a stray letter written as a JSON escape counts too', () async {
+        final ai = _SequenceAi([
+          '{"answer":"\\u05de\\u05db\\u0646"}',
+          _answerJson('מכונאי'),
+        ]);
+        expect(await ask(ai, 'מה?'), 'מכונאי');
+        expect(ai.requests, 2);
+      });
+
+      test('nothing is deleted: the answer with fewer stray letters is kept '
+          'as it is', () async {
+        final ai = _SequenceAi([
+          _answerJson('החלפת בלמים 太郎 אצל מכنאי'), // 3 stray letters
+          _answerJson('בדיקה אצל מכنאי'), // 1
+        ]);
+        expect(await ask(ai, 'מה?'), 'בדיקה אצל מכنאי');
+        expect(ai.requests, 2);
+
+        final analysis = _SequenceAi([
+          jsonEncode({
+            'suggestions': ['בדיקה אצל מכنאי'],
+          }),
+          jsonEncode({
+            'suggestions': ['בדיקה 太郎'],
+          }),
+        ]);
+        final a = await AiCarAssistant(analysis).analyze(
+          vehicle: vehicleData(records: [_record('m1')]),
+          languageCode: 'he',
+        );
+        expect(a.suggestions, ['בדיקה אצל מכنאי']); // first: fewer
+        expect(analysis.requests, 2);
+      });
+
+      test(
+        'a failed second request keeps the first answer unchanged',
+        () async {
+          final ai = _SequenceAi([_answerJson('למכنאי')], failSecond: true);
+          expect(await ask(ai, 'q'), 'למכنאי');
+          expect(ai.requests, 2);
+        },
+      );
+
+      // Legitimate answers in each language: one request, text unchanged,
+      // although they use letters that the question does not contain.
+      final languages = {
+        'Hebrew': (
+          'כל כמה זמן להחליף שמן?',
+          'מומלץ להחליף שמן כל 10,000 ק"מ או פעם בשנה, למשל ב-5 בספטמבר 2026 '
+              '(עלות משוערת ₪800).',
+        ),
+        'English': (
+          'How often should I change the oil?',
+          'Every 10,000 km or once a year, for example on 5 September 2026 '
+              '(about ₪800).',
+        ),
+        'Arabic': (
+          'كم مرة يجب تغيير الزيت؟',
+          'يُنصح بتغيير الزيت كل 10,000 كم أو مرة في السنة، مثلاً في 5 سبتمبر '
+              '2026 (حوالي ₪800).',
+        ),
+        'Russian': (
+          'Как часто менять масло?',
+          'Рекомендуется менять масло каждые 10 000 км или раз в год, '
+              'например 5 сентября 2026 (около ₪800).',
+        ),
+      };
+      for (final MapEntry(key: language, value: (question, answer))
+          in languages.entries) {
+        test(
+          'an answer in $language to a question in $language is kept',
+          () async {
+            final ai = _SequenceAi([_answerJson(answer)]);
+            expect(await ask(ai, question), answer);
+            expect(ai.requests, 1);
+          },
+        );
+      }
+
+      test('an alphabet used earlier in the conversation is allowed', () async {
+        const answer = 'ТО הוא טיפול תקופתי.';
+        final ai = _SequenceAi([_answerJson(answer)]);
+        expect(
+          await ask(
+            ai,
+            'ומה זה אומר?',
+            history: const [
+              AssistantExchange(question: 'Что такое ТО?', answer: 'Сервис.'),
+            ],
+          ),
+          answer,
+        );
+        expect(ai.requests, 1);
+      });
+
+      test('an Arabic question does not allow Chinese letters', () async {
+        final ai = _SequenceAi([
+          _answerJson('يُنصح بالفحص 太郎'),
+          _answerJson('يُنصح بالفحص لدى ميكانيكي.'),
+        ]);
+        expect(await ask(ai, 'ماذا أفعل؟'), 'يُنصح بالفحص لدى ميكانيكي.');
+        expect(ai.requests, 2);
+      });
     });
 
     test(
@@ -500,6 +698,31 @@ void main() {
       );
       expect(he.safetyConcern, isFalse);
       expect(he.text, contains('תשובה כללית'));
+    });
+
+    test('answer in the language of the question, not the app', () async {
+      final english = await assistant.ask(
+        question: 'How often should I change the oil?',
+        history: const [],
+        vehicle: null,
+        languageCode: 'he', // Hebrew app
+      );
+      expect(english.text, contains('general answer'));
+      final hebrew = await assistant.ask(
+        question: 'כל כמה זמן להחליף שמן?',
+        history: const [],
+        vehicle: null,
+        languageCode: 'en', // English app
+      );
+      expect(hebrew.text, contains('תשובה כללית'));
+      // No letters: the app's language.
+      final digits = await assistant.ask(
+        question: '10000?',
+        history: const [],
+        vehicle: null,
+        languageCode: 'he',
+      );
+      expect(digits.text, contains('תשובה כללית'));
     });
 
     test('the analysis finds repeats and unusual costs in the data', () async {
@@ -792,4 +1015,23 @@ void main() {
       },
     );
   });
+}
+
+/// [AiService] returning [responses] in turn (the last one again after the
+/// end); with [failSecond], the second request fails.
+class _SequenceAi implements AiService {
+  _SequenceAi(this.responses, {this.failSecond = false});
+
+  final List<String> responses;
+  final bool failSecond;
+  int requests = 0;
+
+  @override
+  Future<AiResponse> generate(AiRequest request) async {
+    requests++;
+    if (failSecond && requests == 2) {
+      throw const AiException(AiFailure.network);
+    }
+    return AiResponse(responses[(requests - 1).clamp(0, responses.length - 1)]);
+  }
 }

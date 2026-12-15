@@ -9,7 +9,7 @@
 // started and stopped by the command):
 //   firebase emulators:exec --config firebase.isolated.json \
 //     --project carcare-f449a --only auth,firestore \
-//     "flutter test integration_test/records_flow_test.dart --flavor prod -d <android-emulator-id>"
+//     "flutter test integration_test/records_flow_test.dart -d <android-emulator-id>"
 //
 // Traceability: MNT-FR-01/05/06/10, FR-036; FUEL-FR-01/03/04/08/10;
 // EXP-FR-01/05/06/07/08/09/10.

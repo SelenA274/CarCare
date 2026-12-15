@@ -373,6 +373,9 @@ class _DateField extends StatelessWidget {
   final ValueChanged<DateTime?> onChanged;
 
   Future<void> _pick(BuildContext context) async {
+    // Otherwise the text field focused before the picker gets focus back
+    // when it closes and the keyboard reopens over the form (QA UX-01).
+    FocusManager.instance.primaryFocus?.unfocus();
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,

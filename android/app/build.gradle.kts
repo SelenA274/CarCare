@@ -34,31 +34,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Launcher name (android:label="@string/app_name" in the manifest).
+        resValue("string", "app_name", "CarCare")
     }
 
-    // Environments (docs/environments.md). The flavor selects both the
-    // Firebase project (src/<flavor>/google-services.json) and, through
-    // Flutter's `appFlavor`, the app's environment definition
-    // (lib/app/environment/). There is no default: a build must name one.
-    // ("test…" cannot be a flavor name in Android Gradle, hence "qa".)
-    // Needed for the per-flavor launcher name (resValue below).
+    // One environment (docs/environments.md): Firebase project
+    // carcare-f449a, configured by android/app/google-services.json.
+    // Needed for the launcher name (resValue above).
     buildFeatures {
         resValues = true
-    }
-    flavorDimensions += "environment"
-    productFlavors {
-        create("qa") {
-            dimension = "environment"
-            // A separate app: never replaces or shares data with production.
-            applicationIdSuffix = ".test"
-            resValue("string", "app_name", "CarCare TEST")
-        }
-        create("prod") {
-            dimension = "environment"
-            // Production keeps applicationId com.carcare.car_care and its
-            // existing launcher name.
-            resValue("string", "app_name", "car_care")
-        }
     }
 
     buildTypes {

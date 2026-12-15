@@ -1,4 +1,6 @@
+import 'package:car_care/features/account/application/account_deletion.dart';
 import 'package:car_care/app/app.dart';
+import 'package:car_care/app/appearance/language_preference.dart';
 import 'package:car_care/app/appearance/theme_preference.dart';
 import 'package:car_care/features/assistant/domain/assistant.dart';
 import 'package:car_care/features/invoices/application/invoice_scan_controller.dart';
@@ -41,6 +43,7 @@ GarageServices fakeGarageServices({
   InvoiceRepository? invoices,
   CarAssistant? assistant,
   ReminderNotifier? notifications,
+  UserRecordStore? userRecord,
 }) {
   final reminderRepository = reminders ?? FakeReminderRepository();
   return GarageServices(
@@ -57,6 +60,7 @@ GarageServices fakeGarageServices({
     invoiceScanning: invoiceScanning,
     assistant: assistant,
     notifications: notifications,
+    userRecord: userRecord,
   );
 }
 
@@ -68,6 +72,7 @@ Future<void> pumpCarCareApp(
   Locale locale = CarCareApp.defaultLocale,
   ThemePreference theme = ThemePreference.light,
   ThemeController? themeController,
+  LanguageController? languageController,
   Size size = PhoneSizes.standard,
   double textScale = 1,
 }) async {
@@ -87,6 +92,7 @@ Future<void> pumpCarCareApp(
       themeController:
           themeController ??
           ThemeController(InMemoryThemePreferenceStore(theme)),
+      languageController: languageController,
     ),
   );
   await tester.pumpAndSettle();

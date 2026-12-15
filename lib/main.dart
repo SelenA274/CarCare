@@ -6,16 +6,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/appearance/language_preference.dart';
 import 'app/appearance/theme_preference.dart';
 import 'app/environment/app_environment.dart';
 import 'app/environment/environment_guard.dart';
 import 'app/environment/environment_widgets.dart';
 import 'app/environment/environments.dart';
+import 'features/account/data/firestore_user_record_store.dart';
 import 'features/assistant/data/ai_car_assistant.dart';
 import 'features/assistant/data/simulated_assistant.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
@@ -39,13 +40,12 @@ import 'shared/files/file_opener.dart';
 import 'shared/files/file_store.dart';
 import 'shared/files/supabase_file_store.dart';
 
-// The environment (QA or production) is chosen by the build flavor only:
-//   flutter run --flavor qa      QA: test projects, synthetic data
-//   flutter run --flavor prod    production: carcare-f449a
+// One shared environment: Firebase project carcare-f449a (`flutter run`).
 // See docs/environments.md. All project identifiers are in
 // lib/app/environment/environments.dart.
 //
-// Development-only switches (debug builds of QA only; refused otherwise):
+// Optional development-only switches (debug builds only; a release build
+// that sets any of them refuses to start):
 // --dart-define=USE_AUTH_EMULATOR=true        local Firebase Auth Emulator
 // --dart-define=USE_FIRESTORE_EMULATOR=true   local Firestore Emulator (8080)
 // --dart-define=AUTH_EMULATOR_HOST=...        default 10.0.2.2 (Android
@@ -55,9 +55,9 @@ import 'shared/files/supabase_file_store.dart';
 //                                             Logic); nothing is sent
 // --dart-define=USE_DEVICE_FILE_STORE=true    files in the app's private
 //                                             folder instead of the file
-//                                             service (until QA has one)
+//                                             service (while none is set)
 // --dart-define=APP_CHECK_DEBUG_TOKEN=...     App Check debug token registered
-//                                             in the QA Firebase console;
+//                                             in the Firebase console;
 //                                             kept in a git-ignored file and
 //                                             passed with
 //                                             --dart-define-from-file
@@ -106,7 +106,7 @@ Future<void> main() async {
         );
   final ai = await _aiService(config);
   _log(
-    '[CarCare][env] ${config.label} (${config.environment.name}) · '
+    '[CarCare][env] ${config.label} · '
     'Firebase project ${config.expectedFirebaseProjectId} · '
     'auth ${_useAuthEmulator ? 'LOCAL emulator' : 'server'} · '
     'data ${_useFirestoreEmulator ? 'LOCAL emulator' : 'server'} · '
@@ -138,6 +138,7 @@ Future<void> main() async {
       invoices: invoices,
       assistant: ai == null ? null : AiCarAssistant(ai),
       notifications: notifications,
+      userRecord: FirestoreUserRecordStore(),
       invoiceScanning: ai == null
           ? null
           : InvoiceScanServices(
@@ -150,27 +151,23 @@ Future<void> main() async {
     // Loaded before the first frame, so the saved appearance is applied
     // without a flash of the wrong theme.
     themeController: ThemeController(await _themePreferenceStore()),
+    // The language chosen with the language button, remembered across
+    // restarts; Hebrew (or CARCARE_LOCALE in debug) until one is chosen.
+    languageController: LanguageController(
+      await _languagePreferenceStore(),
+      initial: locale,
+    ),
   );
-  runApp(
-    config.isProduction
-        ? app
-        : EnvironmentBanner(label: config.label, child: app),
-  );
+  runApp(app);
 }
 
-/// Selects the environment, checks it, and connects Firebase. Throws
+/// Checks the environment and connects Firebase. Throws
 /// [EnvironmentException] before anything is contacted if the
-/// configuration is missing or would mix environments.
+/// configuration is missing or inconsistent.
 Future<EnvironmentConfig> _startBackend() async {
-  final environment = environmentForFlavor(
-    appFlavor,
-    isIOS: defaultTargetPlatform == TargetPlatform.iOS,
-  );
-  final config = environment == AppEnvironment.production
-      ? productionEnvironment
-      : qaEnvironment;
-  // The AI simulator replaces a backend service like the emulators do, so
-  // it follows the same rules (debug builds of QA only).
+  final config = appEnvironment;
+  // The AI simulator and the device file store replace a backend service
+  // like the emulators do, so they follow the same rule (debug builds only).
   final emulatorsRequested =
       _useAuthEmulator ||
       _useFirestoreEmulator ||
@@ -185,25 +182,23 @@ Future<EnvironmentConfig> _startBackend() async {
       EnvironmentProblem.firebaseNotConfigured,
     ]);
   }
-  // Before connecting: the options must belong to this environment.
+  // Before connecting: the options must belong to the expected project,
+  // and emulators are refused outside debug builds.
   ensureEnvironment(
     config,
     firebaseProjectId: options.projectId,
     emulatorsRequested: emulatorsRequested,
-    productionIdentifiers: productionIdentifiers,
+    isDebugBuild: kDebugMode,
   );
-  if (emulatorsRequested && !kDebugMode) {
-    throw const EnvironmentException([EnvironmentProblem.emulatorsNotAllowed]);
-  }
 
   await Firebase.initializeApp(options: options);
   // After connecting: the initialized app (which on Android also reflects
-  // the flavor's google-services.json) must name the same project.
+  // android/app/google-services.json) must name the same project.
   ensureEnvironment(
     config,
     firebaseProjectId: Firebase.app().options.projectId,
     emulatorsRequested: emulatorsRequested,
-    productionIdentifiers: productionIdentifiers,
+    isDebugBuild: kDebugMode,
   );
 
   if (_useAuthEmulator) {
@@ -253,6 +248,13 @@ Future<AiService?> _aiService(EnvironmentConfig config) async {
           ? const AppleDebugProvider()
           : const AppleDeviceCheckProvider(),
     );
+    // Names the provider and where the debug token came from; never the
+    // token itself. Without a token from the local configuration, the SDK
+    // generates one and prints it to logcat (tag DebugAppCheckProvider).
+    _log(
+      '[CarCare][env] App Check active · '
+      '${kDebugMode ? 'debug provider, token ${_appCheckDebugToken.isEmpty ? 'generated by the SDK (see logcat)' : 'from local configuration'}' : 'Play Integrity'}',
+    );
   } catch (e) {
     // AI requests are then rejected by the server and reported as "not
     // set up"; the rest of the app keeps working (NFR-08).
@@ -264,6 +266,18 @@ Future<AiService?> _aiService(EnvironmentConfig config) async {
 /// Debug builds only; never logs secrets.
 void _log(String message) {
   if (kDebugMode) debugPrint(message);
+}
+
+/// Persistent store for the language choice; falls back to a
+/// non-persistent store if device storage is unavailable.
+Future<LanguagePreferenceStore> _languagePreferenceStore() async {
+  try {
+    return SharedPreferencesLanguagePreferenceStore(
+      await SharedPreferences.getInstance(),
+    );
+  } catch (_) {
+    return InMemoryLanguagePreferenceStore();
+  }
 }
 
 /// Persistent store for the appearance choice; falls back to a

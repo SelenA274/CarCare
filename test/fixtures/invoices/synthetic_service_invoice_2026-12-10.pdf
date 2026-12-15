@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 1865 >>
+stream
+BT /F2 20 Tf 50 790 Td (EXAMPLE AUTO SERVICE LTD.) Tj ET
+BT /F1 10 Tf 50 770 Td (12 Sample Street, Testville  |  Tel. 000-000-0000  |  Company No. 000000000) Tj ET
+BT /F2 16 Tf 50 730 Td (TAX INVOICE / RECEIPT) Tj ET
+BT /F2 12 Tf 400 730 Td (No. INV-2026-0457) Tj ET
+BT /F2 12 Tf 50 700 Td (Service date: 10 December 2026) Tj ET
+BT /F1 11 Tf 50 682 Td (Customer: Test Customer A) Tj ET
+BT /F1 11 Tf 50 666 Td (Vehicle: Sample Sedan 1.6  |  Odometer: 45,000 km) Tj ET
+BT /F2 11 Tf 50 630 Td (Description) Tj ET
+BT /F2 11 Tf 330 630 Td (Qty) Tj ET
+BT /F2 11 Tf 380 630 Td (Unit price) Tj ET
+BT /F2 11 Tf 470 630 Td (Amount \(ILS\)) Tj ET
+BT /F1 11 Tf 50 610 Td (Periodic service - 45,000 km \(labour\)) Tj ET
+BT /F1 11 Tf 335 610 Td (1) Tj ET
+BT /F1 11 Tf 385 610 Td (250.00) Tj ET
+BT /F1 11 Tf 480 610 Td (250.00) Tj ET
+BT /F1 11 Tf 50 592 Td (Engine oil 5W-30, 4 litres) Tj ET
+BT /F1 11 Tf 335 592 Td (1) Tj ET
+BT /F1 11 Tf 385 592 Td (220.00) Tj ET
+BT /F1 11 Tf 480 592 Td (220.00) Tj ET
+BT /F1 11 Tf 50 574 Td (Oil filter replacement) Tj ET
+BT /F1 11 Tf 335 574 Td (1) Tj ET
+BT /F1 11 Tf 385 574 Td (60.00) Tj ET
+BT /F1 11 Tf 480 574 Td (60.00) Tj ET
+BT /F1 11 Tf 50 556 Td (Air filter replacement) Tj ET
+BT /F1 11 Tf 335 556 Td (1) Tj ET
+BT /F1 11 Tf 385 556 Td (120.00) Tj ET
+BT /F1 11 Tf 480 556 Td (120.00) Tj ET
+BT /F1 11 Tf 330 520 Td (Subtotal:) Tj ET
+BT /F1 11 Tf 480 520 Td (650.00) Tj ET
+BT /F1 11 Tf 330 502 Td (VAT 18%:) Tj ET
+BT /F1 11 Tf 480 502 Td (117.00) Tj ET
+BT /F2 14 Tf 330 476 Td (TOTAL \(incl. VAT\):) Tj ET
+BT /F2 14 Tf 470 476 Td (ILS 767.00) Tj ET
+BT /F1 11 Tf 50 440 Td (All amounts are in Israeli New Shekels \(ILS\). Paid in full.) Tj ET
+BT /F1 8 Tf 50 80 Td (Synthetic test document for CarCare QA. All business, customer and vehicle details are fictional.) Tj ET
+0.5 w 50 624 m 560 624 l S 50 538 m 560 538 l S 325 470 m 560 470 l S
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2367
+%%EOF

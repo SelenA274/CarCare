@@ -49,7 +49,9 @@ const MIN_REFETCH_INTERVAL_MS = 60_000;
 
 const encoder = new TextEncoder();
 
-function base64UrlDecode(value: string): Uint8Array {
+// Return type inferred: bytes over a plain ArrayBuffer, as Web Crypto's
+// verify() requires (`Uint8Array<ArrayBuffer>` in TypeScript >= 5.7).
+function base64UrlDecode(value: string) {
   if (!/^[A-Za-z0-9_-]*$/.test(value)) {
     throw new InvalidTokenError("malformed");
   }

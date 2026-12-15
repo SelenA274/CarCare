@@ -6,7 +6,8 @@ enum VehicleFieldError {
   modelRequired,
   yearRequired,
 
-  /// Not a four-digit year.
+  /// Not a four-digit year, or outside [VehicleValidators.minYear] to next
+  /// year (a model year can be one year ahead).
   yearInvalid,
 
   /// Not a whole number.
@@ -38,10 +39,22 @@ abstract final class VehicleValidators {
   static VehicleFieldError? model(String? value) =>
       (value ?? '').trim().isEmpty ? VehicleFieldError.modelRequired : null;
 
-  static VehicleFieldError? year(String? value) {
+  /// The earliest manufacturing year accepted. The latest is next year
+  /// (model years run ahead of the calendar), so a typo such as 3000 is
+  /// caught on the form instead of being stored and shown, or given to
+  /// the AI assistant as a fact.
+  static const int minYear = 1900;
+
+  static int maxYear([DateTime? today]) => (today ?? DateTime.now()).year + 1;
+
+  static VehicleFieldError? year(String? value, {DateTime? today}) {
     final text = (value ?? '').trim();
     if (text.isEmpty) return VehicleFieldError.yearRequired;
     if (!_year.hasMatch(text)) return VehicleFieldError.yearInvalid;
+    final year = int.parse(text);
+    if (year < minYear || year > maxYear(today)) {
+      return VehicleFieldError.yearInvalid;
+    }
     return null;
   }
 
