@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/appearance/language_preference.dart';
 import 'app/appearance/theme_preference.dart';
 import 'app/environment/app_environment.dart';
 import 'app/environment/environment_guard.dart';
@@ -148,6 +149,12 @@ Future<void> main() async {
     // Loaded before the first frame, so the saved appearance is applied
     // without a flash of the wrong theme.
     themeController: ThemeController(await _themePreferenceStore()),
+    // The language chosen with the language button, remembered across
+    // restarts; Hebrew (or CARCARE_LOCALE in debug) until one is chosen.
+    languageController: LanguageController(
+      await _languagePreferenceStore(),
+      initial: locale,
+    ),
   );
   runApp(app);
 }
@@ -257,6 +264,18 @@ Future<AiService?> _aiService(EnvironmentConfig config) async {
 /// Debug builds only; never logs secrets.
 void _log(String message) {
   if (kDebugMode) debugPrint(message);
+}
+
+/// Persistent store for the language choice; falls back to a
+/// non-persistent store if device storage is unavailable.
+Future<LanguagePreferenceStore> _languagePreferenceStore() async {
+  try {
+    return SharedPreferencesLanguagePreferenceStore(
+      await SharedPreferences.getInstance(),
+    );
+  } catch (_) {
+    return InMemoryLanguagePreferenceStore();
+  }
 }
 
 /// Persistent store for the appearance choice; falls back to a

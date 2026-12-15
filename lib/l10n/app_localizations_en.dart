@@ -153,6 +153,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String languageTooltip(String language) {
+    return 'Language: $language';
+  }
+
+  @override
+  String get languageHebrew => 'עברית';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get accountMenuTooltip => 'Account';
 
   @override

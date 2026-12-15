@@ -201,6 +201,9 @@ class LocalReminderNotifier implements ReminderNotifier {
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
+          // The channel's name and description follow the app language
+          // (shown in the device's notification settings).
+          channelAction: AndroidNotificationChannelAction.update,
         ),
         iOS: const DarwinNotificationDetails(),
       );

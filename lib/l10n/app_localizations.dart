@@ -356,6 +356,24 @@ abstract class AppLocalizations {
   /// **'מראה: {mode}'**
   String appearanceTooltip(String mode);
 
+  /// Tooltip and screen-reader label of the language button; names the current language.
+  ///
+  /// In he, this message translates to:
+  /// **'שפה: {language}'**
+  String languageTooltip(String language);
+
+  /// Language option; always the language's own name
+  ///
+  /// In he, this message translates to:
+  /// **'עברית'**
+  String get languageHebrew;
+
+  /// Language option; always the language's own name
+  ///
+  /// In he, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
   /// Tooltip / screen-reader label of the account menu in the SCR-02 app bar.
   ///
   /// In he, this message translates to:

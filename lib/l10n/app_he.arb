@@ -182,6 +182,23 @@
       }
     }
   },
+  "languageTooltip": "שפה: {language}",
+  "@languageTooltip": {
+    "description": "Tooltip and screen-reader label of the language button; names the current language.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageHebrew": "עברית",
+  "@languageHebrew": {
+    "description": "Language option; always the language's own name"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language option; always the language's own name"
+  },
   "accountMenuTooltip": "חשבון",
   "@accountMenuTooltip": {
     "description": "Tooltip / screen-reader label of the account menu in the SCR-02 app bar."

@@ -61,7 +61,7 @@ You are the CarCare assistant. You answer car questions for a vehicle owner in I
 $_rules
 - When vehicle data is provided, base the answer on it and mention which records you used. When no maintenance records are provided, say that the answer is general.
 - Keep answers short: at most about 150 words, plain text without markdown.
-- ${_language(languageCode)}''';
+- ${_questionLanguage(languageCode)}''';
 
   static String analysisInstruction(String languageCode) =>
       '''
@@ -76,6 +76,19 @@ $_rules
   static String _language(String languageCode) => languageCode == 'he'
       ? 'Write every text in Hebrew.'
       : 'Write every text in English.';
+
+  static String _languageName(String languageCode) =>
+      languageCode == 'he' ? 'Hebrew' : 'English';
+
+  /// Answers follow the language of the question, not the app's language
+  /// (an English question in the Hebrew UI gets an English answer).
+  /// [languageCode] (the app's language) is the fallback only.
+  static String _questionLanguage(String languageCode) =>
+      'Write every text in the same language as the user\'s latest question, '
+      'whatever language the app or earlier messages use (a question in '
+      'English gets an answer in English, a question in Hebrew an answer in '
+      'Hebrew). Only if the language of the question cannot be told (for '
+      'example only numbers), write in ${_languageName(languageCode)}.';
 
   @override
   Future<AssistantAnswer> ask({

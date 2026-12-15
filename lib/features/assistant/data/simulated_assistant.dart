@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show TextDirection;
+
 import '../../../shared/ai/ai_service.dart';
+import '../../../shared/formatting/text_direction.dart';
 import '../domain/assistant.dart';
 
 // Simulated answers of the assistant for local runs and tests: no AI service
@@ -31,8 +34,19 @@ const _safetyWords = [
   'רעיד',
 ];
 
+/// The analysis is written in the app's language.
 bool _isHebrew(AiRequest request) =>
-    request.systemInstruction?.contains('Hebrew') ?? false;
+    request.systemInstruction?.contains('Write every text in Hebrew.') ?? false;
+
+/// Like the real assistant, an answer follows the language of the question
+/// ([question]); the app's language only when it has no letters.
+bool _answersInHebrew(AiRequest request, String question) =>
+    switch (textDirectionOf(question, fallback: TextDirection.ltr)) {
+      _ when !RegExp(r'[A-Za-z\u0590-\u05FF]').hasMatch(question) =>
+        request.systemInstruction?.contains('write in Hebrew.') ?? false,
+      TextDirection.rtl => true,
+      TextDirection.ltr => false,
+    };
 
 String _lastUserText(AiRequest request) {
   final turn = request.turns.lastWhere((t) => t.role == AiRole.user);
@@ -49,9 +63,9 @@ Map<String, dynamic>? _data(String text, String marker, [String? end]) {
 
 /// A simulated answer to a question ([AiPurpose.assistant]).
 Future<String> simulatedAssistantResponse(AiRequest request) async {
-  final he = _isHebrew(request);
   final text = _lastUserText(request);
   final question = text.split('Question:').last.toLowerCase();
+  final he = _answersInHebrew(request, question);
   final data = _data(text, 'Vehicle data (JSON):', '\n\nQuestion:');
   final safety = _safetyWords.any(question.contains);
 

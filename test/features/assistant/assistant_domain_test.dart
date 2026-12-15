@@ -373,9 +373,21 @@ void main() {
         final request = ai.requests.single;
         expect(request.purpose, AiPurpose.assistant);
         expect(request.responseSchema, AiCarAssistant.answerSchema);
+        // The answer follows the question's language; the app language
+        // (Hebrew here) is only the fallback.
         expect(
           request.systemInstruction,
-          contains('Write every text in Hebrew.'),
+          contains('same language as the user\'s latest question'),
+        );
+        expect(
+          request.systemInstruction,
+          contains(
+            'cannot be told (for example only numbers), write in Hebrew.',
+          ),
+        );
+        expect(
+          request.systemInstruction,
+          isNot(contains('Write every text in Hebrew.')),
         );
         expect(
           request.systemInstruction,
@@ -410,7 +422,9 @@ void main() {
       expect(last, contains('"make":"Toyota"'));
       expect(
         ai.requests.single.systemInstruction,
-        contains('Write every text in English.'),
+        contains(
+          'cannot be told (for example only numbers), write in English.',
+        ),
       );
     });
 
@@ -500,6 +514,31 @@ void main() {
       );
       expect(he.safetyConcern, isFalse);
       expect(he.text, contains('תשובה כללית'));
+    });
+
+    test('answer in the language of the question, not the app', () async {
+      final english = await assistant.ask(
+        question: 'How often should I change the oil?',
+        history: const [],
+        vehicle: null,
+        languageCode: 'he', // Hebrew app
+      );
+      expect(english.text, contains('general answer'));
+      final hebrew = await assistant.ask(
+        question: 'כל כמה זמן להחליף שמן?',
+        history: const [],
+        vehicle: null,
+        languageCode: 'en', // English app
+      );
+      expect(hebrew.text, contains('תשובה כללית'));
+      // No letters: the app's language.
+      final digits = await assistant.ask(
+        question: '10000?',
+        history: const [],
+        vehicle: null,
+        languageCode: 'he',
+      );
+      expect(digits.text, contains('תשובה כללית'));
     });
 
     test('the analysis finds repeats and unusual costs in the data', () async {

@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../features/auth/domain/auth_repository.dart';
 import '../features/vehicles/application/garage_services.dart';
 import '../l10n/app_localizations.dart';
+import 'appearance/language_preference.dart';
 import 'appearance/theme_preference.dart';
 import 'auth_gate.dart';
 import 'theme.dart';
@@ -17,12 +18,11 @@ class CarCareApp extends StatefulWidget {
     required this.garageServices,
     this.locale = defaultLocale,
     this.themeController,
+    this.languageController,
   });
 
-  /// Hebrew is the default interface language (PRD §12, OQ-10).
-  ///
-  /// There is no language-selection UI in Phase 1 (decision D3); the user
-  /// chooses the language in SCR-13 in a later milestone.
+  /// Hebrew is the default interface language (PRD §12, OQ-10). The user
+  /// changes it with the language button (LanguageButton).
   static const Locale defaultLocale = Locale('he');
 
   final AuthRepository authRepository;
@@ -30,9 +30,14 @@ class CarCareApp extends StatefulWidget {
   /// Vehicle data, file storage and the image picker (F1 My Garage).
   final GarageServices garageServices;
 
-  /// Interface language. Layout direction follows it automatically:
-  /// Hebrew -> RTL, English -> LTR (PRD NFR-17).
+  /// Initial interface language when [languageController] is omitted.
+  /// Layout direction follows the language automatically: Hebrew -> RTL,
+  /// English -> LTR (PRD NFR-17).
   final Locale locale;
+
+  /// Interface-language preference (persisted by main.dart). When omitted,
+  /// a non-persistent controller starting with [locale] is used.
+  final LanguageController? languageController;
 
   /// Appearance preference. When omitted, a non-persistent controller that
   /// follows the system setting is used.
@@ -54,43 +59,53 @@ class CarCareApp extends StatefulWidget {
 class _CarCareAppState extends State<CarCareApp> {
   late final ThemeController _themeController =
       widget.themeController ?? ThemeController(InMemoryThemePreferenceStore());
+  late final LanguageController _languageController =
+      widget.languageController ??
+      LanguageController(
+        InMemoryLanguagePreferenceStore(),
+        initial: CarCareApp.resolveLocale(
+          widget.locale,
+          AppLocalizations.supportedLocales,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
-    // Fonts follow the resolved interface language (Heebo / Inter).
-    final locale = CarCareApp.resolveLocale(
-      widget.locale,
-      AppLocalizations.supportedLocales,
-    );
-
-    return ThemeControllerScope(
-      controller: _themeController,
-      child: ListenableBuilder(
-        listenable: _themeController,
-        builder: (context, _) => MaterialApp(
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(locale),
-          darkTheme: AppTheme.dark(locale),
-          themeMode: _themeController.themeMode,
-          locale: widget.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          // Flutter's default resolution falls back to the first supported
-          // locale, which gen-l10n sorts alphabetically ('en'). PRD §12
-          // requires Hebrew as the fallback, so resolve explicitly.
-          localeResolutionCallback: CarCareApp.resolveLocale,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: AuthGate(
-            repository: widget.authRepository,
-            garageServices: widget.garageServices,
-          ),
+    return LanguageControllerScope(
+      controller: _languageController,
+      child: ThemeControllerScope(
+        controller: _themeController,
+        child: ListenableBuilder(
+          // A language change rebuilds the app at once: every screen,
+          // the direction (RTL / LTR) and the fonts (Heebo / Inter).
+          listenable: Listenable.merge([_themeController, _languageController]),
+          builder: (context, _) => _app(_languageController.locale),
         ),
       ),
     );
   }
+
+  Widget _app(Locale locale) => MaterialApp(
+    onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(locale),
+    darkTheme: AppTheme.dark(locale),
+    themeMode: _themeController.themeMode,
+    locale: locale,
+    supportedLocales: AppLocalizations.supportedLocales,
+    // Flutter's default resolution falls back to the first supported
+    // locale, which gen-l10n sorts alphabetically ('en'). PRD §12
+    // requires Hebrew as the fallback, so resolve explicitly.
+    localeResolutionCallback: CarCareApp.resolveLocale,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: AuthGate(
+      repository: widget.authRepository,
+      garageServices: widget.garageServices,
+    ),
+  );
 }

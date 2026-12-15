@@ -365,7 +365,16 @@ class _MessageView extends StatelessWidget {
         key: const Key('assistant.answer'),
         basis: basis,
         children: [
-          SelectableText(answer.text),
+          // The answer is in the question's language, which may differ
+          // from the UI: its own text sets its direction (an English answer
+          // in the Hebrew UI is left-to-right, its "." at the end).
+          SelectableText(
+            answer.text,
+            textDirection: textDirectionOf(
+              answer.text,
+              fallback: Directionality.of(context),
+            ),
+          ),
           if (!basis.isGeneral && basis.maintenanceCount == 0) ...[
             const SizedBox(height: AppSpacing.md),
             MessageBanner.info(
