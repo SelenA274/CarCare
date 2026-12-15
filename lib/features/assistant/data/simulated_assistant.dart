@@ -43,7 +43,8 @@ bool _isHebrew(AiRequest request) =>
 bool _answersInHebrew(AiRequest request, String question) =>
     switch (textDirectionOf(question, fallback: TextDirection.ltr)) {
       _ when !RegExp(r'[A-Za-z\u0590-\u05FF]').hasMatch(question) =>
-        request.systemInstruction?.contains('write in Hebrew.') ?? false,
+        request.systemInstruction?.contains('numbers), write in Hebrew') ??
+            false,
       TextDirection.rtl => true,
       TextDirection.ltr => false,
     };
@@ -64,7 +65,14 @@ Map<String, dynamic>? _data(String text, String marker, [String? end]) {
 /// A simulated answer to a question ([AiPurpose.assistant]).
 Future<String> simulatedAssistantResponse(AiRequest request) async {
   final text = _lastUserText(request);
-  final question = text.split('Question:').last.toLowerCase();
+  // The question, without the language line the app adds after a question
+  // without words.
+  final question = text
+      .split('Question:')
+      .last
+      .split('\n\nThe question has no words')
+      .first
+      .toLowerCase();
   final he = _answersInHebrew(request, question);
   final data = _data(text, 'Vehicle data (JSON):', '\n\nQuestion:');
   final safety = _safetyWords.any(question.contains);

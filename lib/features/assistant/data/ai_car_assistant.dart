@@ -49,7 +49,9 @@ class AiCarAssistant implements CarAssistant {
   });
 
   static const String _rules = '''
-- You are not a mechanic and this is not a professional diagnosis. Give general guidance only.
+- You are not a mechanic and this is not a professional diagnosis. Give general guidance only. The app already shows this notice with every answer, so do not add it to your text.
+- Write amounts in shekels with the ₪ sign and thousands separators, without a trailing ".0" (for example ₪2,500 or ₪1,416.50), and dates as day, month name and year in the language of the text (for example 5 September 2026, or 5 בספטמבר 2026), never as raw dates such as 2026-09-05.
+- Write only in the alphabet of the answer's language (Hebrew letters for Hebrew, Latin letters for English, Arabic letters for Arabic, Cyrillic letters for Russian), plus digits, punctuation, ₪ and names exactly as they appear in the data. Never mix in letters of another alphabet (for example an Arabic, Chinese or Japanese letter inside a Hebrew answer).
 - Use only general knowledge and the data provided. Never invent records, costs, dates, prices or facts about the user's vehicle. Say clearly when information is missing or uncertain.
 - For any total or sum of costs (per year, per month, per category or overall), quote the values in "totals" exactly as given: the app computed them. Never add, subtract or otherwise calculate amounts yourself. If the figure asked for is not in "totals", say that it is not available instead of calculating it.
 - For anything that may concern safety or a mechanical fault (brakes, steering, tyres, warning lights, smoke, leaks, overheating, noises, vibrations), recommend having the vehicle checked by a qualified mechanic, and do not tell the user it is safe to drive.
@@ -88,7 +90,18 @@ $_rules
       'whatever language the app or earlier messages use (a question in '
       'English gets an answer in English, a question in Hebrew an answer in '
       'Hebrew). Only if the language of the question cannot be told (for '
-      'example only numbers), write in ${_languageName(languageCode)}.';
+      'example only numbers), write in ${_languageName(languageCode)}, even '
+      'when earlier messages of the conversation are in another language.';
+
+  static bool _hasLetters(String text) =>
+      RegExp(r'\p{L}', unicode: true).hasMatch(text);
+
+  /// A question without words ("2026 ?") is answered in the app's language,
+  /// said next to the question: in the system instruction alone the model
+  /// kept the language of earlier English messages (QA BUG-QA-03).
+  static String _noWordsLanguage(String languageCode) =>
+      'The question has no words: write the answer in '
+      '${_languageName(languageCode)}.';
 
   @override
   Future<AssistantAnswer> ask({
@@ -103,7 +116,7 @@ $_rules
     final context = vehicle == null
         ? 'No vehicle was chosen: answer generally.'
         : 'Vehicle data (JSON): ${vehicle.toJson(today: _clock())}';
-    final response = await _ai.generate(
+    final text = await _generate(
       AiRequest(
         purpose: AiPurpose.assistant,
         systemInstruction: assistantInstruction(languageCode),
@@ -119,11 +132,16 @@ $_rules
               ],
             ),
           ],
-          AiTurn.user('$context\n\nQuestion: $question'),
+          AiTurn.user(
+            _hasLetters(question)
+                ? '$context\n\nQuestion: $question'
+                : '$context\n\nQuestion: $question\n\n'
+                      '${_noWordsLanguage(languageCode)}',
+          ),
         ],
       ),
     );
-    return _parse(() => AssistantParser.answer(response.text));
+    return _parse(() => AssistantParser.answer(text));
   }
 
   @override
@@ -131,7 +149,7 @@ $_rules
     required AssistantVehicleData vehicle,
     required String languageCode,
   }) async {
-    final response = await _ai.generate(
+    final text = await _generate(
       AiRequest(
         purpose: AiPurpose.historyAnalysis,
         systemInstruction: analysisInstruction(languageCode),
@@ -145,7 +163,85 @@ $_rules
         ],
       ),
     );
-    return _parse(() => AssistantParser.analysis(response.text));
+    return _parse(() => AssistantParser.analysis(text));
+  }
+
+  /// Alphabets other than Hebrew and Latin (each entry is one alphabet).
+  /// The model sometimes slips a letter of one of them into a Hebrew answer
+  /// (QA BUG-QA-02: "מכنאי" with an Arabic letter, "太郎" in a Hebrew
+  /// sentence). An alphabet is legitimate in an answer when the request
+  /// itself uses it: a question in Arabic or Russian, or a name in the data.
+  static final List<RegExp> _otherAlphabets = [
+    for (final script in const [
+      'Arabic',
+      'Cyrillic',
+      'Greek',
+      'Armenian',
+      'Georgian',
+      'Devanagari',
+      'Thai',
+      'Hangul',
+    ])
+      RegExp('\\p{Script=$script}', unicode: true),
+    // Chinese and Japanese are counted as one.
+    RegExp(
+      r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]',
+      unicode: true,
+    ),
+  ];
+
+  /// The alphabets of [_otherAlphabets] used in [text], by index.
+  static Set<int> _alphabetsIn(String text) => {
+    for (var i = 0; i < _otherAlphabets.length; i++)
+      if (_otherAlphabets[i].hasMatch(text)) i,
+  };
+
+  /// How many letters of [text] belong to alphabets outside [allowed].
+  static int _strayLetters(String text, Set<int> allowed) {
+    var count = 0;
+    for (var i = 0; i < _otherAlphabets.length; i++) {
+      if (!allowed.contains(i)) {
+        count += _otherAlphabets[i].allMatches(text).length;
+      }
+    }
+    return count;
+  }
+
+  /// The text the user would see: the JSON answer decoded (so that letters
+  /// written as `\u` escapes count), or [raw] when it is not JSON.
+  static String _readable(String raw) {
+    try {
+      return jsonDecode(raw).toString();
+    } on FormatException {
+      return raw;
+    }
+  }
+
+  /// Sends [request] and returns the answer's text, never changed. When the
+  /// answer has letters of an alphabet that the request does not use, the
+  /// request runs once more and the answer with fewer such letters is kept
+  /// (the first one if the second request fails). Nothing is deleted:
+  /// removing letters would garble words and could hide a legitimate
+  /// answer.
+  Future<String> _generate(AiRequest request) async {
+    final sent = [
+      for (final turn in request.turns)
+        for (final part in turn.parts)
+          if (part is AiTextPart) part.text,
+    ].join('\n');
+    final allowed = _alphabetsIn(sent);
+
+    final first = (await _ai.generate(request)).text;
+    final firstStray = _strayLetters(_readable(first), allowed);
+    if (firstStray == 0) return first;
+    try {
+      final second = (await _ai.generate(request)).text;
+      return _strayLetters(_readable(second), allowed) < firstStray
+          ? second
+          : first;
+    } on AiException {
+      return first;
+    }
   }
 
   static T _parse<T>(T Function() parse) {
