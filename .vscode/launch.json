@@ -1,52 +1,37 @@
 {
-    // CarCare launch configurations. The flavor selects the environment
-    // (docs/environments.md); there is no default.
-    //  - QA + local emulators needs (QA project id from environments.dart):
-    //      firebase emulators:start --only auth,firestore --project <QA project id>
-    //  - QA uses only the QA Firebase / Supabase test projects.
-    //  - PRODUCTION uses carcare-f449a and real data.
+    // CarCare launch configurations (docs/environments.md). There is one
+    // environment: the shared Firebase project carcare-f449a.
+    //  - "local emulators" is optional and needs, in another terminal:
+    //      firebase emulators:start --only auth,firestore --project carcare-f449a
+    //    Emulator switches work in debug builds only.
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "CarCare QA (local emulators)",
+            "name": "CarCare",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart"
+        },
+        {
+            "name": "CarCare (local emulators)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--flavor",
-                "qa",
                 "--dart-define=USE_AUTH_EMULATOR=true",
                 "--dart-define=USE_FIRESTORE_EMULATOR=true",
                 "--dart-define=USE_AI_SIMULATOR=true"
             ]
         },
         {
-            "name": "CarCare QA (test projects)",
+            // Developer-only switches (App Check debug token, device file
+            // storage) from the git-ignored config/dev.local.json; see
+            // docs/environments.md.
+            "name": "CarCare (local settings, debug)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
-            "args": ["--flavor", "qa"]
-        },
-        {
-            // Real Gemini through Firebase AI Logic. Needs the git-ignored
-            // config/qa.local.json (App Check debug token, device file
-            // storage); see docs/environments.md.
-            "name": "CarCare QA (real AI, debug)",
-            "request": "launch",
-            "type": "dart",
-            "program": "lib/main.dart",
-            "args": [
-                "--flavor",
-                "qa",
-                "--dart-define-from-file=config/qa.local.json"
-            ]
-        },
-        {
-            "name": "CarCare PRODUCTION",
-            "request": "launch",
-            "type": "dart",
-            "program": "lib/main.dart",
-            "args": ["--flavor", "prod"]
+            "args": ["--dart-define-from-file=config/dev.local.json"]
         }
     ]
 }

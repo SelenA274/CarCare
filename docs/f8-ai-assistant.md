@@ -61,7 +61,7 @@ per minute shared by all AI features, no content in logs),
 | D3 | "Limited" below 3 records | PRD: few data = limited conclusion; the threshold is a proposal |
 | D4 | The basis is computed by the app, not taken from the model | It is always correct (AI-FR-06, NFR-13) |
 | D5 | At most 60 maintenance records and 120 other costs (newest), descriptions ≤ 200 characters | Request size and free-tier limits |
-| D6 | The assistant is hidden when the build has no AI (production today) | Same as F7 |
+| D6 | The assistant is hidden when the build has no AI (today: `aiModel: ''`) | Same as F7 |
 | D7 | Only active vehicles can be chosen | Archived vehicles are read-only history; can be added if wanted |
 | D8 | Cost totals (overall, per year, per recent 24 months, per category) are computed by the app in agorot from the whole cost ledger and sent as `totals`; the model must quote them and never calculate amounts | In QA, Gemini added 2026 maintenance up to ₪3,895.30 instead of ₪3,795.30. A figure that is not in `totals` (e.g. an average) is answered as "not available" |
 | D9 | A question bubble takes the direction of its own text (first strong letter, like HTML `dir="auto"`) | An English question in the Hebrew UI showed its "?" at the wrong end |

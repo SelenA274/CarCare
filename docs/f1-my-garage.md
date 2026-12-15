@@ -120,8 +120,6 @@ The rules were tested against the Firestore Emulator (`test_emulator/firestore_r
 firebase deploy --only firestore:rules --project carcare-f449a
 ```
 
-The QA project gets the same file with `--project <QA project id>`.
-
 ### File access (Edge Function `carcare-files`)
 
 ```
@@ -173,28 +171,30 @@ When a limit is reached, the HTTP request is aborted (`AbortableRequest`), so an
 
 Only the service role can use these tables and functions; RLS is on with no policy, and privileges are revoked from `anon` and `authenticated`. Every function also requires paths below `users/{that user}/`.
 
-`supabase/storage_policies.sql` creates the private bucket with the 10 MB and type limits and **no** policy for client roles. **Nothing has been applied or deployed.**
+`supabase/storage_policies.sql` creates the private bucket with the 10 MB and type limits and **no** policy for client roles. Both SQL scripts have been applied and `carcare-files` is deployed in project `zcwzyydaknygvvddimeo` (see §5).
 
-## 5. Supabase setup and deployment (not done; needs the owner's approval)
+## 5. Supabase setup and deployment (done; project `zcwzyydaknygvvddimeo`)
 
-The Supabase URL of each environment is set in `lib/app/environment/environments.dart` (`qaSupabaseUrl`, `productionSupabaseUrl`); see `docs/environments.md`. It is public; no service-role key, secret key or storage URL is in the app. There are no `SUPABASE_*` dart-defines any more.
+The Supabase URL is set in `lib/app/environment/environments.dart` (`supabaseUrl` = `https://zcwzyydaknygvvddimeo.supabase.co`); see `docs/environments.md`. It is public; no service-role key, secret key or storage URL is in the app. There are no `SUPABASE_*` dart-defines any more.
 
-When the selected environment has no Supabase URL (production, until a production Supabase project is approved), the form shows "Photos aren't available in this version of the app because file storage isn't set up", and vehicles can still be saved.
+Status: the setup in steps 1–5 below is done. `supabaseUrl` is set, the project is linked, `storage_policies.sql` and `file_quota.sql` were run, the `FIREBASE_PROJECT_ID=carcare-f449a` function secret is set, and `carcare-files` is deployed. On an Android emulator signed in to `carcare-f449a` with a test account, a vehicle photo was uploaded, shown and replaced, and the old image was deleted. Not recorded yet: the access checks at the end of step 3, and the other smoke tests in step 6 (401 without a token, cleanup after deleting a vehicle, 10 MB files, quota).
 
-Steps for the project owner (each one only after approval):
+If `supabaseUrl` were empty again, the form would show "Photos aren't available in this version of the app because file storage isn't set up", and vehicles could still be saved.
 
-1. Create the **QA (Test)** Supabase project. Note its project ref and set `qaSupabaseUrl`. Production is a separate, later decision.
+Steps for the project owner (each one only after approval; kept for reference and for setting the project up again):
+
+1. Use the team's single Supabase project (do not create additional projects). Note its project ref and set `supabaseUrl` to `https://<project-ref>.supabase.co`.
 2. Install the Supabase CLI and sign in: `supabase login`, then, in the repository root, `supabase link --project-ref <project-ref>`. Set `project_id` in `supabase/config.toml` to the same value if wanted.
 3. In the SQL editor, run `supabase/storage_policies.sql`, then `supabase/file_quota.sql`. Run the check query at the end of `storage_policies.sql` and confirm that no policy on `storage.objects` grants anon or authenticated access to `carcare-files`. Confirm that `anon` and `authenticated` cannot select from `carcare_file_usage` or execute `carcare_reserve_file`.
 4. Set the function secret (the Firebase project id is public; it is not a credential):
-   `supabase secrets set FIREBASE_PROJECT_ID=<QA Firebase project id>` (never `carcare-f449a` on the Test project)
+   `supabase secrets set FIREBASE_PROJECT_ID=carcare-f449a`
    `SUPABASE_URL` and the server key are provided to Edge Functions by Supabase: the function uses `SUPABASE_SECRET_KEYS` (`default` entry) and falls back to the legacy `SUPABASE_SERVICE_ROLE_KEY` (`service_key.ts`). Never copy them into the app or the repository. `CARCARE_BUCKET` (default `carcare-files`) and `CARCARE_USER_QUOTA_BYTES` (default 104857600, 100 MB) are optional.
 5. Deploy the function:
    `supabase functions deploy carcare-files --no-verify-jwt`
    `--no-verify-jwt` (also set in `supabase/config.toml`) only turns off Supabase's own JWT check, which would reject Firebase tokens; the function checks the Firebase token itself.
 6. Smoke test with a test account, not real user data:
    - without a token: `curl -i -X POST https://<project-ref>.supabase.co/functions/v1/carcare-files/delete -d '{}'` must answer 401;
-   - in the app (`flutter run --flavor qa`, signed in to the QA Firebase project with a test account): add a vehicle with a photo, check that it shows, replace it, delete the vehicle, and confirm in the Supabase dashboard that `users/<test uid>/vehicles/<id>/` is empty and that the test user's `used_bytes` is back to 0;
+   - in the app (`flutter run`, signed in to `carcare-f449a` with a test account): add a vehicle with a photo, check that it shows, replace it, delete the vehicle, and confirm in the Supabase dashboard that `users/<test uid>/vehicles/<id>/` is empty and that the test user's `used_bytes` is back to 0;
    - 10 MB: upload a 10 MB JPG, PNG and PDF through the function (on a fast and on a throttled connection) and download them again. **Until this passes, 10 MB uploads on Supabase are unverified;**
    - quota: with `CARCARE_USER_QUOTA_BYTES` set low for the test (e.g. 30 MB), upload until 413 `quota_exceeded`, send several uploads at the same time, and compare `used_bytes` with the files in the bucket.
 7. To undo: `supabase functions delete carcare-files`; the bucket can be emptied and deleted from the dashboard; the quota objects can be dropped (`drop function public.carcare_…`, `drop table public.carcare_file_objects, public.carcare_file_usage`).
@@ -203,11 +203,13 @@ Local run of the function (optional, needs Docker and the Supabase CLI, neither 
 
 ## 6. Running locally (emulators only)
 
-```
-firebase emulators:start --only auth,firestore --project <QA Firebase project id>
+The emulators are optional (`docs/environments.md`).
 
-# App against the emulators (QA flavor only; Android emulator, host 10.0.2.2)
-flutter run --flavor qa --dart-define=USE_AUTH_EMULATOR=true --dart-define=USE_FIRESTORE_EMULATOR=true
+```
+firebase emulators:start --only auth,firestore --project carcare-f449a
+
+# App against the emulators (debug builds only; Android emulator, host 10.0.2.2)
+flutter run --dart-define=USE_AUTH_EMULATOR=true --dart-define=USE_FIRESTORE_EMULATOR=true
 
 # Tests
 flutter test                                   # unit + widget (fakes)
@@ -216,7 +218,7 @@ flutter test                                   # unit + widget (fakes)
 firebase emulators:exec --config firebase.isolated.json --project demo-carcare-isolated --only firestore "flutter test test_emulator"
 # Device integration tests (also on the isolated instance). They install the
 # app on the device, replacing an installed copy, and uninstall it afterwards.
-firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test --flavor prod -d <android-emulator-id>"
+firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test -d <android-emulator-id>"
 
 # Edge Function (Node 24 or later, no dependencies; test keys only)
 node --test "supabase/functions/carcare-files/tests/*.test.ts"

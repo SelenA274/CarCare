@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DEBUG BUILDS ONLY (src/debug). Allows plain HTTP to the local Firebase
-     Auth Emulator. All other traffic, including Firebase production, still
+     Auth Emulator. All other traffic, including the real Firebase project, still
      requires TLS (PRD NFR-03). -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">

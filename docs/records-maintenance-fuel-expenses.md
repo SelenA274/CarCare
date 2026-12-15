@@ -81,7 +81,7 @@ Hardening after the security review:
   reminder in the same transaction; the rules refuse a write that would
   leave it behind (except during permanent deletion).
 
-The rules are **not deployed**. Until they are deployed, the production
+The rules are **not deployed**. Until they are deployed, the `carcare-f449a`
 database rejects every new maintenance, fuel and expense record. Deploying
 needs approval:
 
@@ -98,7 +98,7 @@ firebase emulators:exec --config firebase.isolated.json \
   --project demo-carcare-isolated --only firestore "flutter test test_emulator"
 firebase emulators:exec --config firebase.isolated.json \
   --project carcare-f449a --only auth,firestore \
-  "flutter test integration_test --flavor prod -d <android-emulator-id>"
+  "flutter test integration_test -d <android-emulator-id>"
 ```
 
 - `test/features/fuel/fuel_consumption_test.dart`: consumption, trend,

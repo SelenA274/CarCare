@@ -105,7 +105,7 @@ it.
 | D2 | **Declining** consent is stored as "no" with the date; the notice is shown again at the next scan | Otherwise a user who declined once could never scan (there is no settings screen yet). After "yes" it is never shown again (INV-AC-07). |
 | D3 | Rejected invoices keep their file | The PRD lists the file location as required. They are deleted with the vehicle; there is no invoice list yet. |
 | D4 | The record created from an invoice has **no attachment**; it links to the invoice by id | The file stays in one place; the record shows "Linked to a confirmed invoice" and the original invoice. |
-| D5 | AI model `gemini-3.5-flash-lite` (QA); **production has AI off** (`aiModel: ''`) | Production needs AI Logic, App Check and file storage first. |
+| D5 | AI model `gemini-3.5-flash-lite` (`defaultAiModel`); **AI is off in the single environment** (`aiModel: ''`) until configured | `carcare-f449a` needs AI Logic, App Check and file storage first. |
 | D6 | Amounts in another currency are left empty for the user | Costs are stored in ₪; no conversion. |
 | D7 | Review shows the four PRD fields (no odometer) | INV-FR-03; the odometer can be added later in the record. |
 
@@ -124,13 +124,14 @@ it.
 Run the device test (installs, then uninstalls `com.carcare.car_care`):
 
 ```
-firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test/invoice_scan_flow_test.dart --flavor prod -d <android-emulator-id>"
+firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test/invoice_scan_flow_test.dart -d <android-emulator-id>"
 ```
 
-Local manual run (QA flavor, once QA is set up):
+Local manual run (optional emulators, debug build; the simulator works even
+while AI is disabled in the configuration):
 
 ```
-flutter run --flavor qa --dart-define=USE_AUTH_EMULATOR=true --dart-define=USE_FIRESTORE_EMULATOR=true --dart-define=USE_AI_SIMULATOR=true
+flutter run --dart-define=USE_AUTH_EMULATOR=true --dart-define=USE_FIRESTORE_EMULATOR=true --dart-define=USE_AI_SIMULATOR=true
 ```
 
 The simulator answers with today's date, "periodic service", a sample
@@ -139,14 +140,14 @@ seen.
 
 ## 6. Setup still needed (needs your approval, console work)
 
-1. **Firebase AI Logic** in the QA project: console → AI Logic → Get
+1. **Firebase AI Logic** in `carcare-f449a`: console → AI Logic → Get
    started → Gemini Developer API (free tier).
 2. **App Check** for the Android app: Play Integrity provider; for debug
    builds register the debug token printed in `adb logcat` (App Check →
    Apps → Manage debug tokens). Then enforce App Check for AI Logic.
-3. **QA project** itself (`docs/environments.md`): until it exists, the QA
-   flavor does not start, so the real Gemini path cannot be run.
-4. Deploy the updated `firestore.rules` (QA first, production with
+3. Set `aiModel: defaultAiModel` in `lib/app/environment/environments.dart`
+   (`docs/environments.md`); until then the real Gemini path is not offered.
+4. Deploy the updated `firestore.rules` to `carcare-f449a` (with
    approval).
 5. **INV-AC-09 / INV-NFR-01**: test extraction on at least 10 real printed
    invoices (target: ≥ 70 % of readable fields correct). Needs the real
