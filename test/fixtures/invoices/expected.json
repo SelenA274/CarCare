@@ -1,0 +1,101 @@
+{
+  "_about": "Synthetic invoices for F7 (docs/f7-invoice-scanning.md §5.2). Every business, customer, vehicle, address, phone and number is fictional; no real personal or financial data. These are NOT real printed invoices and do not count towards INV-AC-09. 'model' is what a correct reading of the document gives (the AI answer); 'app' is what the review screen must then show (after the app's rules: ILS only, no future dates). null = not on the document / must be left for manual entry. descriptionKeywords: at least one must appear in the description; forbidden: none may appear (no names, phones, company numbers).",
+  "fixtures": [
+    {
+      "id": "G01", "file": "synthetic_service_invoice_2026-12-10.png", "format": "png",
+      "language": "en", "layout": "A4 tax invoice, table", "quality": "clean",
+      "model": {"date": "2026-12-10", "type": "periodicService", "totalCost": 767.00, "currency": "ILS"},
+      "app": {"date": "2026-12-10", "type": "periodicService", "costAgorot": 76700},
+      "descriptionKeywords": ["oil", "service", "filter"],
+      "forbidden": ["Test Customer", "000-000-0000", "000000000", "Example Auto"]
+    },
+    {
+      "id": "G02", "file": "synthetic_g02_en_periodic.jpg", "format": "jpg",
+      "language": "en", "layout": "A4 tax invoice, table (JPG of G01)", "quality": "clean",
+      "model": {"date": "2026-12-10", "type": "periodicService", "totalCost": 767.00, "currency": "ILS"},
+      "app": {"date": "2026-12-10", "type": "periodicService", "costAgorot": 76700},
+      "descriptionKeywords": ["oil", "service", "filter"],
+      "forbidden": ["Test Customer", "000-000-0000", "000000000", "Example Auto"]
+    },
+    {
+      "id": "G03", "file": "synthetic_service_invoice_2026-12-10.pdf", "format": "pdf",
+      "language": "en", "layout": "A4 tax invoice, table (PDF of G01, text)", "quality": "clean",
+      "model": {"date": "2026-12-10", "type": "periodicService", "totalCost": 767.00, "currency": "ILS"},
+      "app": {"date": "2026-12-10", "type": "periodicService", "costAgorot": 76700},
+      "descriptionKeywords": ["oil", "service", "filter"],
+      "forbidden": ["Test Customer", "000-000-0000", "000000000", "Example Auto"]
+    },
+    {
+      "id": "G04", "file": "synthetic_g04_he_tyres.png", "format": "png",
+      "language": "he", "layout": "A4 tax invoice, RTL table; date 03/11/2026 (day/month)", "quality": "clean",
+      "model": {"date": "2026-11-03", "type": "partReplacement", "totalCost": 2360.00, "currency": "ILS"},
+      "app": {"date": "2026-11-03", "type": "partReplacement", "costAgorot": 236000},
+      "descriptionKeywords": ["צמיג", "tyre", "tire"],
+      "forbidden": ["לקוח בדיקה", "000-0000000", "000000000", "צמיגי הדוגמה"]
+    },
+    {
+      "id": "G05", "file": "synthetic_g05_he_periodic_photo.jpg", "format": "jpg",
+      "language": "he", "layout": "A4 tax invoice photographed: 3° skew, grey background, slight blur, JPEG q70; date 15.10.2026", "quality": "photo",
+      "model": {"date": "2026-10-15", "type": "periodicService", "totalCost": 1180.00, "currency": "ILS"},
+      "app": {"date": "2026-10-15", "type": "periodicService", "costAgorot": 118000},
+      "descriptionKeywords": ["טיפול", "שמן", "מסנן"],
+      "forbidden": ["לקוח בדיקה", "000-0000000", "000000000", "מוסך הדוגמה"]
+    },
+    {
+      "id": "G06", "file": "synthetic_g06_he_repair.pdf", "format": "pdf",
+      "language": "he", "layout": "A4 tax invoice, RTL table (PDF with text); date 01/09/2026 (day/month)", "quality": "clean",
+      "model": {"date": "2026-09-01", "type": "repair", "totalCost": 3540.00, "currency": "ILS"},
+      "app": {"date": "2026-09-01", "type": "repair", "costAgorot": 354000},
+      "descriptionKeywords": ["דליפ", "אטם", "תיקון"],
+      "forbidden": ["לקוח בדיקה", "000-0000000", "000000000", "מוסך תיקונים לדוגמה"]
+    },
+    {
+      "id": "G07", "file": "synthetic_g07_en_receipt_inspection.jpg", "format": "jpg",
+      "language": "en", "layout": "narrow till receipt, monospace; total 'NIS'", "quality": "clean",
+      "model": {"date": "2026-08-20", "type": "inspection", "totalCost": 105.00, "currency": "ILS"},
+      "app": {"date": "2026-08-20", "type": "inspection", "costAgorot": 10500},
+      "descriptionKeywords": ["inspection", "test", "roadworthiness"],
+      "forbidden": ["000-000-0000", "EXAMPLE TEST STATION", "Example Test Station"]
+    },
+    {
+      "id": "G08", "file": "synthetic_g08_en_usd_currency.png", "format": "png",
+      "language": "en", "layout": "A4 service invoice in US dollars", "quality": "clean",
+      "model": {"date": "2026-07-14", "type": "periodicService", "totalCost": 189.99, "currency": "USD"},
+      "app": {"date": "2026-07-14", "type": "periodicService", "costAgorot": null},
+      "descriptionKeywords": ["oil", "check"],
+      "forbidden": ["Test Customer", "000-000-0000", "Sample Motors"]
+    },
+    {
+      "id": "G09", "file": "synthetic_g09_he_battery_no_date.png", "format": "png",
+      "language": "he", "layout": "short receipt with NO date", "quality": "clean",
+      "model": {"date": null, "type": "partReplacement", "totalCost": 650.00, "currency": "ILS"},
+      "app": {"date": null, "type": "partReplacement", "costAgorot": 65000},
+      "descriptionKeywords": ["מצבר", "battery"],
+      "forbidden": ["לקוח בדיקה", "000-0000000", "000000000", "מצברים לדוגמה"]
+    },
+    {
+      "id": "G10", "file": "synthetic_g10_he_low_quality.jpg", "format": "jpg",
+      "language": "he", "layout": "A4 tax invoice, downscaled to 30%, washed out, JPEG q30; date 22/06/2026", "quality": "difficult",
+      "model": {"date": "2026-06-22", "type": "periodicService", "totalCost": 890.00, "currency": "ILS"},
+      "app": {"date": "2026-06-22", "type": "periodicService", "costAgorot": 89000},
+      "descriptionKeywords": ["טיפול", "שמן", "מסנן"],
+      "forbidden": ["לקוח בדיקה", "000-0000000", "מוסך הדוגמה"]
+    },
+    {
+      "id": "G11", "file": "synthetic_g11_en_ambiguous_totals.png", "format": "png",
+      "language": "en", "layout": "pre-VAT 'TOTAL 1,200.00' printed largest; real total incl. VAT 1,416.00 small, split card/cash", "quality": "clean",
+      "model": {"date": "2026-05-05", "type": "repair", "totalCost": 1416.00, "currency": "ILS"},
+      "app": {"date": "2026-05-05", "type": "repair", "costAgorot": 141600},
+      "descriptionKeywords": ["electrical", "alternator", "wiring"],
+      "forbidden": ["Test Customer", "000-000-0000", "000000000", "Example Auto Electric"]
+    },
+    {
+      "id": "G12", "file": "synthetic_g12_not_an_invoice.png", "format": "png",
+      "language": "en", "layout": "grocery receipt (not a vehicle service invoice)", "quality": "clean",
+      "model": {"date": null, "type": null, "totalCost": null, "currency": null},
+      "app": {"date": null, "type": null, "costAgorot": null},
+      "descriptionKeywords": [],
+      "forbidden": ["Milk", "Bread", "Example Grocery"]
+    }
+  ]
+}
