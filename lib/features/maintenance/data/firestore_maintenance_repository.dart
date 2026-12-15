@@ -38,13 +38,13 @@ abstract final class MaintenanceMapper {
     MaintenanceFields.attachmentPath: attachment?.path,
     MaintenanceFields.attachmentType: attachment?.type.extension,
     MaintenanceFields.attachmentSize: attachment?.sizeBytes,
-    MaintenanceFields.attachmentName: _shortName(attachment?.name),
+    MaintenanceFields.attachmentName: shortFileName(attachment?.name),
   };
 
   /// The longest original file name kept (shown only as a label).
   static const int attachmentNameMaxLength = 120;
 
-  static String? _shortName(String? name) {
+  static String? shortFileName(String? name) {
     final trimmed = name?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
     if (trimmed.length <= attachmentNameMaxLength) return trimmed;

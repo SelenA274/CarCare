@@ -7,6 +7,7 @@ import '../../../shared/files/attachment_picker.dart';
 import '../../../shared/presentation/data_messages.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/message_banner.dart';
+import '../../reminders/presentation/reminder_flows.dart';
 import '../application/garage_services.dart';
 import '../application/vehicle_form_controller.dart';
 import '../domain/vehicle.dart';
@@ -100,7 +101,18 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       licenseExpiry: _licenseExpiry,
     );
     final saved = await _controller.save(details);
-    if (saved && mounted) Navigator.of(context).pop(_controller.vehicleId);
+    if (!saved || !mounted) return;
+    // Its insurance and licence dates now have reminders (REM-FR-01): the
+    // right moment to ask for notifications (D6).
+    if (details.insuranceExpiry != null || details.licenseExpiry != null) {
+      await askForNotificationsInContext(
+        context,
+        widget.services,
+        reportDenied: false,
+      );
+      if (!mounted) return;
+    }
+    Navigator.of(context).pop(_controller.vehicleId);
   }
 
   @override

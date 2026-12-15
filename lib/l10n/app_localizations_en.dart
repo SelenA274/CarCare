@@ -1040,4 +1040,644 @@ class AppLocalizationsEn extends AppLocalizations {
   String recordTextTooLong(int max) {
     return 'Too long (up to $max). Emoji and some symbols count as 2 or more.';
   }
+
+  @override
+  String get dashboardScanInvoice => 'Scan invoice';
+
+  @override
+  String get invoiceScanTitle => 'Scan invoice';
+
+  @override
+  String get invoiceVehicleLabel => 'Vehicle';
+
+  @override
+  String get invoiceChooseIntro =>
+      'Take a photo of a service invoice or choose a file. We\'ll read the date, type, description and cost, and you\'ll check them before anything is saved.';
+
+  @override
+  String get invoiceTakePhoto => 'Take a photo';
+
+  @override
+  String get invoiceFileHint => 'JPG, PNG or PDF, up to 10 MB.';
+
+  @override
+  String get invoiceEnterManually => 'Enter manually';
+
+  @override
+  String get invoiceCameraDenied =>
+      'The camera isn\'t available or permission was denied. You can choose a file or enter the details manually.';
+
+  @override
+  String get invoiceUnavailable =>
+      'Invoice scanning isn\'t available right now because secure file storage isn\'t set up. You can enter the details manually.';
+
+  @override
+  String get invoicePrivacyTitle => 'Before your first scan';
+
+  @override
+  String get invoicePrivacyBody =>
+      'To read the invoice, its image or file is sent to an external AI service (Google Gemini). Only the invoice is sent – not your account details or licence plate. The invoice is also stored privately in your account, and only you can access it. Nothing is saved to your maintenance history until you check and confirm it.';
+
+  @override
+  String get invoicePrivacyAgree => 'Agree and send';
+
+  @override
+  String get invoicePrivacyDecline => 'Don\'t send';
+
+  @override
+  String get invoiceDeclinedTitle => 'The invoice wasn\'t sent';
+
+  @override
+  String get invoiceDeclinedBody =>
+      'Without your consent the invoice isn\'t sent to the AI service. You can enter the maintenance details manually.';
+
+  @override
+  String get invoiceChooseAnother => 'Choose another invoice';
+
+  @override
+  String get invoiceUploading => 'Saving the invoice securely…';
+
+  @override
+  String get invoiceReading => 'Reading the invoice…';
+
+  @override
+  String get invoiceReadingHint => 'This usually takes a few seconds.';
+
+  @override
+  String invoiceUploadFailed(String reason) {
+    return 'The invoice couldn\'t be saved. $reason';
+  }
+
+  @override
+  String invoiceReadFailed(String reason) {
+    return 'The invoice couldn\'t be read. $reason';
+  }
+
+  @override
+  String get invoiceReviewIntro =>
+      'Check the details read from the invoice and correct them if needed. Nothing is saved until you tap \"Confirm and save\".';
+
+  @override
+  String get invoiceAiNotice =>
+      'These details were read automatically by AI and may contain mistakes.';
+
+  @override
+  String invoiceMissingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fields couldn\'t be read from the invoice and are marked for manual entry.',
+      one: '1 field couldn\'t be read from the invoice and is marked for manual entry.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invoiceFieldNotRead =>
+      'Not read from the invoice – enter it manually';
+
+  @override
+  String get invoiceConfirmSave => 'Confirm and save';
+
+  @override
+  String get invoiceCancelReview => 'Cancel without saving';
+
+  @override
+  String get invoiceSaved =>
+      'Saved to the maintenance history as \"From invoice\"';
+
+  @override
+  String get invoiceDiscardTitle => 'Leave without saving?';
+
+  @override
+  String get invoiceDiscardBody =>
+      'No maintenance record will be created from this invoice.';
+
+  @override
+  String get invoiceDiscardConfirm => 'Leave without saving';
+
+  @override
+  String get invoiceKeepReviewing => 'Keep reviewing';
+
+  @override
+  String get invoicePreviewLabel => 'The invoice';
+
+  @override
+  String get aiErrorNetwork =>
+      'There\'s no connection to the AI service. Check your internet connection and try again.';
+
+  @override
+  String get aiErrorTimeout =>
+      'The AI service didn\'t answer in time. You can try again.';
+
+  @override
+  String get aiErrorUnavailable =>
+      'The AI service isn\'t available right now. Try again later.';
+
+  @override
+  String get aiErrorQuota =>
+      'The AI service has reached its usage limit for now. Try again later.';
+
+  @override
+  String get aiErrorRateLimited =>
+      'Too many requests in a short time. Wait a minute and try again.';
+
+  @override
+  String get aiErrorBlocked => 'The AI service couldn\'t process this request.';
+
+  @override
+  String get aiErrorInvalidResponse =>
+      'The AI service\'s answer couldn\'t be used. You can try again.';
+
+  @override
+  String get aiErrorNotConfigured =>
+      'The AI service isn\'t set up in this version of the app.';
+
+  @override
+  String get maintenanceInvoiceOriginal => 'Original invoice';
+
+  @override
+  String get invoiceViewOriginal => 'View invoice';
+
+  @override
+  String get invoiceOriginalImage => 'Image of the original invoice';
+
+  @override
+  String get invoiceOriginalLoading => 'Loading the invoice…';
+
+  @override
+  String invoiceOriginalLoadFailed(String reason) {
+    return 'The original invoice couldn\'t be loaded. $reason';
+  }
+
+  @override
+  String get invoiceOriginalMissing =>
+      'The original invoice is no longer available.';
+
+  @override
+  String get invoiceOriginalStorageUnavailable =>
+      'The original invoice can\'t be shown in this version of the app because secure file storage isn\'t set up.';
+
+  @override
+  String get invoiceViewerZoomHint => 'Pinch to zoom and drag to move.';
+
+  @override
+  String get dashboardAssistantTitle => 'AI assistant';
+
+  @override
+  String get dashboardAssistantBody =>
+      'Ask car questions or analyse your maintenance and cost history.';
+
+  @override
+  String get dashboardOpenAssistant => 'Open the assistant';
+
+  @override
+  String get assistantTitle => 'AI assistant';
+
+  @override
+  String get assistantDisclaimer =>
+      'Answers are generated by AI (Google Gemini) and are general guidance only, not a professional diagnosis. Only your question is sent and, if you choose a vehicle, its details and records, without the licence plate. The conversation isn\'t saved.';
+
+  @override
+  String get assistantVehicleLabel => 'Vehicle for context (optional)';
+
+  @override
+  String get assistantNoVehicle => 'No vehicle – general question';
+
+  @override
+  String get assistantLoadingRecords => 'Loading the vehicle\'s records…';
+
+  @override
+  String assistantRecordsFailed(String reason) {
+    return 'The vehicle\'s records couldn\'t be loaded. $reason';
+  }
+
+  @override
+  String get assistantNoMaintenance =>
+      'This vehicle has no maintenance records yet, so answers will be general.';
+
+  @override
+  String get assistantAnalyze => 'Analyse history';
+
+  @override
+  String get assistantAnalyzeHint =>
+      'Choose a vehicle to analyse its maintenance and cost history.';
+
+  @override
+  String get assistantEmpty =>
+      'Ask anything about your car, for example: \"How often should I change the oil?\"';
+
+  @override
+  String get assistantQuestionLabel => 'Your question';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantThinking => 'Preparing an answer…';
+
+  @override
+  String assistantFailed(String reason) {
+    return 'No answer was received. $reason';
+  }
+
+  @override
+  String get assistantGuidanceTag =>
+      'AI guidance · not a professional diagnosis';
+
+  @override
+  String get assistantSafetyNotice =>
+      'This may concern a safety or mechanical fault. This isn\'t a professional diagnosis – have the vehicle checked by a qualified mechanic.';
+
+  @override
+  String get assistantGeneralAnswerNote =>
+      'There are no maintenance records for this vehicle, so this is a general answer.';
+
+  @override
+  String get assistantBasisGeneral =>
+      'Based on: general knowledge, no vehicle data';
+
+  @override
+  String assistantMaintenanceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maintenance records',
+      one: '1 maintenance record',
+      zero: 'no maintenance records',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantCostCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other costs',
+      one: '1 other cost',
+      zero: 'no other costs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assistantBasisVehicle(
+    String vehicle,
+    String maintenance,
+    String costs,
+  ) {
+    return 'Based on: $vehicle · $maintenance · $costs';
+  }
+
+  @override
+  String assistantBasisPeriod(String from, String to) {
+    return '($from – $to)';
+  }
+
+  @override
+  String assistantAnalysisRequest(String vehicle) {
+    return 'History analysis: $vehicle';
+  }
+
+  @override
+  String get assistantAnalysisTitle => 'History analysis';
+
+  @override
+  String get assistantRepeats => 'Repeats';
+
+  @override
+  String get assistantUnusualCosts => 'Unusual costs';
+
+  @override
+  String get assistantObservations => 'Observations';
+
+  @override
+  String get assistantSuggestions => 'Suggestions (guidance only)';
+
+  @override
+  String get assistantNothingFound =>
+      'No repeats or unusual costs were found in the available data.';
+
+  @override
+  String assistantLimited(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'There are only $count records, so the analysis is limited and not a firm conclusion.',
+      one: 'There\'s only 1 record, so the analysis is limited and not a firm conclusion.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assistantNotEnoughData =>
+      'There isn\'t enough data for an analysis. Add maintenance records or expenses for this vehicle and try again.';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersTabUpcoming => 'Upcoming';
+
+  @override
+  String get remindersTabOverdue => 'Overdue';
+
+  @override
+  String get remindersTabCompleted => 'Completed';
+
+  @override
+  String remindersTabWithCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get remindersEmptyUpcomingTitle => 'No upcoming reminders';
+
+  @override
+  String get remindersEmptyUpcomingBody =>
+      'Reminders are created from the vehicle\'s insurance and licence expiry dates, and after you log a periodic service.';
+
+  @override
+  String get remindersEmptyOverdueTitle => 'Nothing overdue';
+
+  @override
+  String get remindersEmptyOverdueBody =>
+      'Reminders whose date has passed without being marked as done appear here.';
+
+  @override
+  String get remindersEmptyCompletedTitle => 'No completed reminders';
+
+  @override
+  String get remindersEmptyCompletedBody =>
+      'Reminders you mark as done appear here.';
+
+  @override
+  String get remindersNoVehicle =>
+      'There\'s no active vehicle. Reminders are shown for active vehicles only.';
+
+  @override
+  String get reminderTypeInsurance => 'Insurance renewal';
+
+  @override
+  String get reminderTypeLicense => 'Vehicle licence renewal';
+
+  @override
+  String get reminderTypeNextService => 'Next periodic service';
+
+  @override
+  String get reminderStateUpcoming => 'Upcoming';
+
+  @override
+  String get reminderStateOverdue => 'Overdue';
+
+  @override
+  String get reminderStateCompleted => 'Done';
+
+  @override
+  String get reminderStateDisabled => 'Off';
+
+  @override
+  String reminderDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String reminderDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderDetailsTitle => 'Reminder';
+
+  @override
+  String get reminderVehicleLabel => 'Vehicle';
+
+  @override
+  String get reminderDueLabel => 'Due date';
+
+  @override
+  String get reminderStatusLabel => 'Status';
+
+  @override
+  String get reminderNotificationsLabel => 'Notifications';
+
+  @override
+  String get reminderNotificationsSchedule =>
+      'The day before and on the day, at 09:00';
+
+  @override
+  String get reminderNotificationsNone => 'No notifications are sent';
+
+  @override
+  String get reminderOverdueNote =>
+      'The date has passed and the reminder isn\'t marked as done. No more notifications will be sent.';
+
+  @override
+  String get reminderDisabledNote =>
+      'This reminder is off, so no notifications are sent for it.';
+
+  @override
+  String get reminderFromVehicleNote =>
+      'This date comes from the vehicle details. To change it, edit the vehicle.';
+
+  @override
+  String get reminderMarkDone => 'Mark as done';
+
+  @override
+  String get reminderMarkDoneTitle => 'Mark this reminder as done?';
+
+  @override
+  String get reminderMarkDoneBody =>
+      'Notifications for this date will stop. After you renew, update the new expiry date in the vehicle details and a new reminder will be created.';
+
+  @override
+  String get reminderTurnOff => 'Turn off reminder';
+
+  @override
+  String get reminderTurnOn => 'Turn on reminder';
+
+  @override
+  String get reminderCompleted => 'Reminder marked as done';
+
+  @override
+  String get reminderTurnedOff =>
+      'Reminder turned off. No notifications will be sent for it.';
+
+  @override
+  String get reminderTurnedOn => 'Reminder turned on';
+
+  @override
+  String reminderActionFailed(String reason) {
+    return 'The change wasn\'t saved. $reason';
+  }
+
+  @override
+  String get reminderNotFound =>
+      'This reminder no longer exists. Its date may have been removed from the vehicle details.';
+
+  @override
+  String get reminderUnavailable =>
+      'This reminder isn\'t available. The vehicle may have been archived or deleted.';
+
+  @override
+  String get reminderLinkedRecordLabel => 'Service record';
+
+  @override
+  String get reminderOpenRecord => 'View service record';
+
+  @override
+  String get reminderRecordDeleted =>
+      'The service record saved when it was completed has been deleted.';
+
+  @override
+  String get reminderCompleteServiceTitle => 'Complete service';
+
+  @override
+  String get reminderCompleteServiceNote =>
+      'The service details are saved in the maintenance log and the reminder is marked as done.';
+
+  @override
+  String get reminderServiceCompleted =>
+      'Service saved and reminder marked as done';
+
+  @override
+  String get notificationsOffBanner =>
+      'Notifications are off. Your reminders are shown here in the app, but notifications outside the app may not arrive.';
+
+  @override
+  String get notificationsAskBanner =>
+      'You can get a notification the day before and on the due date, at 09:00.';
+
+  @override
+  String get notificationsAllow => 'Allow notifications';
+
+  @override
+  String get notificationsOpenSettings => 'Open notification settings';
+
+  @override
+  String get notificationsPromptTitle => 'Get reminder notifications?';
+
+  @override
+  String get notificationsPromptBody =>
+      'CarCare will notify you the day before and on the due date, at 09:00. You can change this anytime in the device settings. Without notifications, reminders are still shown in the app.';
+
+  @override
+  String get notificationsPromptAllow => 'Continue';
+
+  @override
+  String get notificationsPromptLater => 'Not now';
+
+  @override
+  String get notificationsDeniedSaved =>
+      'Reminder saved. Notifications are off, so the notification may not arrive; the reminder is shown in the app.';
+
+  @override
+  String get dashboardRemindersEmpty =>
+      'No upcoming reminders for this vehicle.';
+
+  @override
+  String get dashboardRemindersAll => 'All reminders';
+
+  @override
+  String get notificationChannelName => 'Reminders';
+
+  @override
+  String get notificationChannelDescription =>
+      'Insurance, licence and service reminders';
+
+  @override
+  String get notificationInsuranceTomorrow => 'Insurance expires tomorrow';
+
+  @override
+  String get notificationInsuranceToday => 'Insurance expires today';
+
+  @override
+  String get notificationLicenseTomorrow => 'Vehicle licence expires tomorrow';
+
+  @override
+  String get notificationLicenseToday => 'Vehicle licence expires today';
+
+  @override
+  String get notificationServiceTomorrow => 'Periodic service due tomorrow';
+
+  @override
+  String get notificationServiceToday => 'Periodic service due today';
+
+  @override
+  String notificationBody(String vehicle) {
+    return '$vehicle · Tap to open the reminder';
+  }
+
+  @override
+  String notificationTestTitle(int number) {
+    return 'Test notification $number';
+  }
+
+  @override
+  String notificationTestBody(String time) {
+    return 'Scheduled for $time';
+  }
+
+  @override
+  String get remindersDebugNotifyNow => 'Test: notify now';
+
+  @override
+  String get remindersDebugSchedule => 'Test: 10 notifications, one a minute';
+
+  @override
+  String remindersDebugScheduled(String time) {
+    return '10 test notifications scheduled, the first at $time';
+  }
+
+  @override
+  String get remindersMoreActions => 'More actions';
+
+  @override
+  String get remindersDebugScheduleNineAm =>
+      'Test: 10 notifications tomorrow, 09:00–09:09';
+
+  @override
+  String get exactAlarmsPromptTitle => 'Get reminders exactly at 09:00?';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'For reminder notifications to arrive on time, allow CarCare to set alarms and reminders. On the next screen, turn the permission on and return to the app. Without it, Android may show reminders up to an hour late.';
+
+  @override
+  String get exactAlarmsPromptAllow => 'Open settings';
+
+  @override
+  String get exactAlarmsBanner =>
+      'Reminders may arrive up to an hour late. To get them exactly at 09:00, allow alarms and reminders.';
+
+  @override
+  String get exactAlarmsAllow => 'Allow exact timing';
+
+  @override
+  String get remindersDebugTapTest =>
+      'Test: notification that opens a reminder, in a minute';
+
+  @override
+  String get remindersDebugClear => 'Test: remove test notifications';
 }

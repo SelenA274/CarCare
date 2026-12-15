@@ -17,6 +17,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:car_care/features/reminders/data/firestore_reminder_repository.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
@@ -142,7 +143,7 @@ void main() {
           fileStore: null,
           picker: DeviceAttachmentPicker(),
           maintenance: FirestoreMaintenanceRepository(fileStore: null),
-          reminders: FirestoreNextServiceReminderRepository(),
+          reminders: FirestoreReminderRepository(),
           fuel: FirestoreFuelRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),
@@ -423,7 +424,7 @@ void main() {
       details: const VehicleDetails(make: 'Kia', model: 'Picanto', year: 2021),
     );
     final maintenance = FirestoreMaintenanceRepository(fileStore: null);
-    final reminderRepo = FirestoreNextServiceReminderRepository();
+    final reminderRepo = FirestoreReminderRepository();
     final vehicle = FirebaseFirestore.instance.doc('users/$uid/vehicles/car');
     final date = CalendarDate.today().subtract(const Duration(days: 1));
     MaintenanceDetails details(MaintenanceEventType type) =>

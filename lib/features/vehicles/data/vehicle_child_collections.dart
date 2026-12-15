@@ -3,9 +3,8 @@
 /// Permanent deletion (GAR-FR-09) removes every document of every
 /// collection listed here before it removes the vehicle. Firestore clients
 /// cannot discover sub-collections, so **each feature that stores data
-/// under a vehicle must add its collection here** when it is implemented
-/// (planned: `maintenance` F2, `reminders` F3, `fuel` F4, `expenses` F5,
-/// `invoices` F6), together with its own rules in `firestore.rules`.
+/// under a vehicle must add its collection here** when it is implemented,
+/// together with its own rules in `firestore.rules`.
 ///
 /// Vehicle files (including maintenance attachments) are removed
 /// separately: everything under the vehicle's storage folder.
@@ -14,4 +13,5 @@ const List<String> vehicleChildCollections = [
   'reminders', // next-service reminders accepted after a periodic service
   'fuel', // Fuel Log
   'expenses', // Expenses
+  'invoices', // Invoice Scanning (the files are in the vehicle's folder)
 ];

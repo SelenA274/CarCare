@@ -16,7 +16,8 @@
                 "--flavor",
                 "qa",
                 "--dart-define=USE_AUTH_EMULATOR=true",
-                "--dart-define=USE_FIRESTORE_EMULATOR=true"
+                "--dart-define=USE_FIRESTORE_EMULATOR=true",
+                "--dart-define=USE_AI_SIMULATOR=true"
             ]
         },
         {
@@ -25,6 +26,20 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": ["--flavor", "qa"]
+        },
+        {
+            // Real Gemini through Firebase AI Logic. Needs the git-ignored
+            // config/qa.local.json (App Check debug token, device file
+            // storage); see docs/environments.md.
+            "name": "CarCare QA (real AI, debug)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": [
+                "--flavor",
+                "qa",
+                "--dart-define-from-file=config/qa.local.json"
+            ]
         },
         {
             "name": "CarCare PRODUCTION",

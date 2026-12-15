@@ -8,8 +8,10 @@ import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../fuel/presentation/fuel_log_screen.dart';
+import '../../invoices/presentation/invoice_scan_screen.dart';
 import '../../maintenance/presentation/maintenance_flows.dart';
 import '../../maintenance/presentation/maintenance_history_screen.dart';
+import '../../reminders/presentation/reminders_screen.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -130,6 +132,21 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
             ),
           ],
         ),
+        // Invoice scanning (INV-FR-11), when this build has an AI service.
+        if (widget.services.invoiceScanning != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppSecondaryButton(
+            key: const Key('dashboard.scanInvoice'),
+            label: l10n.dashboardScanInvoice,
+            icon: Icons.document_scanner_outlined,
+            onPressed: () => openInvoiceScan(
+              context,
+              garage: widget.garage,
+              services: widget.services,
+              vehicle: v,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         ListenableBuilder(
           listenable: _records,
@@ -294,7 +311,8 @@ class _QuickAction extends StatelessWidget {
 }
 
 /// Links from the vehicle details screen (SCR-05, GAR-AC-04) to the
-/// vehicle's maintenance history, fuel log and expenses.
+/// vehicle's maintenance history, fuel log and expenses, and to its
+/// reminders while it is active (SCR-09; D11).
 class VehicleRecordsLinks extends StatelessWidget {
   const VehicleRecordsLinks({
     super.key,
@@ -337,6 +355,19 @@ class VehicleRecordsLinks extends StatelessWidget {
               ),
             ),
           ),
+          if (vehicle.isActive)
+            tile(
+              const Key('vehicleDetails.reminders'),
+              Icons.notifications_outlined,
+              l10n.remindersTitle,
+              () => push(
+                RemindersScreen.route(
+                  garage: garage,
+                  services: services,
+                  vehicleId: vehicle.id,
+                ),
+              ),
+            ),
           tile(
             const Key('vehicleDetails.fuel'),
             Icons.local_gas_station_outlined,

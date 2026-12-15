@@ -24,6 +24,7 @@ class EnvironmentConfig {
     required this.expectedFirebaseProjectId,
     required this.fileStorage,
     required this.allowsEmulators,
+    this.aiModel = '',
   });
 
   final AppEnvironment environment;
@@ -46,6 +47,13 @@ class EnvironmentConfig {
   /// Whether the local Firebase emulators may replace the real backend
   /// (debug builds of QA only).
   final bool allowsEmulators;
+
+  /// The Gemini model used through Firebase AI Logic (invoice scanning, AI
+  /// assistant); empty while AI is not set up for this environment's
+  /// Firebase project (AI features are then not offered).
+  final String aiModel;
+
+  bool get hasAi => aiModel.isNotEmpty;
 
   bool get isProduction => environment == AppEnvironment.production;
 }

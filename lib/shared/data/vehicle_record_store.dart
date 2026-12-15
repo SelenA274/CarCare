@@ -86,6 +86,18 @@ class VehicleRecordStore {
     }
   }
 
+  /// The record [recordId], or `null` when it does not exist. Read from the
+  /// server when it can be reached, otherwise from the local cache; fails
+  /// with a [DataException] (for example [DataFailure.permissionDenied]).
+  Future<Map<String, dynamic>?> fetch({
+    required String ownerId,
+    required String vehicleId,
+    required String recordId,
+  }) => _run('read', () async {
+    final doc = await _records(ownerId, vehicleId).doc(recordId).get();
+    return doc.data();
+  });
+
   /// A new, unique record id (kept by the form for every retry).
   String newId(String ownerId, String vehicleId) =>
       _records(ownerId, vehicleId).doc().id;
@@ -170,6 +182,41 @@ class VehicleRecordStore {
     }, timeout: serverConfirmationTimeout);
     _check(result.outcome);
     return result.data;
+  });
+
+  /// Runs [action] in one transaction that first checks the vehicle exists
+  /// and is active, with the same server check, time limit and error
+  /// mapping as [save]. For writes that span several documents of the
+  /// vehicle (e.g. an invoice and the record created from it).
+  ///
+  /// [action] gets the transaction, the vehicle's sub-collections by name
+  /// and the vehicle's data as read in the transaction, and returns `null`
+  /// on success or the [DataFailure] to report (the transaction then
+  /// writes nothing).
+  Future<void> runVehicleTransaction({
+    required String ownerId,
+    required String vehicleId,
+    required String operation,
+    required Future<DataFailure?> Function(
+      Transaction tx,
+      CollectionReference<Map<String, dynamic>> Function(String collection)
+      collectionOf,
+      Map<String, dynamic> vehicle,
+    )
+    action,
+  }) => _run(operation, () async {
+    final vehicleRef = _vehicle(ownerId, vehicleId);
+    await _requireServer(vehicleRef);
+    final failure = await _db.runTransaction<DataFailure?>((tx) async {
+      final vehicle = await tx.get(vehicleRef);
+      if (!vehicle.exists) return DataFailure.notFound;
+      final data = vehicle.data() ?? const <String, dynamic>{};
+      if (data['status'] != 'active') {
+        return DataFailure.notAllowedInCurrentState;
+      }
+      return action(tx, vehicleRef.collection, data);
+    }, timeout: serverConfirmationTimeout);
+    if (failure != null) throw DataException(failure);
   });
 
   void _deleteAll(

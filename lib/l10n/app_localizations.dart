@@ -1951,6 +1951,1006 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הטקסט ארוך מדי (עד {max}). אימוג׳י וחלק מהסמלים נספרים כ-2 או יותר.'**
   String recordTextTooLong(int max);
+
+  /// Dashboard button: opens invoice scanning (INV-FR-11)
+  ///
+  /// In he, this message translates to:
+  /// **'סריקת חשבונית'**
+  String get dashboardScanInvoice;
+
+  /// SCR-12 title
+  ///
+  /// In he, this message translates to:
+  /// **'סריקת חשבונית'**
+  String get invoiceScanTitle;
+
+  /// Vehicle the invoice belongs to
+  ///
+  /// In he, this message translates to:
+  /// **'רכב'**
+  String get invoiceVehicleLabel;
+
+  /// SCR-12 intro
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לצלם חשבונית טיפול או לבחור קובץ. נקרא ממנה את התאריך, הסוג, התיאור והעלות, והפרטים ייבדקו על ידך לפני שמשהו נשמר.'**
+  String get invoiceChooseIntro;
+
+  /// Button: camera
+  ///
+  /// In he, this message translates to:
+  /// **'צילום חשבונית'**
+  String get invoiceTakePhoto;
+
+  /// Allowed invoice files (INV-FR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'JPG, PNG או PDF, עד 10MB.'**
+  String get invoiceFileHint;
+
+  /// Button: opens the maintenance form instead (INV-FR-09/10)
+  ///
+  /// In he, this message translates to:
+  /// **'הזנה ידנית'**
+  String get invoiceEnterManually;
+
+  /// Camera permission denied (INV-FR-09)
+  ///
+  /// In he, this message translates to:
+  /// **'המצלמה אינה זמינה או שההרשאה נדחתה. אפשר לבחור קובץ או להזין את הפרטים ידנית.'**
+  String get invoiceCameraDenied;
+
+  /// Scanning unavailable in this build (no file storage)
+  ///
+  /// In he, this message translates to:
+  /// **'סריקת חשבוניות אינה זמינה כרגע, כי אחסון הקבצים המאובטח לא הוגדר. אפשר להזין את הפרטים ידנית.'**
+  String get invoiceUnavailable;
+
+  /// Privacy notice title (INV-FR-07, W12b)
+  ///
+  /// In he, this message translates to:
+  /// **'לפני הסריקה הראשונה'**
+  String get invoicePrivacyTitle;
+
+  /// Privacy notice text (INV-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לקרוא את החשבונית, התמונה או הקובץ שלה נשלחים לשירות AI חיצוני (Google Gemini). נשלחת רק החשבונית – לא פרטי החשבון ולא מספר הרישוי. החשבונית נשמרת גם באופן פרטי בחשבון שלך, ורק לך יש גישה אליה. שום דבר לא נשמר בהיסטוריית הטיפולים לפני הבדיקה והאישור שלך.'**
+  String get invoicePrivacyBody;
+
+  /// Privacy notice: consent
+  ///
+  /// In he, this message translates to:
+  /// **'הסכמה ושליחה'**
+  String get invoicePrivacyAgree;
+
+  /// Privacy notice: decline (INV-FR-08)
+  ///
+  /// In he, this message translates to:
+  /// **'לא לשלוח'**
+  String get invoicePrivacyDecline;
+
+  /// After declining consent
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית לא נשלחה'**
+  String get invoiceDeclinedTitle;
+
+  /// After declining consent (INV-FR-08)
+  ///
+  /// In he, this message translates to:
+  /// **'ללא הסכמה החשבונית אינה נשלחת לשירות ה-AI. אפשר להזין את פרטי הטיפול ידנית.'**
+  String get invoiceDeclinedBody;
+
+  /// Button: back to the start
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת חשבונית אחרת'**
+  String get invoiceChooseAnother;
+
+  /// Loading: uploading the file
+  ///
+  /// In he, this message translates to:
+  /// **'שומרים את החשבונית באופן מאובטח…'**
+  String get invoiceUploading;
+
+  /// Loading: AI extraction (NFR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'קוראים את החשבונית…'**
+  String get invoiceReading;
+
+  /// Loading hint
+  ///
+  /// In he, this message translates to:
+  /// **'זה לוקח בדרך כלל כמה שניות.'**
+  String get invoiceReadingHint;
+
+  /// Upload or save of the invoice failed (INV-FR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לשמור את החשבונית. {reason}'**
+  String invoiceUploadFailed(String reason);
+
+  /// AI extraction failed (INV-FR-10)
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לקרוא את החשבונית. {reason}'**
+  String invoiceReadFailed(String reason);
+
+  /// Review screen intro (INV-FR-03/05)
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי לבדוק את הפרטים שנקראו מהחשבונית ולתקן לפי הצורך. שום דבר לא נשמר לפני לחיצה על ״אישור ושמירה״.'**
+  String get invoiceReviewIntro;
+
+  /// Review screen: AI output may be wrong (NFR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'הפרטים נקראו אוטומטית בעזרת AI ועשויים להכיל טעויות.'**
+  String get invoiceAiNotice;
+
+  /// Review: number of missing fields (INV-FR-04)
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{שדה אחד לא נקרא מהחשבונית ומסומן להזנה ידנית.} other{{count} שדות לא נקראו מהחשבונית ומסומנים להזנה ידנית.}}'**
+  String invoiceMissingCount(int count);
+
+  /// Marks a missing or unreadable field (INV-FR-04); shown with an icon, not by colour only
+  ///
+  /// In he, this message translates to:
+  /// **'לא נקרא מהחשבונית – יש להזין ידנית'**
+  String get invoiceFieldNotRead;
+
+  /// Creates the maintenance record (INV-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'אישור ושמירה'**
+  String get invoiceConfirmSave;
+
+  /// Leaves the review; no record is created (INV-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול ללא שמירה'**
+  String get invoiceCancelReview;
+
+  /// After confirming (INV-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'הטיפול נשמר בהיסטוריה עם התווית ״מחשבונית״'**
+  String get invoiceSaved;
+
+  /// Confirm leaving the review
+  ///
+  /// In he, this message translates to:
+  /// **'לצאת בלי לשמור?'**
+  String get invoiceDiscardTitle;
+
+  /// Confirm leaving the review (INV-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'לא תיווצר רשומת טיפול מהחשבונית הזו.'**
+  String get invoiceDiscardBody;
+
+  /// Confirm leaving
+  ///
+  /// In he, this message translates to:
+  /// **'יציאה בלי שמירה'**
+  String get invoiceDiscardConfirm;
+
+  /// Stay on the review
+  ///
+  /// In he, this message translates to:
+  /// **'המשך בדיקה'**
+  String get invoiceKeepReviewing;
+
+  /// Review: label of the invoice preview
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית'**
+  String get invoicePreviewLabel;
+
+  /// AI failure: network
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לשירות ה-AI. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.'**
+  String get aiErrorNetwork;
+
+  /// AI failure: no answer within 30 s (NFR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI לא ענה בזמן. אפשר לנסות שוב.'**
+  String get aiErrorTimeout;
+
+  /// AI failure: service unavailable
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI אינו זמין כרגע. אפשר לנסות שוב מאוחר יותר.'**
+  String get aiErrorUnavailable;
+
+  /// AI failure: quota exceeded
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI הגיע למגבלת השימוש שלו כרגע. אפשר לנסות שוב מאוחר יותר.'**
+  String get aiErrorQuota;
+
+  /// AI failure: client-side call limit
+  ///
+  /// In he, this message translates to:
+  /// **'נשלחו יותר מדי בקשות בזמן קצר. כדאי להמתין דקה ולנסות שוב.'**
+  String get aiErrorRateLimited;
+
+  /// AI failure: blocked by safety filters
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI לא יכול היה לעבד את הבקשה הזו.'**
+  String get aiErrorBlocked;
+
+  /// AI failure: unusable answer
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה להשתמש בתשובה של שירות ה-AI. אפשר לנסות שוב.'**
+  String get aiErrorInvalidResponse;
+
+  /// AI failure: not configured
+  ///
+  /// In he, this message translates to:
+  /// **'שירות ה-AI אינו מוגדר בגרסה הזו של האפליקציה.'**
+  String get aiErrorNotConfigured;
+
+  /// Maintenance details: section and viewer title for the invoice the record was created from (MNT US03 AC4)
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית המקורית'**
+  String get maintenanceInvoiceOriginal;
+
+  /// Button: opens the invoice image full screen, with zoom
+  ///
+  /// In he, this message translates to:
+  /// **'צפייה בחשבונית'**
+  String get invoiceViewOriginal;
+
+  /// Screen reader label of the invoice image
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת החשבונית המקורית'**
+  String get invoiceOriginalImage;
+
+  /// Screen reader label while the invoice loads
+  ///
+  /// In he, this message translates to:
+  /// **'טוענים את החשבונית…'**
+  String get invoiceOriginalLoading;
+
+  /// Loading the invoice or its file failed
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לטעון את החשבונית המקורית. {reason}'**
+  String invoiceOriginalLoadFailed(String reason);
+
+  /// The linked invoice no longer exists or isn't linked to this record
+  ///
+  /// In he, this message translates to:
+  /// **'החשבונית המקורית אינה זמינה עוד.'**
+  String get invoiceOriginalMissing;
+
+  /// No file storage in this build
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן להציג את החשבונית המקורית בגרסה הזו של האפליקציה, כי אחסון הקבצים המאובטח לא הוגדר.'**
+  String get invoiceOriginalStorageUnavailable;
+
+  /// Full-screen invoice viewer hint
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר להגדיל ולהזיז בעזרת שתי אצבעות.'**
+  String get invoiceViewerZoomHint;
+
+  /// Dashboard card title: entry to SCR-10 (AI-FR-10)
+  ///
+  /// In he, this message translates to:
+  /// **'עוזר AI'**
+  String get dashboardAssistantTitle;
+
+  /// Dashboard card text
+  ///
+  /// In he, this message translates to:
+  /// **'שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.'**
+  String get dashboardAssistantBody;
+
+  /// Dashboard button: opens SCR-10
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת העוזר'**
+  String get dashboardOpenAssistant;
+
+  /// SCR-10 title
+  ///
+  /// In he, this message translates to:
+  /// **'עוזר AI'**
+  String get assistantTitle;
+
+  /// SCR-10 disclaimer (AI-FR-02/03/09, NFR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'התשובות נוצרות על ידי AI ‏(Google Gemini) ומהוות הכוונה כללית בלבד, לא אבחון מקצועי. נשלחות רק השאלה שלך, ואם בחרת רכב – פרטיו ורשומותיו, ללא מספר הרישוי. השיחה לא נשמרת.'**
+  String get assistantDisclaimer;
+
+  /// Vehicle selector label (AI-FR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'רכב להקשר (אופציונלי)'**
+  String get assistantVehicleLabel;
+
+  /// Selector option: no vehicle context
+  ///
+  /// In he, this message translates to:
+  /// **'ללא רכב – שאלה כללית'**
+  String get assistantNoVehicle;
+
+  /// Loading the chosen vehicle's records
+  ///
+  /// In he, this message translates to:
+  /// **'טוענים את רשומות הרכב…'**
+  String get assistantLoadingRecords;
+
+  /// Records of the chosen vehicle failed to load
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה לטעון את רשומות הרכב. {reason}'**
+  String assistantRecordsFailed(String reason);
+
+  /// Chosen vehicle without maintenance data (AI-FR-04)
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין רשומות טיפול לרכב הזה, ולכן התשובות יהיו כלליות.'**
+  String get assistantNoMaintenance;
+
+  /// Button: history analysis (AI-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'ניתוח היסטוריה'**
+  String get assistantAnalyze;
+
+  /// Shown when no vehicle is chosen
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור רכב כדי לנתח את היסטוריית הטיפולים וההוצאות שלו.'**
+  String get assistantAnalyzeHint;
+
+  /// Empty conversation hint
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לשאול כל שאלה על הרכב, למשל: ״כל כמה זמן כדאי להחליף שמן?״'**
+  String get assistantEmpty;
+
+  /// Question field label; also the screen reader label of the user's messages
+  ///
+  /// In he, this message translates to:
+  /// **'השאלה שלך'**
+  String get assistantQuestionLabel;
+
+  /// Send button tooltip
+  ///
+  /// In he, this message translates to:
+  /// **'שליחה'**
+  String get assistantSend;
+
+  /// Loading indicator (AI-FR-08, NFR-02)
+  ///
+  /// In he, this message translates to:
+  /// **'מכינים תשובה…'**
+  String get assistantThinking;
+
+  /// AI request failed (AI-FR-08)
+  ///
+  /// In he, this message translates to:
+  /// **'לא התקבלה תשובה. {reason}'**
+  String assistantFailed(String reason);
+
+  /// Label on every AI answer (AI-FR-03, NFR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'הכוונת AI · לא אבחון מקצועי'**
+  String get assistantGuidanceTag;
+
+  /// Safety or mechanical question (AI-FR-05, US-07 AC-4)
+  ///
+  /// In he, this message translates to:
+  /// **'ייתכן שמדובר בתקלה בטיחותית או מכנית. זו אינה אבחנה מקצועית – כדאי לבדוק את הרכב אצל מכונאי מוסמך.'**
+  String get assistantSafetyNotice;
+
+  /// Answer for a vehicle without maintenance data (AI-FR-04)
+  ///
+  /// In he, this message translates to:
+  /// **'אין רשומות טיפול לרכב, ולכן זו תשובה כללית.'**
+  String get assistantGeneralAnswerNote;
+
+  /// Basis of a general answer
+  ///
+  /// In he, this message translates to:
+  /// **'מבוסס על: ידע כללי, ללא נתוני רכב'**
+  String get assistantBasisGeneral;
+
+  /// Basis: number of maintenance records
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{אין רשומות טיפול} =1{רשומת טיפול אחת} other{{count} רשומות טיפול}}'**
+  String assistantMaintenanceCount(int count);
+
+  /// Basis: number of other costs (expenses and refuels)
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{אין הוצאות נוספות} =1{הוצאה נוספת אחת} other{{count} הוצאות נוספות}}'**
+  String assistantCostCount(int count);
+
+  /// Basis of an answer or analysis (AI-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'מבוסס על: {vehicle} · {maintenance} · {costs}'**
+  String assistantBasisVehicle(
+    String vehicle,
+    String maintenance,
+    String costs,
+  );
+
+  /// Basis: period of the records
+  ///
+  /// In he, this message translates to:
+  /// **'({from} – {to})'**
+  String assistantBasisPeriod(String from, String to);
+
+  /// The user's analysis request in the conversation
+  ///
+  /// In he, this message translates to:
+  /// **'ניתוח היסטוריה: {vehicle}'**
+  String assistantAnalysisRequest(String vehicle);
+
+  /// Analysis result title
+  ///
+  /// In he, this message translates to:
+  /// **'ניתוח היסטוריה'**
+  String get assistantAnalysisTitle;
+
+  /// Analysis section
+  ///
+  /// In he, this message translates to:
+  /// **'חזרות'**
+  String get assistantRepeats;
+
+  /// Analysis section
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות חריגות'**
+  String get assistantUnusualCosts;
+
+  /// Analysis section
+  ///
+  /// In he, this message translates to:
+  /// **'תצפיות'**
+  String get assistantObservations;
+
+  /// Analysis section (AI-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'הצעות (הכוונה בלבד)'**
+  String get assistantSuggestions;
+
+  /// Analysis found nothing
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצאו חזרות או הוצאות חריגות בנתונים הקיימים.'**
+  String get assistantNothingFound;
+
+  /// Few records (AI-FR-07, US-10 AC-2)
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{יש רק רשומה אחת, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.} other{יש רק {count} רשומות, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.}}'**
+  String assistantLimited(int count);
+
+  /// No records: nothing is sent (AI-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.'**
+  String get assistantNotEnoughData;
+
+  /// SCR-09 title; dashboard section; vehicle details link
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות'**
+  String get remindersTitle;
+
+  /// SCR-09 tab
+  ///
+  /// In he, this message translates to:
+  /// **'קרובות'**
+  String get remindersTabUpcoming;
+
+  /// SCR-09 tab
+  ///
+  /// In he, this message translates to:
+  /// **'באיחור'**
+  String get remindersTabOverdue;
+
+  /// SCR-09 tab
+  ///
+  /// In he, this message translates to:
+  /// **'הושלמו'**
+  String get remindersTabCompleted;
+
+  /// Tab label with the number of reminders
+  ///
+  /// In he, this message translates to:
+  /// **'{label} ({count})'**
+  String remindersTabWithCount(String label, int count);
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות קרובות'**
+  String get remindersEmptyUpcomingTitle;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות נוצרות מתאריכי תפוגת הביטוח והרישוי של הרכב, ולאחר רישום טיפול תקופתי.'**
+  String get remindersEmptyUpcomingBody;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות באיחור'**
+  String get remindersEmptyOverdueTitle;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות שתאריכן חלף ולא סומנו כהושלמו יופיעו כאן.'**
+  String get remindersEmptyOverdueBody;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות שהושלמו'**
+  String get remindersEmptyCompletedTitle;
+
+  /// Empty tab
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות שסימנת כהושלמו יופיעו כאן.'**
+  String get remindersEmptyCompletedBody;
+
+  /// SCR-09 without an active vehicle (D11)
+  ///
+  /// In he, this message translates to:
+  /// **'אין רכב פעיל. תזכורות מוצגות לרכבים פעילים בלבד.'**
+  String get remindersNoVehicle;
+
+  /// Reminder type
+  ///
+  /// In he, this message translates to:
+  /// **'חידוש ביטוח'**
+  String get reminderTypeInsurance;
+
+  /// Reminder type
+  ///
+  /// In he, this message translates to:
+  /// **'חידוש רישיון רכב'**
+  String get reminderTypeLicense;
+
+  /// Reminder type
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי הבא'**
+  String get reminderTypeNextService;
+
+  /// Reminder state tag
+  ///
+  /// In he, this message translates to:
+  /// **'קרובה'**
+  String get reminderStateUpcoming;
+
+  /// Reminder state tag (never colour only, NFR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'באיחור'**
+  String get reminderStateOverdue;
+
+  /// Reminder state tag
+  ///
+  /// In he, this message translates to:
+  /// **'הושלמה'**
+  String get reminderStateCompleted;
+
+  /// Reminder state tag: turned off
+  ///
+  /// In he, this message translates to:
+  /// **'מושבתת'**
+  String get reminderStateDisabled;
+
+  /// Reminder due date
+  ///
+  /// In he, this message translates to:
+  /// **'מועד: {date}'**
+  String reminderDueOn(String date);
+
+  /// Days until the due date
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{היום} =1{מחר} =2{בעוד יומיים} other{בעוד {count} ימים}}'**
+  String reminderDaysLeft(int count);
+
+  /// Days since the due date
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{באיחור של יום} =2{באיחור של יומיים} other{באיחור של {count} ימים}}'**
+  String reminderDaysOverdue(int count);
+
+  /// Reminder details title
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי תזכורת'**
+  String get reminderDetailsTitle;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'רכב'**
+  String get reminderVehicleLabel;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'תאריך יעד'**
+  String get reminderDueLabel;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'מצב'**
+  String get reminderStatusLabel;
+
+  /// Label
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get reminderNotificationsLabel;
+
+  /// How notifications are sent (REM-FR-03)
+  ///
+  /// In he, this message translates to:
+  /// **'יום לפני ובמועד, בשעה 09:00'**
+  String get reminderNotificationsSchedule;
+
+  /// Completed, off or overdue reminder
+  ///
+  /// In he, this message translates to:
+  /// **'לא נשלחות התראות'**
+  String get reminderNotificationsNone;
+
+  /// Overdue reminder (REM-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'התאריך חלף והתזכורת לא סומנה כהושלמה. לא יישלחו התראות נוספות.'**
+  String get reminderOverdueNote;
+
+  /// Turned-off reminder
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת מושבתת, ולא יישלחו עבורה התראות.'**
+  String get reminderDisabledNote;
+
+  /// Insurance or licence reminder
+  ///
+  /// In he, this message translates to:
+  /// **'התאריך נלקח מפרטי הרכב. כדי לשנות אותו, יש לערוך את הרכב.'**
+  String get reminderFromVehicleNote;
+
+  /// Button (REM-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'סימון כהושלמה'**
+  String get reminderMarkDone;
+
+  /// Confirmation title
+  ///
+  /// In he, this message translates to:
+  /// **'לסמן את התזכורת כהושלמה?'**
+  String get reminderMarkDoneTitle;
+
+  /// Confirmation body (insurance or licence, D5)
+  ///
+  /// In he, this message translates to:
+  /// **'ההתראות לתאריך זה ייפסקו. לאחר החידוש, יש לעדכן את תאריך התפוגה החדש בפרטי הרכב, ותיווצר תזכורת חדשה.'**
+  String get reminderMarkDoneBody;
+
+  /// Button (REM-FR-01)
+  ///
+  /// In he, this message translates to:
+  /// **'השבתת התזכורת'**
+  String get reminderTurnOff;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הפעלת התזכורת'**
+  String get reminderTurnOn;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת סומנה כהושלמה'**
+  String get reminderCompleted;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת הושבתה. לא יישלחו עבורה התראות.'**
+  String get reminderTurnedOff;
+
+  /// Snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת הופעלה'**
+  String get reminderTurnedOn;
+
+  /// Failure (REM-FR-11)
+  ///
+  /// In he, this message translates to:
+  /// **'השינוי לא נשמר. {reason}'**
+  String reminderActionFailed(String reason);
+
+  /// Reminder deleted
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת אינה קיימת עוד. ייתכן שהתאריך שלה נמחק מפרטי הרכב.'**
+  String get reminderNotFound;
+
+  /// Notification of an unavailable vehicle (D11)
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת אינה זמינה. ייתכן שהרכב הועבר לארכיון או נמחק.'**
+  String get reminderUnavailable;
+
+  /// Completed next-service reminder
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת טיפול'**
+  String get reminderLinkedRecordLabel;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת רשומת הטיפול'**
+  String get reminderOpenRecord;
+
+  /// D12
+  ///
+  /// In he, this message translates to:
+  /// **'רשומת הטיפול שנשמרה בהשלמה נמחקה.'**
+  String get reminderRecordDeleted;
+
+  /// Maintenance form title when completing a reminder
+  ///
+  /// In he, this message translates to:
+  /// **'השלמת טיפול'**
+  String get reminderCompleteServiceTitle;
+
+  /// Maintenance form note when completing a reminder (REM-FR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי הטיפול יישמרו ביומן הטיפולים, והתזכורת תסומן כהושלמה.'**
+  String get reminderCompleteServiceNote;
+
+  /// Snack bar (REM-AC-03)
+  ///
+  /// In he, this message translates to:
+  /// **'הטיפול נשמר והתזכורת סומנה כהושלמה'**
+  String get reminderServiceCompleted;
+
+  /// Permission declined (REM-FR-06)
+  ///
+  /// In he, this message translates to:
+  /// **'ההתראות כבויות. התזכורות מוצגות כאן באפליקציה, אך התראות מחוץ לאפליקציה עשויות לא להגיע.'**
+  String get notificationsOffBanner;
+
+  /// Permission not asked yet (D6)
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לקבל התראה יום לפני ובמועד, בשעה 09:00.'**
+  String get notificationsAskBanner;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'אישור התראות'**
+  String get notificationsAllow;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת הגדרות ההתראות'**
+  String get notificationsOpenSettings;
+
+  /// Explanation before the system dialog (D6)
+  ///
+  /// In he, this message translates to:
+  /// **'לקבל התראות על תזכורות?'**
+  String get notificationsPromptTitle;
+
+  /// Explanation before the system dialog (D6)
+  ///
+  /// In he, this message translates to:
+  /// **'CarCare ישלח התראה יום לפני ובמועד, בשעה 09:00. אפשר לשנות זאת בכל עת בהגדרות המכשיר. גם בלי התראות, התזכורות מוצגות באפליקציה.'**
+  String get notificationsPromptBody;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'המשך'**
+  String get notificationsPromptAllow;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'לא עכשיו'**
+  String get notificationsPromptLater;
+
+  /// REM-AC-04
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורת נשמרה. ההתראות כבויות, ולכן ההתראה עשויה לא להגיע; התזכורת מוצגת באפליקציה.'**
+  String get notificationsDeniedSaved;
+
+  /// Dashboard reminders (REM-FR-09)
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות קרובות לרכב זה.'**
+  String get dashboardRemindersEmpty;
+
+  /// Button
+  ///
+  /// In he, this message translates to:
+  /// **'כל התזכורות'**
+  String get dashboardRemindersAll;
+
+  /// Android notification channel name
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות'**
+  String get notificationChannelName;
+
+  /// Android notification channel description
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורות ביטוח, רישוי וטיפולים'**
+  String get notificationChannelDescription;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'הביטוח מסתיים מחר'**
+  String get notificationInsuranceTomorrow;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'הביטוח מסתיים היום'**
+  String get notificationInsuranceToday;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'רישיון הרכב מסתיים מחר'**
+  String get notificationLicenseTomorrow;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'רישיון הרכב מסתיים היום'**
+  String get notificationLicenseToday;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי מתוכנן למחר'**
+  String get notificationServiceTomorrow;
+
+  /// Notification title
+  ///
+  /// In he, this message translates to:
+  /// **'טיפול תקופתי מתוכנן להיום'**
+  String get notificationServiceToday;
+
+  /// Notification body (no plate, NFR-05)
+  ///
+  /// In he, this message translates to:
+  /// **'{vehicle} · הקישו לפתיחת התזכורת'**
+  String notificationBody(String vehicle);
+
+  /// Debug test switch (D9)
+  ///
+  /// In he, this message translates to:
+  /// **'התראת בדיקה {number}'**
+  String notificationTestTitle(int number);
+
+  /// Debug test switch (D9)
+  ///
+  /// In he, this message translates to:
+  /// **'תוזמנה לשעה {time}'**
+  String notificationTestBody(String time);
+
+  /// Debug menu (D9)
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: התראה עכשיו'**
+  String get remindersDebugNotifyNow;
+
+  /// Debug menu (D9, G5)
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: 10 התראות, אחת לדקה'**
+  String get remindersDebugSchedule;
+
+  /// Debug snack bar
+  ///
+  /// In he, this message translates to:
+  /// **'תוזמנו 10 התראות בדיקה, הראשונה בשעה {time}'**
+  String remindersDebugScheduled(String time);
+
+  /// Overflow menu tooltip
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות נוספות'**
+  String get remindersMoreActions;
+
+  /// Debug menu (D9, G5): same scheduling as real reminders, hours ahead
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: 10 התראות מחר, 09:00–09:09'**
+  String get remindersDebugScheduleNineAm;
+
+  /// Exact alarms explanation title
+  ///
+  /// In he, this message translates to:
+  /// **'לקבל את התזכורות בדיוק בשעה 09:00?'**
+  String get exactAlarmsPromptTitle;
+
+  /// Exact alarms explanation, before the system 'Alarms & reminders' screen
+  ///
+  /// In he, this message translates to:
+  /// **'כדי שהתראות התזכורת יגיעו בזמן, יש לאפשר ל-CarCare להגדיר שעונים מעוררים ותזכורות. במסך הבא יש להפעיל את ההרשאה ולחזור לאפליקציה. בלי ההרשאה, Android עלול להציג תזכורות באיחור של עד שעה.'**
+  String get exactAlarmsPromptBody;
+
+  /// Exact alarms explanation: continue to the system screen
+  ///
+  /// In he, this message translates to:
+  /// **'לפתיחת ההגדרות'**
+  String get exactAlarmsPromptAllow;
+
+  /// SCR-09 banner: notifications allowed, exact alarms not
+  ///
+  /// In he, this message translates to:
+  /// **'התזכורות עלולות להגיע באיחור של עד שעה. כדי לקבל אותן בדיוק בשעה 09:00, יש לאפשר שעונים מעוררים ותזכורות.'**
+  String get exactAlarmsBanner;
+
+  /// SCR-09 exact alarms banner action
+  ///
+  /// In he, this message translates to:
+  /// **'לאפשר תזמון מדויק'**
+  String get exactAlarmsAllow;
+
+  /// Debug menu (D9): notification tap test
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: התראה שפותחת תזכורת, בעוד דקה'**
+  String get remindersDebugTapTest;
+
+  /// Debug menu (D9): removes test notifications
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקה: הסרת התראות הבדיקה'**
+  String get remindersDebugClear;
 }
 
 class _AppLocalizationsDelegate

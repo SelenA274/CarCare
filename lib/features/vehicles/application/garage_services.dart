@@ -3,14 +3,19 @@ import 'dart:typed_data';
 import '../../../shared/files/attachment_picker.dart';
 import '../../../shared/files/file_opener.dart';
 import '../../../shared/files/file_store.dart';
+import '../../assistant/domain/assistant.dart';
 import '../../expenses/domain/expense_repository.dart';
 import '../../fuel/domain/fuel_repository.dart';
+import '../../invoices/application/invoice_scan_controller.dart';
+import '../../invoices/domain/invoice_repository.dart';
 import '../../maintenance/domain/maintenance_repository.dart';
+import '../../reminders/application/reminder_notifier.dart';
+import '../../reminders/domain/reminder_repository.dart';
 import '../domain/vehicle_repository.dart';
 
 /// The services of the vehicle area: My Garage and the records stored under
-/// each vehicle (maintenance, fuel, expenses). Created once in `main.dart`
-/// and replaced by fakes in tests.
+/// each vehicle (maintenance, fuel, expenses, scanned invoices). Created
+/// once in `main.dart` and replaced by fakes in tests.
 class GarageServices {
   GarageServices({
     required this.repository,
@@ -21,6 +26,10 @@ class GarageServices {
     required this.fuel,
     required this.expenses,
     required this.fileOpener,
+    this.invoices,
+    this.invoiceScanning,
+    this.assistant,
+    this.notifications,
   }) : images = VehicleImageLoader(fileStore);
 
   final VehicleRepository repository;
@@ -28,8 +37,10 @@ class GarageServices {
   /// Maintenance Log records (F2).
   final MaintenanceRepository maintenance;
 
-  /// Next-service reminders accepted after a periodic service (FR-036).
-  final NextServiceReminderRepository reminders;
+  /// Service Reminders (F6): the insurance, licence and next-service
+  /// reminders of each vehicle, including the next-service suggestion
+  /// accepted after a periodic service (FR-036).
+  final ReminderRepository reminders;
 
   /// Fuel Log refuels.
   final FuelRepository fuel;
@@ -39,6 +50,23 @@ class GarageServices {
 
   /// Opens attachments (PDF) in an app on the device.
   final FileOpener fileOpener;
+
+  /// Stored invoices, to show the original invoice of a record created
+  /// from one (MNT US03 AC4). Independent of [invoiceScanning], so the
+  /// invoice can be viewed even when this build has no AI service.
+  final InvoiceRepository? invoices;
+
+  /// Invoice scanning (INV). `null` when this build has no AI service:
+  /// the scan entry point is then not shown.
+  final InvoiceScanServices? invoiceScanning;
+
+  /// The AI Assistant and History Analysis (SCR-10). `null` when this
+  /// build has no AI service: the entry point is then not shown.
+  final CarAssistant? assistant;
+
+  /// The device's reminder notifications (REM-FR-03). `null` when this
+  /// build has none (tests): reminders are then shown in the app only.
+  final ReminderNotifier? notifications;
 
   /// `null` when file storage is not configured in this build: images are
   /// then not offered, and no upload is ever reported as successful.

@@ -42,6 +42,10 @@ class MaintenanceFormScreen extends StatefulWidget {
     required this.vehicleId,
     required this.vehicleName,
     this.record,
+    this.initialType,
+    this.title,
+    this.note,
+    this.saveNew,
   });
 
   final GarageServices services;
@@ -52,12 +56,27 @@ class MaintenanceFormScreen extends StatefulWidget {
   /// The record to edit, or `null` to add one.
   final MaintenanceRecord? record;
 
+  /// Preselected event type of a new record.
+  final MaintenanceEventType? initialType;
+
+  /// Title and explanation instead of the defaults (completing a
+  /// reminder, REM-FR-05).
+  final String? title;
+  final String? note;
+
+  /// Saves a new record in place of the maintenance repository.
+  final MaintenanceSaveAction? saveNew;
+
   static Route<MaintenanceSaveResult> route({
     required GarageServices services,
     required String ownerId,
     required String vehicleId,
     required String vehicleName,
     MaintenanceRecord? record,
+    MaintenanceEventType? initialType,
+    String? title,
+    String? note,
+    MaintenanceSaveAction? saveNew,
   }) => MaterialPageRoute<MaintenanceSaveResult>(
     builder: (_) => MaintenanceFormScreen(
       services: services,
@@ -65,6 +84,10 @@ class MaintenanceFormScreen extends StatefulWidget {
       vehicleId: vehicleId,
       vehicleName: vehicleName,
       record: record,
+      initialType: initialType,
+      title: title,
+      note: note,
+      saveNew: saveNew,
     ),
   );
 
@@ -81,10 +104,11 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
     ownerId: widget.ownerId,
     vehicleId: widget.vehicleId,
     existing: widget.record,
+    saveNew: widget.saveNew,
   );
 
   late final MaintenanceDetails? _initial = widget.record?.details;
-  late MaintenanceEventType? _type = _initial?.type;
+  late MaintenanceEventType? _type = _initial?.type ?? widget.initialType;
   late DateTime? _date = _initial?.date ?? CalendarDate.today();
   late final _odometer = TextEditingController(
     text: _initial?.odometerKm?.toString(),
@@ -142,9 +166,10 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
               title: Semantics(
                 header: true,
                 child: Text(
-                  _controller.isEditing
-                      ? l10n.maintenanceFormEditTitle
-                      : l10n.maintenanceFormAddTitle,
+                  widget.title ??
+                      (_controller.isEditing
+                          ? l10n.maintenanceFormEditTitle
+                          : l10n.maintenanceFormAddTitle),
                 ),
               ),
             ),
@@ -174,6 +199,15 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(widget.vehicleName, style: theme.textTheme.titleMedium),
+        if (widget.note != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          MessageBanner.info(
+            key: const Key('maintenanceForm.note'),
+            message: widget.note!,
+            icon: Icons.task_alt,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.recordFormRequiredNote,

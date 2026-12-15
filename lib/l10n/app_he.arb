@@ -1384,5 +1384,786 @@
         "type": "int"
       }
     }
+  },
+  "dashboardScanInvoice": "סריקת חשבונית",
+  "@dashboardScanInvoice": {
+    "description": "Dashboard button: opens invoice scanning (INV-FR-11)"
+  },
+  "invoiceScanTitle": "סריקת חשבונית",
+  "@invoiceScanTitle": {
+    "description": "SCR-12 title"
+  },
+  "invoiceVehicleLabel": "רכב",
+  "@invoiceVehicleLabel": {
+    "description": "Vehicle the invoice belongs to"
+  },
+  "invoiceChooseIntro": "אפשר לצלם חשבונית טיפול או לבחור קובץ. נקרא ממנה את התאריך, הסוג, התיאור והעלות, והפרטים ייבדקו על ידך לפני שמשהו נשמר.",
+  "@invoiceChooseIntro": {
+    "description": "SCR-12 intro"
+  },
+  "invoiceTakePhoto": "צילום חשבונית",
+  "@invoiceTakePhoto": {
+    "description": "Button: camera"
+  },
+  "invoiceFileHint": "JPG, PNG או PDF, עד 10MB.",
+  "@invoiceFileHint": {
+    "description": "Allowed invoice files (INV-FR-02)"
+  },
+  "invoiceEnterManually": "הזנה ידנית",
+  "@invoiceEnterManually": {
+    "description": "Button: opens the maintenance form instead (INV-FR-09/10)"
+  },
+  "invoiceCameraDenied": "המצלמה אינה זמינה או שההרשאה נדחתה. אפשר לבחור קובץ או להזין את הפרטים ידנית.",
+  "@invoiceCameraDenied": {
+    "description": "Camera permission denied (INV-FR-09)"
+  },
+  "invoiceUnavailable": "סריקת חשבוניות אינה זמינה כרגע, כי אחסון הקבצים המאובטח לא הוגדר. אפשר להזין את הפרטים ידנית.",
+  "@invoiceUnavailable": {
+    "description": "Scanning unavailable in this build (no file storage)"
+  },
+  "invoicePrivacyTitle": "לפני הסריקה הראשונה",
+  "@invoicePrivacyTitle": {
+    "description": "Privacy notice title (INV-FR-07, W12b)"
+  },
+  "invoicePrivacyBody": "כדי לקרוא את החשבונית, התמונה או הקובץ שלה נשלחים לשירות AI חיצוני (Google Gemini). נשלחת רק החשבונית – לא פרטי החשבון ולא מספר הרישוי. החשבונית נשמרת גם באופן פרטי בחשבון שלך, ורק לך יש גישה אליה. שום דבר לא נשמר בהיסטוריית הטיפולים לפני הבדיקה והאישור שלך.",
+  "@invoicePrivacyBody": {
+    "description": "Privacy notice text (INV-FR-07)"
+  },
+  "invoicePrivacyAgree": "הסכמה ושליחה",
+  "@invoicePrivacyAgree": {
+    "description": "Privacy notice: consent"
+  },
+  "invoicePrivacyDecline": "לא לשלוח",
+  "@invoicePrivacyDecline": {
+    "description": "Privacy notice: decline (INV-FR-08)"
+  },
+  "invoiceDeclinedTitle": "החשבונית לא נשלחה",
+  "@invoiceDeclinedTitle": {
+    "description": "After declining consent"
+  },
+  "invoiceDeclinedBody": "ללא הסכמה החשבונית אינה נשלחת לשירות ה-AI. אפשר להזין את פרטי הטיפול ידנית.",
+  "@invoiceDeclinedBody": {
+    "description": "After declining consent (INV-FR-08)"
+  },
+  "invoiceChooseAnother": "בחירת חשבונית אחרת",
+  "@invoiceChooseAnother": {
+    "description": "Button: back to the start"
+  },
+  "invoiceUploading": "שומרים את החשבונית באופן מאובטח…",
+  "@invoiceUploading": {
+    "description": "Loading: uploading the file"
+  },
+  "invoiceReading": "קוראים את החשבונית…",
+  "@invoiceReading": {
+    "description": "Loading: AI extraction (NFR-02)"
+  },
+  "invoiceReadingHint": "זה לוקח בדרך כלל כמה שניות.",
+  "@invoiceReadingHint": {
+    "description": "Loading hint"
+  },
+  "invoiceUploadFailed": "לא ניתן היה לשמור את החשבונית. {reason}",
+  "@invoiceUploadFailed": {
+    "description": "Upload or save of the invoice failed (INV-FR-02)",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceReadFailed": "לא ניתן היה לקרוא את החשבונית. {reason}",
+  "@invoiceReadFailed": {
+    "description": "AI extraction failed (INV-FR-10)",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceReviewIntro": "כדאי לבדוק את הפרטים שנקראו מהחשבונית ולתקן לפי הצורך. שום דבר לא נשמר לפני לחיצה על ״אישור ושמירה״.",
+  "@invoiceReviewIntro": {
+    "description": "Review screen intro (INV-FR-03/05)"
+  },
+  "invoiceAiNotice": "הפרטים נקראו אוטומטית בעזרת AI ועשויים להכיל טעויות.",
+  "@invoiceAiNotice": {
+    "description": "Review screen: AI output may be wrong (NFR-13)"
+  },
+  "invoiceMissingCount": "{count, plural, =1{שדה אחד לא נקרא מהחשבונית ומסומן להזנה ידנית.} other{{count} שדות לא נקראו מהחשבונית ומסומנים להזנה ידנית.}}",
+  "@invoiceMissingCount": {
+    "description": "Review: number of missing fields (INV-FR-04)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceFieldNotRead": "לא נקרא מהחשבונית – יש להזין ידנית",
+  "@invoiceFieldNotRead": {
+    "description": "Marks a missing or unreadable field (INV-FR-04); shown with an icon, not by colour only"
+  },
+  "invoiceConfirmSave": "אישור ושמירה",
+  "@invoiceConfirmSave": {
+    "description": "Creates the maintenance record (INV-FR-05)"
+  },
+  "invoiceCancelReview": "ביטול ללא שמירה",
+  "@invoiceCancelReview": {
+    "description": "Leaves the review; no record is created (INV-FR-05)"
+  },
+  "invoiceSaved": "הטיפול נשמר בהיסטוריה עם התווית ״מחשבונית״",
+  "@invoiceSaved": {
+    "description": "After confirming (INV-FR-06)"
+  },
+  "invoiceDiscardTitle": "לצאת בלי לשמור?",
+  "@invoiceDiscardTitle": {
+    "description": "Confirm leaving the review"
+  },
+  "invoiceDiscardBody": "לא תיווצר רשומת טיפול מהחשבונית הזו.",
+  "@invoiceDiscardBody": {
+    "description": "Confirm leaving the review (INV-FR-05)"
+  },
+  "invoiceDiscardConfirm": "יציאה בלי שמירה",
+  "@invoiceDiscardConfirm": {
+    "description": "Confirm leaving"
+  },
+  "invoiceKeepReviewing": "המשך בדיקה",
+  "@invoiceKeepReviewing": {
+    "description": "Stay on the review"
+  },
+  "invoicePreviewLabel": "החשבונית",
+  "@invoicePreviewLabel": {
+    "description": "Review: label of the invoice preview"
+  },
+  "aiErrorNetwork": "אין חיבור לשירות ה-AI. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.",
+  "@aiErrorNetwork": {
+    "description": "AI failure: network"
+  },
+  "aiErrorTimeout": "שירות ה-AI לא ענה בזמן. אפשר לנסות שוב.",
+  "@aiErrorTimeout": {
+    "description": "AI failure: no answer within 30 s (NFR-02)"
+  },
+  "aiErrorUnavailable": "שירות ה-AI אינו זמין כרגע. אפשר לנסות שוב מאוחר יותר.",
+  "@aiErrorUnavailable": {
+    "description": "AI failure: service unavailable"
+  },
+  "aiErrorQuota": "שירות ה-AI הגיע למגבלת השימוש שלו כרגע. אפשר לנסות שוב מאוחר יותר.",
+  "@aiErrorQuota": {
+    "description": "AI failure: quota exceeded"
+  },
+  "aiErrorRateLimited": "נשלחו יותר מדי בקשות בזמן קצר. כדאי להמתין דקה ולנסות שוב.",
+  "@aiErrorRateLimited": {
+    "description": "AI failure: client-side call limit"
+  },
+  "aiErrorBlocked": "שירות ה-AI לא יכול היה לעבד את הבקשה הזו.",
+  "@aiErrorBlocked": {
+    "description": "AI failure: blocked by safety filters"
+  },
+  "aiErrorInvalidResponse": "לא ניתן היה להשתמש בתשובה של שירות ה-AI. אפשר לנסות שוב.",
+  "@aiErrorInvalidResponse": {
+    "description": "AI failure: unusable answer"
+  },
+  "aiErrorNotConfigured": "שירות ה-AI אינו מוגדר בגרסה הזו של האפליקציה.",
+  "@aiErrorNotConfigured": {
+    "description": "AI failure: not configured"
+  },
+  "maintenanceInvoiceOriginal": "החשבונית המקורית",
+  "@maintenanceInvoiceOriginal": {
+    "description": "Maintenance details: section and viewer title for the invoice the record was created from (MNT US03 AC4)"
+  },
+  "invoiceViewOriginal": "צפייה בחשבונית",
+  "@invoiceViewOriginal": {
+    "description": "Button: opens the invoice image full screen, with zoom"
+  },
+  "invoiceOriginalImage": "תמונת החשבונית המקורית",
+  "@invoiceOriginalImage": {
+    "description": "Screen reader label of the invoice image"
+  },
+  "invoiceOriginalLoading": "טוענים את החשבונית…",
+  "@invoiceOriginalLoading": {
+    "description": "Screen reader label while the invoice loads"
+  },
+  "invoiceOriginalLoadFailed": "לא ניתן היה לטעון את החשבונית המקורית. {reason}",
+  "@invoiceOriginalLoadFailed": {
+    "description": "Loading the invoice or its file failed",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceOriginalMissing": "החשבונית המקורית אינה זמינה עוד.",
+  "@invoiceOriginalMissing": {
+    "description": "The linked invoice no longer exists or isn't linked to this record"
+  },
+  "invoiceOriginalStorageUnavailable": "לא ניתן להציג את החשבונית המקורית בגרסה הזו של האפליקציה, כי אחסון הקבצים המאובטח לא הוגדר.",
+  "@invoiceOriginalStorageUnavailable": {
+    "description": "No file storage in this build"
+  },
+  "invoiceViewerZoomHint": "אפשר להגדיל ולהזיז בעזרת שתי אצבעות.",
+  "@invoiceViewerZoomHint": {
+    "description": "Full-screen invoice viewer hint"
+  },
+  "dashboardAssistantTitle": "עוזר AI",
+  "@dashboardAssistantTitle": {
+    "description": "Dashboard card title: entry to SCR-10 (AI-FR-10)"
+  },
+  "dashboardAssistantBody": "שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.",
+  "@dashboardAssistantBody": {
+    "description": "Dashboard card text"
+  },
+  "dashboardOpenAssistant": "פתיחת העוזר",
+  "@dashboardOpenAssistant": {
+    "description": "Dashboard button: opens SCR-10"
+  },
+  "assistantTitle": "עוזר AI",
+  "@assistantTitle": {
+    "description": "SCR-10 title"
+  },
+  "assistantDisclaimer": "התשובות נוצרות על ידי AI ‏(Google Gemini) ומהוות הכוונה כללית בלבד, לא אבחון מקצועי. נשלחות רק השאלה שלך, ואם בחרת רכב – פרטיו ורשומותיו, ללא מספר הרישוי. השיחה לא נשמרת.",
+  "@assistantDisclaimer": {
+    "description": "SCR-10 disclaimer (AI-FR-02/03/09, NFR-13)"
+  },
+  "assistantVehicleLabel": "רכב להקשר (אופציונלי)",
+  "@assistantVehicleLabel": {
+    "description": "Vehicle selector label (AI-FR-02)"
+  },
+  "assistantNoVehicle": "ללא רכב – שאלה כללית",
+  "@assistantNoVehicle": {
+    "description": "Selector option: no vehicle context"
+  },
+  "assistantLoadingRecords": "טוענים את רשומות הרכב…",
+  "@assistantLoadingRecords": {
+    "description": "Loading the chosen vehicle's records"
+  },
+  "assistantRecordsFailed": "לא ניתן היה לטעון את רשומות הרכב. {reason}",
+  "@assistantRecordsFailed": {
+    "description": "Records of the chosen vehicle failed to load",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantNoMaintenance": "אין עדיין רשומות טיפול לרכב הזה, ולכן התשובות יהיו כלליות.",
+  "@assistantNoMaintenance": {
+    "description": "Chosen vehicle without maintenance data (AI-FR-04)"
+  },
+  "assistantAnalyze": "ניתוח היסטוריה",
+  "@assistantAnalyze": {
+    "description": "Button: history analysis (AI-FR-06)"
+  },
+  "assistantAnalyzeHint": "יש לבחור רכב כדי לנתח את היסטוריית הטיפולים וההוצאות שלו.",
+  "@assistantAnalyzeHint": {
+    "description": "Shown when no vehicle is chosen"
+  },
+  "assistantEmpty": "אפשר לשאול כל שאלה על הרכב, למשל: ״כל כמה זמן כדאי להחליף שמן?״",
+  "@assistantEmpty": {
+    "description": "Empty conversation hint"
+  },
+  "assistantQuestionLabel": "השאלה שלך",
+  "@assistantQuestionLabel": {
+    "description": "Question field label; also the screen reader label of the user's messages"
+  },
+  "assistantSend": "שליחה",
+  "@assistantSend": {
+    "description": "Send button tooltip"
+  },
+  "assistantThinking": "מכינים תשובה…",
+  "@assistantThinking": {
+    "description": "Loading indicator (AI-FR-08, NFR-02)"
+  },
+  "assistantFailed": "לא התקבלה תשובה. {reason}",
+  "@assistantFailed": {
+    "description": "AI request failed (AI-FR-08)",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantGuidanceTag": "הכוונת AI · לא אבחון מקצועי",
+  "@assistantGuidanceTag": {
+    "description": "Label on every AI answer (AI-FR-03, NFR-13)"
+  },
+  "assistantSafetyNotice": "ייתכן שמדובר בתקלה בטיחותית או מכנית. זו אינה אבחנה מקצועית – כדאי לבדוק את הרכב אצל מכונאי מוסמך.",
+  "@assistantSafetyNotice": {
+    "description": "Safety or mechanical question (AI-FR-05, US-07 AC-4)"
+  },
+  "assistantGeneralAnswerNote": "אין רשומות טיפול לרכב, ולכן זו תשובה כללית.",
+  "@assistantGeneralAnswerNote": {
+    "description": "Answer for a vehicle without maintenance data (AI-FR-04)"
+  },
+  "assistantBasisGeneral": "מבוסס על: ידע כללי, ללא נתוני רכב",
+  "@assistantBasisGeneral": {
+    "description": "Basis of a general answer"
+  },
+  "assistantMaintenanceCount": "{count, plural, =0{אין רשומות טיפול} =1{רשומת טיפול אחת} other{{count} רשומות טיפול}}",
+  "@assistantMaintenanceCount": {
+    "description": "Basis: number of maintenance records",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assistantCostCount": "{count, plural, =0{אין הוצאות נוספות} =1{הוצאה נוספת אחת} other{{count} הוצאות נוספות}}",
+  "@assistantCostCount": {
+    "description": "Basis: number of other costs (expenses and refuels)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assistantBasisVehicle": "מבוסס על: {vehicle} · {maintenance} · {costs}",
+  "@assistantBasisVehicle": {
+    "description": "Basis of an answer or analysis (AI-FR-06)",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "maintenance": {
+        "type": "String"
+      },
+      "costs": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantBasisPeriod": "({from} – {to})",
+  "@assistantBasisPeriod": {
+    "description": "Basis: period of the records",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantAnalysisRequest": "ניתוח היסטוריה: {vehicle}",
+  "@assistantAnalysisRequest": {
+    "description": "The user's analysis request in the conversation",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantAnalysisTitle": "ניתוח היסטוריה",
+  "@assistantAnalysisTitle": {
+    "description": "Analysis result title"
+  },
+  "assistantRepeats": "חזרות",
+  "@assistantRepeats": {
+    "description": "Analysis section"
+  },
+  "assistantUnusualCosts": "הוצאות חריגות",
+  "@assistantUnusualCosts": {
+    "description": "Analysis section"
+  },
+  "assistantObservations": "תצפיות",
+  "@assistantObservations": {
+    "description": "Analysis section"
+  },
+  "assistantSuggestions": "הצעות (הכוונה בלבד)",
+  "@assistantSuggestions": {
+    "description": "Analysis section (AI-FR-07)"
+  },
+  "assistantNothingFound": "לא נמצאו חזרות או הוצאות חריגות בנתונים הקיימים.",
+  "@assistantNothingFound": {
+    "description": "Analysis found nothing"
+  },
+  "assistantLimited": "{count, plural, =1{יש רק רשומה אחת, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.} other{יש רק {count} רשומות, ולכן הניתוח מוגבל ואינו מסקנה חד-משמעית.}}",
+  "@assistantLimited": {
+    "description": "Few records (AI-FR-07, US-10 AC-2)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assistantNotEnoughData": "אין מספיק נתונים לניתוח. אפשר להוסיף רשומות טיפול או הוצאות לרכב ולנסות שוב.",
+  "@assistantNotEnoughData": {
+    "description": "No records: nothing is sent (AI-FR-07)"
+  },
+  "remindersTitle": "תזכורות",
+  "@remindersTitle": {
+    "description": "SCR-09 title; dashboard section; vehicle details link"
+  },
+  "remindersTabUpcoming": "קרובות",
+  "@remindersTabUpcoming": {
+    "description": "SCR-09 tab"
+  },
+  "remindersTabOverdue": "באיחור",
+  "@remindersTabOverdue": {
+    "description": "SCR-09 tab"
+  },
+  "remindersTabCompleted": "הושלמו",
+  "@remindersTabCompleted": {
+    "description": "SCR-09 tab"
+  },
+  "remindersTabWithCount": "{label} ({count})",
+  "@remindersTabWithCount": {
+    "description": "Tab label with the number of reminders",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersEmptyUpcomingTitle": "אין תזכורות קרובות",
+  "@remindersEmptyUpcomingTitle": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyUpcomingBody": "תזכורות נוצרות מתאריכי תפוגת הביטוח והרישוי של הרכב, ולאחר רישום טיפול תקופתי.",
+  "@remindersEmptyUpcomingBody": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyOverdueTitle": "אין תזכורות באיחור",
+  "@remindersEmptyOverdueTitle": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyOverdueBody": "תזכורות שתאריכן חלף ולא סומנו כהושלמו יופיעו כאן.",
+  "@remindersEmptyOverdueBody": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyCompletedTitle": "אין תזכורות שהושלמו",
+  "@remindersEmptyCompletedTitle": {
+    "description": "Empty tab"
+  },
+  "remindersEmptyCompletedBody": "תזכורות שסימנת כהושלמו יופיעו כאן.",
+  "@remindersEmptyCompletedBody": {
+    "description": "Empty tab"
+  },
+  "remindersNoVehicle": "אין רכב פעיל. תזכורות מוצגות לרכבים פעילים בלבד.",
+  "@remindersNoVehicle": {
+    "description": "SCR-09 without an active vehicle (D11)"
+  },
+  "reminderTypeInsurance": "חידוש ביטוח",
+  "@reminderTypeInsurance": {
+    "description": "Reminder type"
+  },
+  "reminderTypeLicense": "חידוש רישיון רכב",
+  "@reminderTypeLicense": {
+    "description": "Reminder type"
+  },
+  "reminderTypeNextService": "טיפול תקופתי הבא",
+  "@reminderTypeNextService": {
+    "description": "Reminder type"
+  },
+  "reminderStateUpcoming": "קרובה",
+  "@reminderStateUpcoming": {
+    "description": "Reminder state tag"
+  },
+  "reminderStateOverdue": "באיחור",
+  "@reminderStateOverdue": {
+    "description": "Reminder state tag (never colour only, NFR-07)"
+  },
+  "reminderStateCompleted": "הושלמה",
+  "@reminderStateCompleted": {
+    "description": "Reminder state tag"
+  },
+  "reminderStateDisabled": "מושבתת",
+  "@reminderStateDisabled": {
+    "description": "Reminder state tag: turned off"
+  },
+  "reminderDueOn": "מועד: {date}",
+  "@reminderDueOn": {
+    "description": "Reminder due date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDaysLeft": "{count, plural, =0{היום} =1{מחר} =2{בעוד יומיים} other{בעוד {count} ימים}}",
+  "@reminderDaysLeft": {
+    "description": "Days until the due date",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDaysOverdue": "{count, plural, =1{באיחור של יום} =2{באיחור של יומיים} other{באיחור של {count} ימים}}",
+  "@reminderDaysOverdue": {
+    "description": "Days since the due date",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDetailsTitle": "פרטי תזכורת",
+  "@reminderDetailsTitle": {
+    "description": "Reminder details title"
+  },
+  "reminderVehicleLabel": "רכב",
+  "@reminderVehicleLabel": {
+    "description": "Label"
+  },
+  "reminderDueLabel": "תאריך יעד",
+  "@reminderDueLabel": {
+    "description": "Label"
+  },
+  "reminderStatusLabel": "מצב",
+  "@reminderStatusLabel": {
+    "description": "Label"
+  },
+  "reminderNotificationsLabel": "התראות",
+  "@reminderNotificationsLabel": {
+    "description": "Label"
+  },
+  "reminderNotificationsSchedule": "יום לפני ובמועד, בשעה 09:00",
+  "@reminderNotificationsSchedule": {
+    "description": "How notifications are sent (REM-FR-03)"
+  },
+  "reminderNotificationsNone": "לא נשלחות התראות",
+  "@reminderNotificationsNone": {
+    "description": "Completed, off or overdue reminder"
+  },
+  "reminderOverdueNote": "התאריך חלף והתזכורת לא סומנה כהושלמה. לא יישלחו התראות נוספות.",
+  "@reminderOverdueNote": {
+    "description": "Overdue reminder (REM-FR-07)"
+  },
+  "reminderDisabledNote": "התזכורת מושבתת, ולא יישלחו עבורה התראות.",
+  "@reminderDisabledNote": {
+    "description": "Turned-off reminder"
+  },
+  "reminderFromVehicleNote": "התאריך נלקח מפרטי הרכב. כדי לשנות אותו, יש לערוך את הרכב.",
+  "@reminderFromVehicleNote": {
+    "description": "Insurance or licence reminder"
+  },
+  "reminderMarkDone": "סימון כהושלמה",
+  "@reminderMarkDone": {
+    "description": "Button (REM-FR-05)"
+  },
+  "reminderMarkDoneTitle": "לסמן את התזכורת כהושלמה?",
+  "@reminderMarkDoneTitle": {
+    "description": "Confirmation title"
+  },
+  "reminderMarkDoneBody": "ההתראות לתאריך זה ייפסקו. לאחר החידוש, יש לעדכן את תאריך התפוגה החדש בפרטי הרכב, ותיווצר תזכורת חדשה.",
+  "@reminderMarkDoneBody": {
+    "description": "Confirmation body (insurance or licence, D5)"
+  },
+  "reminderTurnOff": "השבתת התזכורת",
+  "@reminderTurnOff": {
+    "description": "Button (REM-FR-01)"
+  },
+  "reminderTurnOn": "הפעלת התזכורת",
+  "@reminderTurnOn": {
+    "description": "Button"
+  },
+  "reminderCompleted": "התזכורת סומנה כהושלמה",
+  "@reminderCompleted": {
+    "description": "Snack bar"
+  },
+  "reminderTurnedOff": "התזכורת הושבתה. לא יישלחו עבורה התראות.",
+  "@reminderTurnedOff": {
+    "description": "Snack bar"
+  },
+  "reminderTurnedOn": "התזכורת הופעלה",
+  "@reminderTurnedOn": {
+    "description": "Snack bar"
+  },
+  "reminderActionFailed": "השינוי לא נשמר. {reason}",
+  "@reminderActionFailed": {
+    "description": "Failure (REM-FR-11)",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNotFound": "התזכורת אינה קיימת עוד. ייתכן שהתאריך שלה נמחק מפרטי הרכב.",
+  "@reminderNotFound": {
+    "description": "Reminder deleted"
+  },
+  "reminderUnavailable": "התזכורת אינה זמינה. ייתכן שהרכב הועבר לארכיון או נמחק.",
+  "@reminderUnavailable": {
+    "description": "Notification of an unavailable vehicle (D11)"
+  },
+  "reminderLinkedRecordLabel": "רשומת טיפול",
+  "@reminderLinkedRecordLabel": {
+    "description": "Completed next-service reminder"
+  },
+  "reminderOpenRecord": "הצגת רשומת הטיפול",
+  "@reminderOpenRecord": {
+    "description": "Button"
+  },
+  "reminderRecordDeleted": "רשומת הטיפול שנשמרה בהשלמה נמחקה.",
+  "@reminderRecordDeleted": {
+    "description": "D12"
+  },
+  "reminderCompleteServiceTitle": "השלמת טיפול",
+  "@reminderCompleteServiceTitle": {
+    "description": "Maintenance form title when completing a reminder"
+  },
+  "reminderCompleteServiceNote": "פרטי הטיפול יישמרו ביומן הטיפולים, והתזכורת תסומן כהושלמה.",
+  "@reminderCompleteServiceNote": {
+    "description": "Maintenance form note when completing a reminder (REM-FR-05)"
+  },
+  "reminderServiceCompleted": "הטיפול נשמר והתזכורת סומנה כהושלמה",
+  "@reminderServiceCompleted": {
+    "description": "Snack bar (REM-AC-03)"
+  },
+  "notificationsOffBanner": "ההתראות כבויות. התזכורות מוצגות כאן באפליקציה, אך התראות מחוץ לאפליקציה עשויות לא להגיע.",
+  "@notificationsOffBanner": {
+    "description": "Permission declined (REM-FR-06)"
+  },
+  "notificationsAskBanner": "אפשר לקבל התראה יום לפני ובמועד, בשעה 09:00.",
+  "@notificationsAskBanner": {
+    "description": "Permission not asked yet (D6)"
+  },
+  "notificationsAllow": "אישור התראות",
+  "@notificationsAllow": {
+    "description": "Button"
+  },
+  "notificationsOpenSettings": "פתיחת הגדרות ההתראות",
+  "@notificationsOpenSettings": {
+    "description": "Button"
+  },
+  "notificationsPromptTitle": "לקבל התראות על תזכורות?",
+  "@notificationsPromptTitle": {
+    "description": "Explanation before the system dialog (D6)"
+  },
+  "notificationsPromptBody": "CarCare ישלח התראה יום לפני ובמועד, בשעה 09:00. אפשר לשנות זאת בכל עת בהגדרות המכשיר. גם בלי התראות, התזכורות מוצגות באפליקציה.",
+  "@notificationsPromptBody": {
+    "description": "Explanation before the system dialog (D6)"
+  },
+  "notificationsPromptAllow": "המשך",
+  "@notificationsPromptAllow": {
+    "description": "Button"
+  },
+  "notificationsPromptLater": "לא עכשיו",
+  "@notificationsPromptLater": {
+    "description": "Button"
+  },
+  "notificationsDeniedSaved": "התזכורת נשמרה. ההתראות כבויות, ולכן ההתראה עשויה לא להגיע; התזכורת מוצגת באפליקציה.",
+  "@notificationsDeniedSaved": {
+    "description": "REM-AC-04"
+  },
+  "dashboardRemindersEmpty": "אין תזכורות קרובות לרכב זה.",
+  "@dashboardRemindersEmpty": {
+    "description": "Dashboard reminders (REM-FR-09)"
+  },
+  "dashboardRemindersAll": "כל התזכורות",
+  "@dashboardRemindersAll": {
+    "description": "Button"
+  },
+  "notificationChannelName": "תזכורות",
+  "@notificationChannelName": {
+    "description": "Android notification channel name"
+  },
+  "notificationChannelDescription": "תזכורות ביטוח, רישוי וטיפולים",
+  "@notificationChannelDescription": {
+    "description": "Android notification channel description"
+  },
+  "notificationInsuranceTomorrow": "הביטוח מסתיים מחר",
+  "@notificationInsuranceTomorrow": {
+    "description": "Notification title"
+  },
+  "notificationInsuranceToday": "הביטוח מסתיים היום",
+  "@notificationInsuranceToday": {
+    "description": "Notification title"
+  },
+  "notificationLicenseTomorrow": "רישיון הרכב מסתיים מחר",
+  "@notificationLicenseTomorrow": {
+    "description": "Notification title"
+  },
+  "notificationLicenseToday": "רישיון הרכב מסתיים היום",
+  "@notificationLicenseToday": {
+    "description": "Notification title"
+  },
+  "notificationServiceTomorrow": "טיפול תקופתי מתוכנן למחר",
+  "@notificationServiceTomorrow": {
+    "description": "Notification title"
+  },
+  "notificationServiceToday": "טיפול תקופתי מתוכנן להיום",
+  "@notificationServiceToday": {
+    "description": "Notification title"
+  },
+  "notificationBody": "{vehicle} · הקישו לפתיחת התזכורת",
+  "@notificationBody": {
+    "description": "Notification body (no plate, NFR-05)",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTestTitle": "התראת בדיקה {number}",
+  "@notificationTestTitle": {
+    "description": "Debug test switch (D9)",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationTestBody": "תוזמנה לשעה {time}",
+  "@notificationTestBody": {
+    "description": "Debug test switch (D9)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersDebugNotifyNow": "בדיקה: התראה עכשיו",
+  "@remindersDebugNotifyNow": {
+    "description": "Debug menu (D9)"
+  },
+  "remindersDebugSchedule": "בדיקה: 10 התראות, אחת לדקה",
+  "@remindersDebugSchedule": {
+    "description": "Debug menu (D9, G5)"
+  },
+  "remindersDebugScheduled": "תוזמנו 10 התראות בדיקה, הראשונה בשעה {time}",
+  "@remindersDebugScheduled": {
+    "description": "Debug snack bar",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersMoreActions": "פעולות נוספות",
+  "@remindersMoreActions": {
+    "description": "Overflow menu tooltip"
+  },
+  "remindersDebugScheduleNineAm": "בדיקה: 10 התראות מחר, 09:00–09:09",
+  "@remindersDebugScheduleNineAm": {
+    "description": "Debug menu (D9, G5): same scheduling as real reminders, hours ahead"
+  },
+  "exactAlarmsPromptTitle": "לקבל את התזכורות בדיוק בשעה 09:00?",
+  "@exactAlarmsPromptTitle": {
+    "description": "Exact alarms explanation title"
+  },
+  "exactAlarmsPromptBody": "כדי שהתראות התזכורת יגיעו בזמן, יש לאפשר ל-CarCare להגדיר שעונים מעוררים ותזכורות. במסך הבא יש להפעיל את ההרשאה ולחזור לאפליקציה. בלי ההרשאה, Android עלול להציג תזכורות באיחור של עד שעה.",
+  "@exactAlarmsPromptBody": {
+    "description": "Exact alarms explanation, before the system 'Alarms & reminders' screen"
+  },
+  "exactAlarmsPromptAllow": "לפתיחת ההגדרות",
+  "@exactAlarmsPromptAllow": {
+    "description": "Exact alarms explanation: continue to the system screen"
+  },
+  "exactAlarmsBanner": "התזכורות עלולות להגיע באיחור של עד שעה. כדי לקבל אותן בדיוק בשעה 09:00, יש לאפשר שעונים מעוררים ותזכורות.",
+  "@exactAlarmsBanner": {
+    "description": "SCR-09 banner: notifications allowed, exact alarms not"
+  },
+  "exactAlarmsAllow": "לאפשר תזמון מדויק",
+  "@exactAlarmsAllow": {
+    "description": "SCR-09 exact alarms banner action"
+  },
+  "remindersDebugTapTest": "בדיקה: התראה שפותחת תזכורת, בעוד דקה",
+  "@remindersDebugTapTest": {
+    "description": "Debug menu (D9): notification tap test"
+  },
+  "remindersDebugClear": "בדיקה: הסרת התראות הבדיקה",
+  "@remindersDebugClear": {
+    "description": "Debug menu (D9): removes test notifications"
   }
 }

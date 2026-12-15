@@ -7,6 +7,8 @@ import 'package:car_care/features/fuel/domain/fuel_record.dart';
 import 'package:car_care/features/fuel/domain/fuel_repository.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_repository.dart';
+import 'package:car_care/features/reminders/domain/reminder.dart';
+import 'package:car_care/features/reminders/domain/reminder_repository.dart';
 import 'package:car_care/shared/data/data_failure.dart';
 import 'package:car_care/shared/files/attachment.dart';
 import 'package:car_care/shared/files/file_opener.dart';
@@ -158,10 +160,80 @@ typedef SavedReminder = ({
 });
 
 /// In-memory [NextServiceReminderRepository].
-class FakeReminderRepository implements NextServiceReminderRepository {
+/// In-memory [ReminderRepository].
+///
+/// [reminders] keeps the next-service suggestions saved through
+/// [saveNextServiceReminder], by record id, as before F6; [stored] holds
+/// the reminders served by [watchReminders] (seed it with [seed]).
+class FakeReminderRepository implements ReminderRepository {
   final Map<String, SavedReminder> reminders = {};
   DataFailure? failure;
   int calls = 0;
+
+  /// Reminders by `ownerId/vehicleId`, then by reminder id.
+  final Map<String, Map<String, Reminder>> stored = {};
+  final Map<String, StreamController<List<Reminder>>> _controllers = {};
+
+  /// Vehicles passed to [syncVehicleDateReminders].
+  final List<String> syncedVehicles = [];
+
+  /// Makes [watchReminders] fail.
+  DataFailure? watchFailure;
+
+  /// What [syncVehicleDateReminders] returns.
+  bool syncResult = true;
+
+  /// Records saved by [completeWithMaintenance], by record id.
+  final Map<String, MaintenanceDetails> completedRecords = {};
+
+  /// Called with each record saved by [completeWithMaintenance] (tests
+  /// link it to a [FakeMaintenanceRepository]).
+  void Function(String ownerId, MaintenanceRecord record)? onRecordSaved;
+
+  String _key(String ownerId, String vehicleId) => '$ownerId/$vehicleId';
+
+  Map<String, Reminder> _of(String ownerId, String vehicleId) =>
+      stored.putIfAbsent(_key(ownerId, vehicleId), () => {});
+
+  void seed(String ownerId, Reminder reminder) {
+    _of(ownerId, reminder.vehicleId)[reminder.id] = reminder;
+    _emit(ownerId, reminder.vehicleId);
+  }
+
+  void _emit(String ownerId, String vehicleId) {
+    _controllers[_key(ownerId, vehicleId)]?.add(
+      List.unmodifiable(_of(ownerId, vehicleId).values),
+    );
+  }
+
+  void _check() {
+    calls++;
+    if (failure != null) throw DataException(failure!);
+  }
+
+  Reminder _require(String ownerId, String vehicleId, String reminderId) {
+    final r = _of(ownerId, vehicleId)[reminderId];
+    if (r == null) throw const DataException(DataFailure.notFound);
+    return r;
+  }
+
+  void _put(
+    String ownerId,
+    Reminder r,
+    ReminderStatus status, {
+    String? completedRecordId,
+  }) {
+    _of(ownerId, r.vehicleId)[r.id] = Reminder(
+      id: r.id,
+      vehicleId: r.vehicleId,
+      type: r.type,
+      dueDate: r.dueDate,
+      status: status,
+      sourceId: r.sourceId,
+      completedRecordId: completedRecordId ?? r.completedRecordId,
+    );
+    _emit(ownerId, r.vehicleId);
+  }
 
   @override
   Future<void> saveNextServiceReminder({
@@ -170,14 +242,120 @@ class FakeReminderRepository implements NextServiceReminderRepository {
     required String recordId,
     required DateTime dueDate,
   }) async {
-    calls++;
-    if (failure != null) throw DataException(failure!);
+    _check();
     reminders[recordId] = (
       ownerId: ownerId,
       vehicleId: vehicleId,
       recordId: recordId,
       dueDate: dueDate,
     );
+    // Also listed, like the Firestore document.
+    seed(
+      ownerId,
+      Reminder(
+        id: ReminderIds.nextService(recordId),
+        vehicleId: vehicleId,
+        type: ReminderType.nextService,
+        dueDate: DateTime(dueDate.year, dueDate.month, dueDate.day),
+        status: ReminderStatus.active,
+        sourceId: recordId,
+      ),
+    );
+  }
+
+  @override
+  Stream<List<Reminder>> watchReminders(String ownerId, String vehicleId) {
+    final controller = _controllers.putIfAbsent(
+      _key(ownerId, vehicleId),
+      () => StreamController<List<Reminder>>.broadcast(),
+    );
+    return Stream.multi((sink) {
+      if (watchFailure != null) {
+        sink
+          ..addError(DataException(watchFailure!))
+          ..close();
+        return;
+      }
+      sink.add(List.unmodifiable(_of(ownerId, vehicleId).values));
+      final sub = controller.stream.listen(sink.add);
+      sink.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Future<void> setEnabled({
+    required String ownerId,
+    required String vehicleId,
+    required String reminderId,
+    required bool enabled,
+  }) async {
+    _check();
+    final r = _require(ownerId, vehicleId, reminderId);
+    final target = enabled ? ReminderStatus.active : ReminderStatus.cancelled;
+    if (r.status == target) return;
+    if (enabled ? !r.canEnable : !r.canDisable) {
+      throw const DataException(DataFailure.notAllowedInCurrentState);
+    }
+    _put(ownerId, r, target);
+  }
+
+  @override
+  Future<void> complete({
+    required String ownerId,
+    required String vehicleId,
+    required String reminderId,
+  }) async {
+    _check();
+    final r = _require(ownerId, vehicleId, reminderId);
+    if (!r.isFromVehicleDate) {
+      throw const DataException(DataFailure.notAllowedInCurrentState);
+    }
+    if (r.status == ReminderStatus.completed) return;
+    if (!r.canComplete) {
+      throw const DataException(DataFailure.notAllowedInCurrentState);
+    }
+    _put(ownerId, r, ReminderStatus.completed);
+  }
+
+  @override
+  Future<void> completeWithMaintenance({
+    required String ownerId,
+    required String vehicleId,
+    required String reminderId,
+    required String recordId,
+    required MaintenanceDetails details,
+    MaintenanceAttachment? attachment,
+  }) async {
+    _check();
+    final r = _require(ownerId, vehicleId, reminderId);
+    if (r.status == ReminderStatus.completed &&
+        r.completedRecordId == recordId) {
+      return;
+    }
+    if (r.isFromVehicleDate || !r.canComplete) {
+      throw const DataException(DataFailure.notAllowedInCurrentState);
+    }
+    completedRecords[recordId] = details;
+    onRecordSaved?.call(
+      ownerId,
+      MaintenanceRecord(
+        id: recordId,
+        vehicleId: vehicleId,
+        details: details,
+        attachment: attachment,
+      ),
+    );
+    _put(ownerId, r, ReminderStatus.completed, completedRecordId: recordId);
+  }
+
+  @override
+  Future<bool> syncVehicleDateReminders({
+    required String ownerId,
+    required String vehicleId,
+  }) async {
+    _check();
+    syncedVehicles.add(vehicleId);
+    return syncResult;
   }
 }
 

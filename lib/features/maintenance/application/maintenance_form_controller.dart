@@ -25,6 +25,15 @@ enum AttachmentChoice {
 /// Where the user takes an attachment from.
 enum AttachmentSource { camera, gallery, files }
 
+/// Saves a new record in place of [MaintenanceRepository.saveRecord], in
+/// one write together with something else: completing a next-service
+/// reminder (REM-FR-05). Same retry rules: [recordId] stays the same.
+typedef MaintenanceSaveAction = Future<void> Function({
+  required String recordId,
+  required MaintenanceDetails details,
+  MaintenanceAttachment? attachment,
+});
+
 /// State and actions of the maintenance record form (MNT-FR-01 … 06).
 ///
 /// Field values live in the form; this controller owns the attachment and
@@ -44,6 +53,7 @@ class MaintenanceFormController extends ChangeNotifier {
     required this.ownerId,
     required this.vehicleId,
     this.existing,
+    this.saveNew,
   }) : recordId = existing?.id ?? _repository.newRecordId(ownerId, vehicleId);
 
   final MaintenanceRepository _repository;
@@ -56,6 +66,9 @@ class MaintenanceFormController extends ChangeNotifier {
 
   /// The record being edited, or `null` when adding.
   final MaintenanceRecord? existing;
+
+  /// Saves a new record instead of the repository (not when editing).
+  final MaintenanceSaveAction? saveNew;
 
   /// Kept for every save attempt of this form.
   final String recordId;
@@ -155,14 +168,23 @@ class MaintenanceFormController extends ChangeNotifier {
         AttachmentChoice.remove => null,
         AttachmentChoice.replace => await _uploadPicked(),
       };
-      await _repository.saveRecord(
-        ownerId: ownerId,
-        vehicleId: vehicleId,
-        recordId: recordId,
-        isNew: existing == null,
-        details: details,
-        attachment: attachment,
-      );
+      final saveNew = this.saveNew;
+      if (saveNew != null && existing == null) {
+        await saveNew(
+          recordId: recordId,
+          details: details,
+          attachment: attachment,
+        );
+      } else {
+        await _repository.saveRecord(
+          ownerId: ownerId,
+          vehicleId: vehicleId,
+          recordId: recordId,
+          isNew: existing == null,
+          details: details,
+          attachment: attachment,
+        );
+      }
       _removeOldFile(attachment);
       return true;
     } on DataException catch (e) {

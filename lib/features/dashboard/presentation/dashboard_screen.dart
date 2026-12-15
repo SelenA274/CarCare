@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/appearance/theme_mode_button.dart';
@@ -6,9 +8,16 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/brand/car_care_logo.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../assistant/presentation/assistant_screen.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/widgets/account_menu_button.dart';
 import '../../expenses/presentation/vehicle_records_overview.dart';
+import '../../reminders/application/reminder_notification_sync.dart';
+import '../../reminders/application/vehicle_reminder_backfill.dart';
+import '../../reminders/domain/reminder_schedule.dart';
+import '../../reminders/presentation/dashboard_reminders_card.dart';
+import '../../reminders/presentation/reminder_details_screen.dart';
+import '../../reminders/presentation/reminder_messages.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -24,8 +33,14 @@ import '../../../shared/widgets/result_snack_bar.dart';
 /// Shows the selected active vehicle with a selector when there are
 /// several, or the empty state with "Add vehicle" (GAR-AC-01). The page is a
 /// list of sections, so the empty state never blocks features that do not
-/// need a vehicle. Below the selected vehicle: quick actions (refuel,
-/// expense, maintenance), this month's expenses and fuel consumption.
+/// need a vehicle (the AI Assistant card is always shown when the build
+/// has an AI service, AI-FR-10). Below the selected vehicle: its reminders
+/// (REM-FR-09), quick actions (refuel, expense, maintenance), this month's
+/// expenses and fuel consumption.
+///
+/// While the user is signed in, it keeps the device's reminder
+/// notifications in step with the reminders (REM-FR-03/04) and opens the
+/// reminder of a tapped notification (REM-FR-05).
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -51,8 +66,101 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ownerId: widget.ownerId,
   )..start();
 
+  /// Insurance and licence reminders for vehicles saved before Service
+  /// Reminders existed (F6, REM-FR-01), checked whenever the list changes.
+  late final VehicleReminderBackfill _reminderBackfill =
+      VehicleReminderBackfill(widget.services.reminders);
+
+  /// Reminder notifications on the device; `null` when this build has
+  /// none.
+  late final ReminderNotificationSync? _notificationSync =
+      widget.services.notifications == null
+      ? null
+      : ReminderNotificationSync(
+          reminders: widget.services.reminders,
+          notifier: widget.services.notifications!,
+          ownerId: widget.ownerId,
+        );
+  StreamSubscription<String>? _taps;
+  AppLifecycleListener? _lifecycle;
+
+  /// A tapped notification waiting for the vehicle list.
+  String? _pendingPayload;
+
+  @override
+  void initState() {
+    super.initState();
+    _garage.addListener(_onGarageChanged);
+    final notifier = widget.services.notifications;
+    if (notifier != null) {
+      _taps = notifier.taps.listen(_openNotification);
+      unawaited(
+        notifier.takeLaunchPayload().then((payload) {
+          if (payload != null && mounted) _openNotification(payload);
+        }),
+      );
+      // Times that passed while the app was in the background.
+      _lifecycle = AppLifecycleListener(
+        onResume: () => _notificationSync?.refresh(),
+      );
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Notification texts follow the app's language.
+    _notificationSync?.updateTexts(
+      LocalizedReminderNotificationTexts(AppLocalizations.of(context)),
+    );
+  }
+
+  void _onGarageChanged() {
+    if (!_garage.hasLoaded) return;
+    unawaited(_reminderBackfill.run(widget.ownerId, _garage.activeVehicles));
+    _notificationSync?.updateVehicles(_garage.activeVehicles);
+    final pending = _pendingPayload;
+    if (pending != null) {
+      _pendingPayload = null;
+      _openNotification(pending);
+    }
+  }
+
+  /// Opens the reminder of a tapped notification (REM-FR-05). A
+  /// notification of another account, or of a vehicle that is no longer
+  /// active (D11), opens nothing.
+  void _openNotification(String payload) {
+    final target = ReminderPayload.decode(payload);
+    if (target == null || target.ownerId != widget.ownerId) return;
+    if (!_garage.hasLoaded) {
+      _pendingPayload = payload;
+      return;
+    }
+    final vehicle = _garage.vehicleById(target.vehicleId);
+    if (vehicle == null || !vehicle.isActive) {
+      showResultSnackBar(
+        ScaffoldMessenger.of(context),
+        key: const Key('reminder.unavailableSnack'),
+        message: AppLocalizations.of(context).reminderUnavailable,
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      ReminderDetailsScreen.route(
+        garage: _garage,
+        services: widget.services,
+        vehicleId: vehicle.id,
+        reminderId: target.reminderId,
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _garage.removeListener(_onGarageChanged);
+    _taps?.cancel();
+    _lifecycle?.dispose();
+    _notificationSync?.dispose();
     _garage.dispose();
     // No image of this account stays in memory after sign-out.
     widget.services.images.clear();
@@ -80,6 +188,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _openList() => Navigator.of(
     context,
   ).push(VehicleListScreen.route(garage: _garage, services: widget.services));
+
+  void _openAssistant() => Navigator.of(context)
+      .push(AssistantScreen.route(garage: _garage, services: widget.services));
 
   void _openDetails(Vehicle vehicle) => Navigator.of(context).push(
     VehicleDetailsScreen.route(
@@ -139,6 +250,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: _vehicleSection(context),
                 ),
               ),
+              // AI-FR-10: available with or without a vehicle.
+              if (widget.services.assistant != null)
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSpacing.maxContentWidth,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.lg),
+                      child: _AssistantEntry(onOpen: _openAssistant),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -168,6 +292,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onSelect: _garage.select,
           onOpenDetails: () => _openDetails(selected),
         ),
+        // Overdue and upcoming reminders (REM-FR-09).
+        DashboardRemindersCard(
+          garage: _garage,
+          services: widget.services,
+          vehicle: selected,
+        ),
         // Quick actions, this month's expenses and fuel consumption of the
         // selected vehicle (Maintenance Log, Fuel Log, Expenses).
         DashboardRecordsSection(
@@ -176,6 +306,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
           vehicle: selected,
         ),
       ],
+    );
+  }
+}
+
+/// Entry to the AI Assistant (SCR-02 → SCR-10, AI-FR-10).
+class _AssistantEntry extends StatelessWidget {
+  const _AssistantEntry({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return AppCard(
+      key: const Key('dashboard.assistantCard'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.dashboardAssistantTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.dashboardAssistantBody,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppSecondaryButton(
+            key: const Key('dashboard.assistant'),
+            label: l10n.dashboardOpenAssistant,
+            icon: Icons.chat_outlined,
+            onPressed: onOpen,
+          ),
+        ],
+      ),
     );
   }
 }

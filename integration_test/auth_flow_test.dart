@@ -18,6 +18,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:car_care/features/reminders/data/firestore_reminder_repository.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
 import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
@@ -117,7 +118,7 @@ void main() {
           fileStore: null,
           picker: DeviceAttachmentPicker(),
           maintenance: FirestoreMaintenanceRepository(fileStore: null),
-          reminders: FirestoreNextServiceReminderRepository(),
+          reminders: FirestoreReminderRepository(),
           fuel: FirestoreFuelRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),

@@ -9,7 +9,8 @@ rules_version = '2';
 // Rules for one path combine with OR, so there is deliberately no broad
 // `{document=**}` allow: it would bypass the field validation below. Each
 // feature adds its own match block for its collection (Maintenance Log,
-// Fuel Log, Expenses and the next-service reminder are defined below).
+// Fuel Log, Expenses, Service Reminders and Invoice Scanning are defined
+// below).
 //
 // Tested locally against the Firestore Emulator only
 // (test_emulator/firestore_rules_test.dart). Deployment requires separate
@@ -20,6 +21,20 @@ service cloud.firestore {
 
     function signedInAs(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+
+    // ------------------------------------------------------ User account
+    // users/{uid} – the account document (User entity, master PRD §11).
+    // Holds only the consent to send invoices to the AI service
+    // (INV-FR-07/08): yes/no and the server date of the answer. The owner
+    // can change the answer; nothing else is stored here yet.
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && request.resource.data.keys().hasOnly([
+             'invoiceAiConsent', 'invoiceAiConsentAt'])
+        && request.resource.data.invoiceAiConsent is bool
+        && request.resource.data.invoiceAiConsentAt == request.time;
     }
 
     // ---------------------------------------------------------------- F1
@@ -79,12 +94,23 @@ service cloud.firestore {
           && (vehicleIsBeingDeleted(uid, vehicleId)
               || !existsAfter(nextServiceReminder(uid, vehicleId, recordId)));
 
+        // A manual record from the form, or a record created from a
+        // scanned invoice when the user confirms it (INV-FR-05/06): it has
+        // the invoice's id, has no attachment (the file stays with the
+        // invoice), and is written together with the invoice's approval.
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
           && isValidMaintenance(request.resource.data, uid, vehicleId, recordId)
-          && request.resource.data.source == 'manual'
-          && request.resource.data.get('invoiceId', null) == null;
+          && ((request.resource.data.source == 'manual'
+               && request.resource.data.get('invoiceId', null) == null)
+            || (request.resource.data.source == 'invoice'
+               && request.resource.data.get('invoiceId', null) == recordId
+               && request.resource.data.get('attachmentPath', null) == null
+               && isApprovalOf(
+                    get(invoicePath(uid, vehicleId, recordId)),
+                    getAfter(invoicePath(uid, vehicleId, recordId)),
+                    recordId)));
 
         allow update: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
@@ -133,29 +159,139 @@ service cloud.firestore {
           && isValidExpense(request.resource.data);
       }
 
-      // -------------------------------------------- Next-service reminder
-      // users/{uid}/vehicles/{vehicleId}/reminders/nextService_{recordId}
-      // Created only when the user accepts the suggestion after a periodic
-      // service (MNT FR-036), and always for an existing periodic-service
-      // record of the same vehicle. Other reminder kinds belong to Service
-      // Reminders (F3) and its own rules.
+      // ------------------------------------------------ Service Reminders
+      // users/{uid}/vehicles/{vehicleId}/reminders/{reminderId} (REM §9.1)
+      //
+      //   insurance, license        follow the vehicle's insuranceExpiry /
+      //                             licenseExpiry (REM-FR-01); written
+      //                             with the vehicle, so they are checked
+      //                             against the vehicle AFTER the write.
+      //   nextService_{recordId}    accepted after the periodic service
+      //                             {recordId} (FR-036, REM-FR-02).
+      //
+      // status: 'active' <-> 'cancelled'   (turned off / on, REM-FR-01)
+      //         'active'  -> 'completed'   (REM-FR-05; a next-service
+      //                                     reminder only together with
+      //                                     its new maintenance record)
+      //         'completed' -> 'active'    (insurance/licence only, when
+      //                                     the vehicle's date changes, D4)
+      // "Overdue" is not stored (it follows from the date, REM-FR-07).
+      // An archived vehicle's reminders cannot change (REM-FR-10).
       match /reminders/{reminderId} {
+        allow read: if signedInAs(uid);
+
+        // A vehicle-date reminder is removed only when its date is
+        // removed in the same write, or with the vehicle.
+        allow delete: if signedInAs(uid)
+          && canDeleteRecord(uid, vehicleId)
+          && (!(reminderId in ['insurance', 'license'])
+              || vehicleIsBeingDeleted(uid, vehicleId)
+              || vehicleDateAfter(uid, vehicleId, reminderId) == null);
+
+        allow create: if signedInAs(uid)
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && ((reminderId in ['insurance', 'license']
+               && isValidNewVehicleDateReminder(
+                    request.resource.data, uid, vehicleId, reminderId))
+            || (vehicleIsActive(uid, vehicleId)
+               && isValidNewNextServiceReminder(
+                    request.resource.data, uid, vehicleId, reminderId)));
+
+        allow update: if signedInAs(uid)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && ((reminderId in ['insurance', 'license']
+               && vehicleIsActive(uid, vehicleId)
+               && isValidVehicleDateReminderUpdate(
+                    resource.data, request.resource.data, uid, vehicleId,
+                    reminderId))
+            || (vehicleIsActive(uid, vehicleId)
+               && isValidNextServiceReminderUpdate(
+                    resource.data, request.resource.data, uid, vehicleId,
+                    reminderId)));
+      }
+
+      // ------------------------------------------------- Invoice Scanning
+      // users/{uid}/vehicles/{vehicleId}/invoices/{invoiceId} (INV §9.1).
+      //
+      // status: 'pending' -> 'approved'  (with its maintenance record,
+      //                                   in the same write, INV-FR-06)
+      //         'pending' -> 'rejected'  (left without confirming,
+      //                                   INV-FR-05)
+      // A decided invoice never changes again, so an invoice is linked to
+      // at most one maintenance record (master PRD §11).
+      match /invoices/{invoiceId} {
         allow read: if signedInAs(uid);
         allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
 
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isNewRecord(request.resource.data, uid, vehicleId)
-          && isValidNextServiceReminder(
-               request.resource.data, uid, vehicleId, reminderId);
+          && isValidInvoice(request.resource.data, uid, vehicleId, invoiceId)
+          && request.resource.data.status == 'pending';
 
-        // Saving the same suggestion again (retry) updates the reminder.
         allow update: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
           && isRecordUpdate(resource.data, request.resource.data)
-          && isValidNextServiceReminder(
-               request.resource.data, uid, vehicleId, reminderId);
+          && isValidInvoice(request.resource.data, uid, vehicleId, invoiceId)
+          && invoiceFileUnchanged(resource.data, request.resource.data)
+          && resource.data.status == 'pending'
+          && (request.resource.data.status in ['pending', 'rejected']
+            // Approval only together with the record created from it.
+            || isInvoiceRecordOf(
+                 getAfter(/databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/maintenance/$(invoiceId)),
+                 uid, vehicleId, invoiceId));
       }
+    }
+
+    function invoicePath(uid, vehicleId, invoiceId) {
+      return /databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/invoices/$(invoiceId);
+    }
+
+    // [before] (pending) and [after] (approved) are the same invoice, now
+    // linked to the maintenance record [recordId].
+    function isApprovalOf(before, after, recordId) {
+      return before != null
+        && after != null
+        && before.data.status == 'pending'
+        && after.data.status == 'approved'
+        && after.data.maintenanceRecordId == recordId;
+    }
+
+    // Invoice files: one JPG/PNG/PDF of at most 10 MB in the invoice's own
+    // folder: users/{uid}/vehicles/{vehicleId}/invoices/{invoiceId}/{name}.
+    function isValidInvoice(data, uid, vehicleId, invoiceId) {
+      return data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'status', 'filePath', 'fileType',
+          'fileSize', 'fileName', 'maintenanceRecordId',
+          'createdAt', 'updatedAt'])
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.fileType in ['jpg', 'png', 'pdf']
+        && data.filePath is string
+        && isFilePath(data.filePath, [
+             'users', uid, 'vehicles', vehicleId, 'invoices', invoiceId],
+             [data.fileType])
+        && data.fileSize is int
+        && data.fileSize > 0 && data.fileSize <= 10485760
+        && isOptionalText(data.get('fileName', null), 120)
+        && (data.status == 'approved'
+            ? data.get('maintenanceRecordId', null) == invoiceId
+            : data.get('maintenanceRecordId', null) == null);
+    }
+
+    function isInvoiceRecordOf(record, uid, vehicleId, invoiceId) {
+      return record != null
+        && record.data.source == 'invoice'
+        && record.data.invoiceId == invoiceId
+        && record.data.ownerId == uid
+        && record.data.vehicleId == vehicleId;
+    }
+
+    // The file of an invoice never changes; only its review state does.
+    function invoiceFileUnchanged(before, after) {
+      return after.filePath == before.filePath
+        && after.fileType == before.fileType
+        && after.fileSize == before.fileSize
+        && after.get('fileName', null) == before.get('fileName', null);
     }
 
     function vehiclePath(uid, vehicleId) {
@@ -298,17 +434,21 @@ service cloud.firestore {
         && data.currency == 'ILS';
     }
 
+    // ------------------------------------------------- Service Reminders
+
     // The reminder belongs to an existing periodic-service record of the
     // same owner and vehicle, and its id is derived from that record's id
     // (one reminder per record). The id check comes first, so sourceId is
-    // a single path segment before it is used in a lookup.
-    function isValidNextServiceReminder(data, uid, vehicleId, reminderId) {
+    // a single path segment before it is used in a lookup. [before] is the
+    // stored reminder for an update, null for a create.
+    // Fields common to a new and a changed next-service reminder.
+    function isNextServiceReminderShape(data, uid, vehicleId, reminderId) {
       return data.keys().hasOnly([
           'ownerId', 'vehicleId', 'type', 'dueDate', 'status',
-          'sourceType', 'sourceId', 'createdAt', 'updatedAt'])
+          'sourceType', 'sourceId', 'completedRecordId',
+          'createdAt', 'updatedAt'])
         && data.type == 'nextService'
         && isCalendarDate(data.dueDate)
-        && data.status == 'active'
         && data.sourceType == 'maintenance'
         && data.sourceId is string
         && data.sourceId.size() > 0
@@ -316,6 +456,110 @@ service cloud.firestore {
         && isPeriodicServiceOf(
              getAfter(/databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/maintenance/$(data.sourceId)),
              uid, vehicleId);
+    }
+    // A new one is active and not linked to a record yet.
+    function isValidNewNextServiceReminder(data, uid, vehicleId, reminderId) {
+      return isNextServiceReminderShape(data, uid, vehicleId, reminderId)
+        && data.status == 'active'
+        && !('completedRecordId' in data);
+    }
+    function isValidNextServiceReminderUpdate(before, data, uid, vehicleId,
+        reminderId) {
+      return isNextServiceReminderShape(data, uid, vehicleId, reminderId)
+        && isAllowedNextServiceChange(before, data, uid, vehicleId);
+    }
+
+    function isAllowedNextServiceChange(before, after, uid, vehicleId) {
+      return
+        // The suggestion saved again (retry), possibly with a new date.
+        (before.status == 'active' && after.status == 'active'
+            && !('completedRecordId' in after))
+        // Turned off / on: only the status changes.
+        || (before.status == 'active' && after.status == 'cancelled'
+            && onlyReminderStatusChanged(before, after))
+        || (before.status == 'cancelled' && after.status == 'active'
+            && onlyReminderStatusChanged(before, after))
+        // Marked as done with the maintenance record created in the same
+        // write (REM-FR-05, REM-AC-03).
+        || (before.status == 'active' && after.status == 'completed'
+            && after.diff(before).affectedKeys().hasOnly(
+                 ['status', 'completedRecordId', 'updatedAt'])
+            && isLinkedRecordOf(after, uid, vehicleId))
+        // A completed reminder does not change again.
+        || (before.status == 'completed'
+            && after.diff(before).affectedKeys().hasOnly(['updatedAt']));
+    }
+
+    // The completion record: a single document id, an existing maintenance
+    // record of the same owner and vehicle after the write, and not the
+    // service the reminder came from.
+    function isLinkedRecordOf(reminder, uid, vehicleId) {
+      return reminder.completedRecordId is string
+        && reminder.completedRecordId.matches('[A-Za-z0-9_-]{1,128}')
+        && reminder.completedRecordId != reminder.sourceId
+        && isRecordOf(
+             getAfter(/databases/$(database)/documents/users/$(uid)/vehicles/$(vehicleId)/maintenance/$(reminder.completedRecordId)),
+             uid, vehicleId);
+    }
+
+    function isRecordOf(record, uid, vehicleId) {
+      return record != null
+        && record.data.ownerId == uid
+        && record.data.vehicleId == vehicleId;
+    }
+
+    function onlyReminderStatusChanged(before, after) {
+      return after.diff(before).affectedKeys()
+        .hasOnly(['status', 'updatedAt']);
+    }
+
+    // The vehicle's date that the reminder [reminderId] ('insurance' or
+    // 'license') follows, after the write; null when not set.
+    function vehicleDateAfter(uid, vehicleId, reminderId) {
+      return getAfter(vehiclePath(uid, vehicleId)).data.get(
+        {'insurance': 'insuranceExpiry', 'license': 'licenseExpiry'}[reminderId],
+        null);
+    }
+
+    // An insurance or licence reminder: its due date is the vehicle's date
+    // after the write (so it can be created together with a new vehicle),
+    // and the vehicle is active after the write (REM-FR-10).
+    // Fields common to a new and a changed insurance / licence reminder.
+    function isVehicleDateReminderShape(data, uid, vehicleId, reminderId) {
+      return data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'type', 'dueDate', 'status',
+          'sourceType', 'sourceId', 'createdAt', 'updatedAt'])
+        && data.type == reminderId
+        && data.sourceType == 'vehicle'
+        && data.sourceId ==
+             {'insurance': 'insuranceExpiry', 'license': 'licenseExpiry'}[reminderId]
+        && existsAfter(vehiclePath(uid, vehicleId))
+        && getAfter(vehiclePath(uid, vehicleId)).data.status == 'active'
+        && isCalendarDate(data.dueDate)
+        && data.dueDate == vehicleDateAfter(uid, vehicleId, reminderId)
+        && data.status in ['active', 'completed', 'cancelled'];
+    }
+    function isValidNewVehicleDateReminder(data, uid, vehicleId, reminderId) {
+      return isVehicleDateReminderShape(data, uid, vehicleId, reminderId)
+        && data.status == 'active';
+    }
+    function isValidVehicleDateReminderUpdate(before, data, uid, vehicleId,
+        reminderId) {
+      return isVehicleDateReminderShape(data, uid, vehicleId, reminderId)
+        && isAllowedVehicleDateChange(before, data);
+    }
+
+    function isAllowedVehicleDateChange(before, after) {
+      return before.status == after.status
+        // Turned off / on, or done: the date stays.
+        || (before.status == 'active'
+            && after.status in ['completed', 'cancelled']
+            && after.dueDate == before.dueDate)
+        || (before.status == 'cancelled' && after.status == 'active'
+            && after.dueDate == before.dueDate)
+        // A new date starts a new period (D4).
+        || (before.status == 'completed' && after.status == 'active'
+            && after.dueDate != before.dueDate);
     }
 
     function isPeriodicServiceOf(record, uid, vehicleId) {
