@@ -35,7 +35,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Launcher name (android:label="@string/app_name" in the manifest).
-        resValue("string", "app_name", "car_care")
+        resValue("string", "app_name", "CarCare")
     }
 
     // One environment (docs/environments.md): Firebase project

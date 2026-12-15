@@ -116,7 +116,7 @@
   "vehicleMakeRequired": "Enter the make",
   "vehicleModelRequired": "Enter the model",
   "vehicleYearRequired": "Enter the year",
-  "vehicleYearInvalid": "Enter a 4-digit year",
+  "vehicleYearInvalid": "Enter a year from 1900 to next year",
   "vehicleOdometerInvalid": "Enter a whole number",
   "vehicleOdometerNegative": "Mileage can't be negative",
   "vehicleSaveFailed": "The vehicle wasn't saved. {reason} What you entered is still in the form.",

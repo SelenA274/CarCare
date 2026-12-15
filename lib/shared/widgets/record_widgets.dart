@@ -278,6 +278,10 @@ class RecordDateField extends FormField<DateTime> {
            final l10n = AppLocalizations.of(context);
            final date = state.value;
            Future<void> pick() async {
+             // Otherwise the text field focused before the picker gets
+             // focus back when it closes and the keyboard reopens over the
+             // form (QA UX-01).
+             FocusManager.instance.primaryFocus?.unfocus();
              final now = DateTime.now();
              final picked = await showDatePicker(
                context: context,

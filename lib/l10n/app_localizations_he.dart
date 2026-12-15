@@ -319,7 +319,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get vehicleYearRequired => 'יש להזין שנת ייצור';
 
   @override
-  String get vehicleYearInvalid => 'יש להזין שנה בת 4 ספרות';
+  String get vehicleYearInvalid => 'יש להזין שנה מ-1900 ועד השנה הבאה';
 
   @override
   String get vehicleOdometerInvalid => 'יש להזין מספר שלם';

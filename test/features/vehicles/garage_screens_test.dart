@@ -192,6 +192,29 @@ void main() {
       expect(vehicles.createCalls, 0);
     });
 
+    // QA UX-01 (15/12/2026): after choosing a date, the mileage field got
+    // focus back and the keyboard covered the form.
+    testWidgets('choosing a date does not reopen the keyboard', (tester) async {
+      await start(tester);
+      await openAddForm(tester);
+      await fill(tester, 'odometer', '50000');
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      final insurance = find.byKey(const Key('vehicleForm.insuranceExpiry'));
+      await tester.ensureVisible(insurance);
+      await tester.pumpAndSettle();
+      await tester.tap(insurance);
+      await tester.pumpAndSettle();
+      final ok = MaterialLocalizations.of(
+        tester.element(find.byType(DatePickerDialog)),
+      ).okButtonLabel;
+      await tester.tap(find.text(ok));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('AC-02: make, model and year are enough; the vehicle appears '
         'on the dashboard only after it was saved', (tester) async {
       await start(tester);

@@ -668,10 +668,10 @@ abstract class AppLocalizations {
   /// **'יש להזין שנת ייצור'**
   String get vehicleYearRequired;
 
-  /// Validation: year is not a 4-digit number.
+  /// Validation: year is not a 4-digit number from 1900 to next year.
   ///
   /// In he, this message translates to:
-  /// **'יש להזין שנה בת 4 ספרות'**
+  /// **'יש להזין שנה מ-1900 ועד השנה הבאה'**
   String get vehicleYearInvalid;
 
   /// Validation: odometer is not a whole number.

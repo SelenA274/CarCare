@@ -410,9 +410,9 @@
   "@vehicleYearRequired": {
     "description": "Validation: year missing (GAR-AC-03)."
   },
-  "vehicleYearInvalid": "יש להזין שנה בת 4 ספרות",
+  "vehicleYearInvalid": "יש להזין שנה מ-1900 ועד השנה הבאה",
   "@vehicleYearInvalid": {
-    "description": "Validation: year is not a 4-digit number."
+    "description": "Validation: year is not a 4-digit number from 1900 to next year."
   },
   "vehicleOdometerInvalid": "יש להזין מספר שלם",
   "@vehicleOdometerInvalid": {

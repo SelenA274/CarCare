@@ -319,7 +319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleYearRequired => 'Enter the year';
 
   @override
-  String get vehicleYearInvalid => 'Enter a 4-digit year';
+  String get vehicleYearInvalid => 'Enter a year from 1900 to next year';
 
   @override
   String get vehicleOdometerInvalid => 'Enter a whole number';
