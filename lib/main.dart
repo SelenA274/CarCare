@@ -16,6 +16,7 @@ import 'app/environment/app_environment.dart';
 import 'app/environment/environment_guard.dart';
 import 'app/environment/environment_widgets.dart';
 import 'app/environment/environments.dart';
+import 'features/account/data/firestore_user_record_store.dart';
 import 'features/assistant/data/ai_car_assistant.dart';
 import 'features/assistant/data/simulated_assistant.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
@@ -137,6 +138,7 @@ Future<void> main() async {
       invoices: invoices,
       assistant: ai == null ? null : AiCarAssistant(ai),
       notifications: notifications,
+      userRecord: FirestoreUserRecordStore(),
       invoiceScanning: ai == null
           ? null
           : InvoiceScanServices(

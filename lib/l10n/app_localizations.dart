@@ -2969,6 +2969,180 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'בדיקה: הסרת התראות הבדיקה'**
   String get remindersDebugClear;
+
+  /// No description provided for @accountSettingsMenuItem.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדרות חשבון'**
+  String get accountSettingsMenuItem;
+
+  /// No description provided for @accountSettingsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדרות חשבון'**
+  String get accountSettingsTitle;
+
+  /// No description provided for @accountProfileSection.
+  ///
+  /// In he, this message translates to:
+  /// **'פרופיל'**
+  String get accountProfileSection;
+
+  /// No description provided for @accountEmailLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'דוא״ל'**
+  String get accountEmailLabel;
+
+  /// No description provided for @accountDisplayNameLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'שם תצוגה'**
+  String get accountDisplayNameLabel;
+
+  /// No description provided for @accountDisplayNameHint.
+  ///
+  /// In he, this message translates to:
+  /// **'איך האפליקציה תפנה אליך'**
+  String get accountDisplayNameHint;
+
+  /// No description provided for @accountDisplayNameTooLong.
+  ///
+  /// In he, this message translates to:
+  /// **'עד 50 תווים'**
+  String get accountDisplayNameTooLong;
+
+  /// No description provided for @accountDisplayNameSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירת השם'**
+  String get accountDisplayNameSave;
+
+  /// No description provided for @accountDisplayNameSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'השם נשמר'**
+  String get accountDisplayNameSaved;
+
+  /// No description provided for @accountDisplayNameSaveFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'השם לא נשמר. כדאי לבדוק את החיבור ולנסות שוב.'**
+  String get accountDisplayNameSaveFailed;
+
+  /// No description provided for @accountPreferencesSection.
+  ///
+  /// In he, this message translates to:
+  /// **'העדפות'**
+  String get accountPreferencesSection;
+
+  /// No description provided for @accountLanguageLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'שפה'**
+  String get accountLanguageLabel;
+
+  /// No description provided for @accountNotificationsLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get accountNotificationsLabel;
+
+  /// No description provided for @accountNotificationsGranted.
+  ///
+  /// In he, this message translates to:
+  /// **'מותרות'**
+  String get accountNotificationsGranted;
+
+  /// No description provided for @accountNotificationsNotRequested.
+  ///
+  /// In he, this message translates to:
+  /// **'טרם התבקשה הרשאה'**
+  String get accountNotificationsNotRequested;
+
+  /// No description provided for @accountNotificationsDenied.
+  ///
+  /// In he, this message translates to:
+  /// **'חסומות: התזכורות יוצגו רק באפליקציה'**
+  String get accountNotificationsDenied;
+
+  /// No description provided for @accountNotificationsUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'לא זמינות במכשיר זה'**
+  String get accountNotificationsUnavailable;
+
+  /// No description provided for @accountNotificationsOpenSettings.
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת ההגדרות'**
+  String get accountNotificationsOpenSettings;
+
+  /// No description provided for @accountDangerSection.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת חשבון'**
+  String get accountDangerSection;
+
+  /// No description provided for @accountDeleteButton.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת החשבון'**
+  String get accountDeleteButton;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את החשבון לצמיתות?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeletePasswordLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה'**
+  String get accountDeletePasswordLabel;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה לצמיתות'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteCancel.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get accountDeleteCancel;
+
+  /// No description provided for @accountDeleteWrongPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה שגויה. דבר לא נמחק.'**
+  String get accountDeleteWrongPassword;
+
+  /// No description provided for @accountDeleteNetwork.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור. החשבון לא נמחק, אך ייתכן שחלק מהנתונים כבר נמחקו. כדאי לבדוק את החיבור ולנסות שוב.'**
+  String get accountDeleteNetwork;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן היה למחוק את החשבון. ייתכן שחלק מהנתונים כבר נמחקו. כדאי לנסות שוב מאוחר יותר.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון וכל הנתונים שלו נמחקו.'**
+  String get accountDeleted;
 }
 
 class _AppLocalizationsDelegate

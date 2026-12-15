@@ -1,3 +1,4 @@
+import 'package:car_care/features/account/application/account_deletion.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/app/appearance/language_preference.dart';
 import 'package:car_care/app/appearance/theme_preference.dart';
@@ -42,6 +43,7 @@ GarageServices fakeGarageServices({
   InvoiceRepository? invoices,
   CarAssistant? assistant,
   ReminderNotifier? notifications,
+  UserRecordStore? userRecord,
 }) {
   final reminderRepository = reminders ?? FakeReminderRepository();
   return GarageServices(
@@ -58,6 +60,7 @@ GarageServices fakeGarageServices({
     invoiceScanning: invoiceScanning,
     assistant: assistant,
     notifications: notifications,
+    userRecord: userRecord,
   );
 }
 

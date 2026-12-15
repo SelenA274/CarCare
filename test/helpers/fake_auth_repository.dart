@@ -79,6 +79,44 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   /// The signed-in account, if any.
+  /// Account settings (FR-004 / FR-005).
+  String? email = 'owner@example.com';
+  String? displayName;
+  String password = 'secret1';
+  AuthFailure? updateNameFailure;
+  AuthFailure? deleteFailure;
+  int reauthenticateCalls = 0;
+  int deleteCalls = 0;
+
+  @override
+  AccountProfile? currentProfile() => _user == null
+      ? null
+      : AccountProfile(email: email, displayName: displayName);
+
+  @override
+  Future<void> updateDisplayName(String displayName) async {
+    await gate?.future;
+    if (updateNameFailure != null) throw AuthException(updateNameFailure!);
+    this.displayName = displayName.trim();
+  }
+
+  @override
+  Future<void> reauthenticate({required String password}) async {
+    reauthenticateCalls++;
+    await gate?.future;
+    if (password != this.password) {
+      throw const AuthException(AuthFailure.invalidCredentials);
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteCalls++;
+    await gate?.future;
+    if (deleteFailure != null) throw AuthException(deleteFailure!);
+    _setUser(null);
+  }
+
   AuthUser? get currentUser => _user;
 
   void _setUser(AuthUser? user) {

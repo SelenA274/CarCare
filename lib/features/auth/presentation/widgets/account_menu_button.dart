@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../account/presentation/account_settings_screen.dart';
+import '../../../vehicles/application/garage_services.dart';
 import '../../application/sign_out_controller.dart';
 import '../../domain/auth_repository.dart';
 import '../auth_messages.dart';
 
-enum _AccountAction { signOut }
+enum _AccountAction { settings, signOut }
 
 /// Account menu for the signed-in app bar (PRD FR-004).
 ///
@@ -13,9 +15,18 @@ enum _AccountAction { signOut }
 /// in the same menu. Signing out asks for confirmation first. After it
 /// succeeds the auth gate shows SCR-01, so this widget does not navigate.
 class AccountMenuButton extends StatefulWidget {
-  const AccountMenuButton({super.key, required this.repository});
+  const AccountMenuButton({
+    super.key,
+    required this.repository,
+    this.services,
+    this.ownerId,
+  });
 
   final AuthRepository repository;
+
+  /// With both, the menu also opens account settings (SCR-13, FR-004).
+  final GarageServices? services;
+  final String? ownerId;
 
   @override
   State<AccountMenuButton> createState() => _AccountMenuButtonState();
@@ -34,6 +45,16 @@ class _AccountMenuButtonState extends State<AccountMenuButton> {
 
   Future<void> _onSelected(_AccountAction action) async {
     switch (action) {
+      case _AccountAction.settings:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AccountSettingsScreen(
+              repository: widget.repository,
+              services: widget.services!,
+              ownerId: widget.ownerId!,
+            ),
+          ),
+        );
       case _AccountAction.signOut:
         await _confirmAndSignOut();
     }
@@ -73,6 +94,18 @@ class _AccountMenuButtonState extends State<AccountMenuButton> {
         enabled: !_controller.isSigningOut,
         onSelected: _onSelected,
         itemBuilder: (context) => [
+          if (widget.services != null && widget.ownerId != null)
+            PopupMenuItem<_AccountAction>(
+              key: const Key('account.settings'),
+              value: _AccountAction.settings,
+              child: Row(
+                children: [
+                  const Icon(Icons.manage_accounts_outlined),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l10n.accountSettingsMenuItem)),
+                ],
+              ),
+            ),
           PopupMenuItem<_AccountAction>(
             key: const Key('account.signOut'),
             value: _AccountAction.signOut,

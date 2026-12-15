@@ -1,7 +1,7 @@
 import '../domain/auth_failure.dart';
 
 /// The operation during which a Firebase Authentication error occurred.
-enum AuthOperation { signIn, register, passwordReset }
+enum AuthOperation { signIn, register, passwordReset, account }
 
 /// Maps a Firebase Authentication error code to an [AuthFailure].
 ///
@@ -43,6 +43,15 @@ AuthFailure? mapFirebaseAuthErrorCode(String code, AuthOperation operation) {
     case AuthOperation.passwordReset:
       return switch (code) {
         'user-not-found' || 'user-disabled' => null,
+        _ => AuthFailure.unknown,
+      };
+    case AuthOperation.account:
+      return switch (code) {
+        // The confirmation is too old: the password must be entered again.
+        'requires-recent-login' ||
+        'user-mismatch' ||
+        'invalid-credential' ||
+        'wrong-password' => AuthFailure.invalidCredentials,
         _ => AuthFailure.unknown,
       };
   }

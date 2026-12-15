@@ -6,6 +6,16 @@ class AuthUser {
   final String uid;
 }
 
+/// The profile details shown in account settings (FR-004, SCR-13).
+class AccountProfile {
+  const AccountProfile({this.email, this.displayName});
+
+  final String? email;
+
+  /// Empty or `null` when the user has not set one.
+  final String? displayName;
+}
+
 /// Authentication operations required by Phase 1 (PRD FR-001 to FR-003).
 ///
 /// This is the single place the rest of the app depends on for
@@ -48,4 +58,27 @@ abstract interface class AuthRepository {
   ///
   /// Throws [AuthException] if the session could not be ended.
   Future<void> signOut();
+
+  /// The signed-in account's profile, or `null` when no one is signed in
+  /// (FR-004).
+  AccountProfile? currentProfile();
+
+  /// Sets the display name of the signed-in account (FR-004).
+  ///
+  /// Throws [AuthException] on failure.
+  Future<void> updateDisplayName(String displayName);
+
+  /// Confirms the signed-in user's [password] before a sensitive action
+  /// (account deletion, FR-005). A wrong password fails with
+  /// [AuthFailure.invalidCredentials].
+  ///
+  /// Throws [AuthException] on failure.
+  Future<void> reauthenticate({required String password});
+
+  /// Deletes the signed-in account from the authentication provider
+  /// (FR-005). The user's data must be deleted before. On success
+  /// [authStateChanges] emits `null`.
+  ///
+  /// Throws [AuthException] on failure.
+  Future<void> deleteAccount();
 }

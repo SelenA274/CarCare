@@ -234,7 +234,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const LanguageButton(),
           const ThemeModeButton(),
-          AccountMenuButton(repository: widget.authRepository),
+          AccountMenuButton(
+            repository: widget.authRepository,
+            services: widget.services,
+            ownerId: widget.ownerId,
+          ),
           const SizedBox(width: AppSpacing.sm),
         ],
       ),

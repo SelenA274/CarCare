@@ -1691,4 +1691,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersDebugClear => 'Test: remove test notifications';
+
+  @override
+  String get accountSettingsMenuItem => 'Account settings';
+
+  @override
+  String get accountSettingsTitle => 'Account settings';
+
+  @override
+  String get accountProfileSection => 'Profile';
+
+  @override
+  String get accountEmailLabel => 'Email';
+
+  @override
+  String get accountDisplayNameLabel => 'Display name';
+
+  @override
+  String get accountDisplayNameHint => 'How the app addresses you';
+
+  @override
+  String get accountDisplayNameTooLong => 'Use up to 50 characters';
+
+  @override
+  String get accountDisplayNameSave => 'Save name';
+
+  @override
+  String get accountDisplayNameSaved => 'Name saved';
+
+  @override
+  String get accountDisplayNameSaveFailed =>
+      'The name was not saved. Check the connection and try again.';
+
+  @override
+  String get accountPreferencesSection => 'Preferences';
+
+  @override
+  String get accountLanguageLabel => 'Language';
+
+  @override
+  String get accountNotificationsLabel => 'Notifications';
+
+  @override
+  String get accountNotificationsGranted => 'Allowed';
+
+  @override
+  String get accountNotificationsNotRequested => 'Not requested yet';
+
+  @override
+  String get accountNotificationsDenied =>
+      'Blocked: reminders appear only in the app';
+
+  @override
+  String get accountNotificationsUnavailable => 'Not available on this device';
+
+  @override
+  String get accountNotificationsOpenSettings => 'Open settings';
+
+  @override
+  String get accountDangerSection => 'Delete account';
+
+  @override
+  String get accountDeleteButton => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account permanently?';
+
+  @override
+  String get accountDeleteBody =>
+      'Your account and all its data will be deleted immediately and permanently: every vehicle (active and archived) with its maintenance records, refuels, expenses, reminders, invoices, images and files, and your settings. This cannot be undone. Backups are deleted according to the cloud provider\'s policy.\n\nEnter your password to confirm.';
+
+  @override
+  String get accountDeletePasswordLabel => 'Password';
+
+  @override
+  String get accountDeleteConfirm => 'Delete permanently';
+
+  @override
+  String get accountDeleteCancel => 'Cancel';
+
+  @override
+  String get accountDeleteWrongPassword =>
+      'Wrong password. Nothing was deleted.';
+
+  @override
+  String get accountDeleteNetwork =>
+      'No connection. The account was not deleted, but some data may already be deleted. Check the connection and try again.';
+
+  @override
+  String get accountDeleteFailed =>
+      'The account could not be deleted. Some data may already be deleted. Try again later.';
+
+  @override
+  String get accountDeleted => 'Your account and all its data were deleted.';
 }
