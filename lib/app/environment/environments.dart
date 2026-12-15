@@ -14,7 +14,8 @@ const String supabaseUrl = 'https://zcwzyydaknygvvddimeo.supabase.co';
 
 /// The Gemini model for Firebase AI Logic (master PRD §11: Gemini
 /// Developer API, free tier). A fast multimodal model that reads images and
-/// PDFs. Not used while [appEnvironment] has AI disabled.
+/// PDFs. Checked against the Firebase AI Logic model list on 15/12/2026:
+/// stable, no shutdown date, billing not required.
 const String defaultAiModel = 'gemini-3.5-flash-lite';
 
 final EnvironmentConfig appEnvironment = EnvironmentConfig(
@@ -24,8 +25,9 @@ final EnvironmentConfig appEnvironment = EnvironmentConfig(
   fileStorage: supabaseUrl.isEmpty
       ? null
       : SupabaseStorageConfig(url: supabaseUrl),
-  // Disabled until Firebase AI Logic and App Check are set up and verified
-  // in carcare-f449a (docs/f7-invoice-scanning.md §6). Set to
-  // [defaultAiModel] to enable invoice scanning and the AI assistant.
-  aiModel: '',
+  // Firebase AI Logic (Gemini Developer API) is set up in carcare-f449a and
+  // App Check is active (debug provider in debug builds, Play Integrity in
+  // release). Set to '' to turn invoice scanning and the AI assistant off.
+  // See docs/f7-invoice-scanning.md §6.
+  aiModel: defaultAiModel,
 );

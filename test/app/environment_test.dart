@@ -69,10 +69,10 @@ void main() {
       }
     });
 
-    test('AI stays disabled until Gemini is configured', () {
-      expect(appEnvironment.aiModel, isEmpty);
-      expect(appEnvironment.hasAi, isFalse);
+    test('AI uses the default Gemini model', () {
       expect(defaultAiModel, isNotEmpty);
+      expect(appEnvironment.aiModel, defaultAiModel);
+      expect(appEnvironment.hasAi, isTrue);
     });
   });
 
