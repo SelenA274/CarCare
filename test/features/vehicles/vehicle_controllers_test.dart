@@ -383,4 +383,97 @@ void main() {
       expect(repository.deleteCalls, 0);
     });
   });
+
+  group('VehicleFormController: unsaved uploads are cleaned up', () {
+    // Disposed by the tests themselves (dispose starts the clean-up).
+    VehicleFormController ownForm() => VehicleFormController(
+      repository: repository,
+      fileStore: files,
+      picker: picker,
+      ownerId: 'u1',
+    );
+
+    Future<String> uploadWithFailedSave(VehicleFormController c) async {
+      picker.result = testPngAttachment();
+      await c.pickImage(ImageSourceOption.gallery);
+      repository.createFailure = DataFailure.network;
+      expect(await c.save(_details), isFalse);
+      expect(files.files, hasLength(1));
+      return files.files.keys.single;
+    }
+
+    test('leaving a new-vehicle form after a failed save deletes the '
+        'uploaded photo', () async {
+      final c = ownForm();
+      final path = await uploadWithFailedSave(c);
+      c.dispose();
+      await c.pendingCleanup;
+      expect(files.deletedFiles, [path]);
+      expect(files.files, isEmpty);
+      expect(repository.all, isEmpty);
+    });
+
+    test('picking another photo deletes the previous unsaved upload; the '
+        'saved one is kept', () async {
+      final c = ownForm();
+      final first = await uploadWithFailedSave(c);
+      await c.pickImage(ImageSourceOption.gallery);
+      await c.pendingCleanup;
+      expect(files.deletedFiles, [first]);
+
+      repository.createFailure = null;
+      expect(await c.save(_details), isTrue);
+      final saved = repository.byId(c.vehicleId)!.imagePath!;
+      expect(saved, isNot(first));
+      c.dispose();
+      await c.pendingCleanup;
+      expect(files.files.keys, [saved]);
+      expect(files.deletedFiles, [first]);
+    });
+
+    test('removing the photo after a failed save deletes the upload', () async {
+      final c = ownForm();
+      final path = await uploadWithFailedSave(c);
+      c.removePickedImage();
+      await c.pendingCleanup;
+      expect(files.deletedFiles, [path]);
+      c.dispose();
+    });
+
+    test('a successful save keeps the photo when the form closes', () async {
+      final c = ownForm();
+      picker.result = testPngAttachment();
+      await c.pickImage(ImageSourceOption.gallery);
+      expect(await c.save(_details), isTrue);
+      c.dispose();
+      await c.pendingCleanup;
+      expect(files.deletedFiles, isEmpty);
+      expect(files.files, hasLength(1));
+    });
+
+    test('a save reported as failed that still reached the server keeps the '
+        'photo the vehicle points to', () async {
+      final c = ownForm();
+      picker.result = testPngAttachment();
+      await c.pickImage(ImageSourceOption.gallery);
+      repository.createFailureAfterWrite = DataFailure.network;
+      expect(await c.save(_details), isFalse);
+      final path = files.files.keys.single;
+      expect(repository.byId(c.vehicleId)!.imagePath, path);
+      c.dispose();
+      await c.pendingCleanup;
+      expect(files.deletedFiles, isEmpty);
+      expect(files.files.keys, [path]);
+    });
+
+    test('when the server cannot confirm, the upload is kept', () async {
+      final c = ownForm();
+      final path = await uploadWithFailedSave(c);
+      repository.fetchFailure = DataFailure.network;
+      c.dispose();
+      await c.pendingCleanup;
+      expect(files.deletedFiles, isEmpty);
+      expect(files.files.keys, [path]);
+    });
+  });
 }

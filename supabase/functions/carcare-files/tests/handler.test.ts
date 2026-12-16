@@ -267,6 +267,32 @@ describe("upload, download and delete", () => {
     assert.deepEqual([...storage.objects.keys()], [imagePath(UID_A, "veh2", "c.png")]);
   });
 
+  it("deletes every file the app stores under a vehicle (photo, maintenance attachments, invoices) and releases their quota", async () => {
+    // The exact layouts written by the app (VehicleStoragePaths,
+    // MaintenanceStoragePaths, InvoiceStoragePaths): two folder levels
+    // below the vehicle for records and invoices.
+    const vehicle = `users/${UID_A}/vehicles/veh1`;
+    const paths = [
+      `${vehicle}/image/AbCdEfGhIjKlMnOpQrSt.jpg`,
+      `${vehicle}/maintenance/rec1/AbCdEfGhIjKlMnOpQrS1.pdf`,
+      `${vehicle}/maintenance/rec2/AbCdEfGhIjKlMnOpQrS2.png`,
+      `${vehicle}/invoices/inv1/AbCdEfGhIjKlMnOpQrS3.pdf`,
+    ];
+    const other = `users/${UID_A}/vehicles/veh2/maintenance/rec1/AbCdEfGhIjKlMnOpQrS4.pdf`;
+    for (const path of [...paths, other]) {
+      const bytes = path.endsWith(".pdf") ? PDF : path.endsWith(".png") ? PNG : JPG;
+      assert.equal((await upload(path, bytes)).status, 201, path);
+    }
+    const before = quota.usedBytes(UID_A);
+
+    const response = await removeFolder(vehicle);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, removed: paths.length });
+    assert.deepEqual([...storage.objects.keys()], [other]);
+    assert.equal(quota.usedBytes(UID_A), before - (2 * PDF.length + PNG.length + JPG.length));
+    assert.equal(quota.usedBytes(UID_A), PDF.length);
+  });
+
   it("deletes folders with more than one page of files", async () => {
     for (let i = 0; i < 230; i++) {
       storage.objects.set(imagePath(UID_A, "veh1", `f${i}.png`), {

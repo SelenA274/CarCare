@@ -54,6 +54,17 @@ class FakeVehicleRepository implements VehicleRepository {
     }
   }
 
+  /// Fails [fetchVehicles], like a server read without a connection.
+  DataFailure? fetchFailure;
+  int fetchCalls = 0;
+
+  @override
+  Future<List<Vehicle>> fetchVehicles(String ownerId) async {
+    fetchCalls++;
+    if (fetchFailure != null) throw DataException(fetchFailure!);
+    return _of(ownerId);
+  }
+
   List<Vehicle> _of(String ownerId) => [
     for (final v in _vehicles.values)
       if (v.ownerId == ownerId) v,
@@ -86,7 +97,14 @@ class FakeVehicleRepository implements VehicleRepository {
       createdAt: existing?.createdAt ?? _now(),
     );
     _changed();
+    if (createFailureAfterWrite != null) {
+      throw DataException(createFailureAfterWrite!);
+    }
   }
+
+  /// Fails the creation after it was stored, like a timeout whose write
+  /// still reached the server.
+  DataFailure? createFailureAfterWrite;
 
   @override
   Future<void> updateVehicle({

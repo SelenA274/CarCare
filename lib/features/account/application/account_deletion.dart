@@ -70,7 +70,10 @@ class AccountDeletionController extends ChangeNotifier {
     try {
       await auth.reauthenticate(password: password);
       await userRecord.delete(ownerId);
-      final all = await vehicles.watchVehicles(ownerId).first;
+      // Read from the server: a list from the local cache could be empty
+      // or outdated, and the account must never be deleted while its
+      // vehicles remain (they could not be deleted afterwards).
+      final all = await vehicles.fetchVehicles(ownerId);
       for (final vehicle in all) {
         await vehicles.deleteVehicle(ownerId: ownerId, vehicleId: vehicle.id);
       }

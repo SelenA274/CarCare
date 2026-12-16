@@ -71,6 +71,19 @@ class FirestoreVehicleRepository implements VehicleRepository {
           );
 
   @override
+  Future<List<Vehicle>> fetchVehicles(String ownerId) =>
+      _run('fetch', () async {
+        // No orderBy: every document is returned, whatever its fields.
+        final snapshot = await _vehicles(
+          ownerId,
+        ).get(const GetOptions(source: Source.server));
+        return [
+          for (final doc in snapshot.docs)
+            VehicleFirestoreMapper.fromDocument(doc.id, doc.data()),
+        ];
+      });
+
+  @override
   String newVehicleId(String ownerId) => _vehicles(ownerId).doc().id;
 
   @override

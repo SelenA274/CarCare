@@ -10,6 +10,13 @@ abstract interface class VehicleRepository {
   /// Vehicles created on another device appear here too (GAR-FR-12).
   Stream<List<Vehicle>> watchVehicles(String ownerId);
 
+  /// All vehicles of [ownerId] in every state (including vehicles marked
+  /// as deleted), read from the server, never from a local cache. Throws a
+  /// `DataException` when the server cannot confirm the list, so a caller
+  /// never acts on an incomplete or outdated list (account deletion,
+  /// clean-up of unsaved uploads).
+  Future<List<Vehicle>> fetchVehicles(String ownerId);
+
   /// A new, unique vehicle id. The form keeps it for every retry of the
   /// same creation, so repeated attempts never create a second vehicle
   /// (GAR-NFR-05).
