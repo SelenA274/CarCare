@@ -95,6 +95,40 @@ void main() {
       expect(auth.deleteCalls, 0);
     });
 
+    test('the vehicles are read from the server; when that read fails, the '
+        'account is kept', () async {
+      vehicles.fetchFailure = DataFailure.network;
+      final c = controller();
+      expect(await c.delete(ownerId: _uid, password: 'secret1'), isFalse);
+      expect(c.failure, AccountDeletionFailure.network);
+      expect(vehicles.fetchCalls, 1);
+      expect(vehicles.deleteCalls, 0);
+      expect(vehicles.all, hasLength(2));
+      expect(auth.deleteCalls, 0);
+      expect(auth.currentUser, isNotNull);
+
+      // Repeating the deletion with a connection completes it.
+      vehicles.fetchFailure = null;
+      expect(await c.delete(ownerId: _uid, password: 'secret1'), isTrue);
+      expect(vehicles.all, isEmpty);
+      expect(auth.deleteCalls, 1);
+    });
+
+    test('a vehicle left marked as deleted by an interrupted run is '
+        'finished too', () async {
+      vehicles.deleteFailure = DataFailure.network;
+      final c = controller();
+      expect(await c.delete(ownerId: _uid, password: 'secret1'), isFalse);
+      expect(
+        vehicles.all.where((v) => v.status == VehicleStatus.deleted),
+        isNotEmpty,
+      );
+      vehicles.deleteFailure = null;
+      expect(await c.delete(ownerId: _uid, password: 'secret1'), isTrue);
+      expect(vehicles.all, isEmpty);
+      expect(auth.deleteCalls, 1);
+    });
+
     test('a failed account deletion is reported as a failure', () async {
       auth.deleteFailure = AuthFailure.network;
       final c = controller();

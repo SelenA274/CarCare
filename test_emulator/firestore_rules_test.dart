@@ -1805,6 +1805,40 @@ void main() {
         403,
       );
     });
+
+    test('FR-005 account deletion: only the owner can delete the account '
+        'document, also when it holds the consent', () async {
+      final stored = await _write(
+        'users/alice',
+        {'invoiceAiConsent': true},
+        auth: alice,
+        serverTime: const ['invoiceAiConsentAt'],
+        merge: true,
+      );
+      expect(stored.ok, isTrue, reason: stored.body);
+
+      // Another user and a signed-out request are refused.
+      expect((await _delete('users/alice', auth: bob)).status, 403);
+      expect(
+        (await _request(
+          'POST',
+          '$_db:commit',
+          body: {
+            'writes': [_deleteOp('users/alice')],
+          },
+        )).status,
+        403,
+      );
+      expect((await _get('users/alice', auth: alice)).ok, isTrue);
+
+      // The owner can delete it (FirestoreUserRecordStore.delete).
+      final deleted = await _delete('users/alice', auth: alice);
+      expect(deleted.ok, isTrue, reason: deleted.body);
+      expect((await _get('users/alice', auth: alice)).status, 404);
+
+      // Deleting a document that is already gone succeeds (safe retry).
+      expect((await _delete('users/alice', auth: alice)).ok, isTrue);
+    });
   });
 
   group('Service Reminders (F6, REM §9.1)', () {

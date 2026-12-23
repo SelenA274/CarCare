@@ -35,6 +35,9 @@ service cloud.firestore {
              'invoiceAiConsent', 'invoiceAiConsentAt'])
         && request.resource.data.invoiceAiConsent is bool
         && request.resource.data.invoiceAiConsentAt == request.time;
+      // Account deletion (FR-005, AccountDeletionController): the owner
+      // removes the account document before the account itself.
+      allow delete: if signedInAs(uid);
     }
 
     // ---------------------------------------------------------------- F1

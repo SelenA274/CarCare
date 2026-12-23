@@ -41,6 +41,13 @@ class VehicleFormController extends ChangeNotifier {
 
   PickedAttachment? _pickedImage;
   String? _uploadedImagePath;
+
+  /// An image uploaded by this form whose save the server has not
+  /// confirmed. Removed when the form discards it (see
+  /// [_discardUnconfirmedUpload]), so an abandoned upload does not stay in
+  /// storage and count toward the user's quota.
+  String? _unconfirmedUpload;
+  Future<void> _cleanup = Future<void>.value();
   DataFailure? _imageFailure;
   bool _isPickingImage = false;
 
@@ -85,6 +92,7 @@ class VehicleFormController extends ChangeNotifier {
     try {
       final picked = await _picker.pickImage(source);
       if (picked != null) {
+        _discardUnconfirmedUpload();
         _pickedImage = picked;
         _uploadedImagePath = null;
         _imageUploadFailed = false;
@@ -103,6 +111,7 @@ class VehicleFormController extends ChangeNotifier {
   /// without it (GAR §9.3: continue without an image).
   void removePickedImage() {
     if (_isSaving) return;
+    _discardUnconfirmedUpload();
     _pickedImage = null;
     _uploadedImagePath = null;
     _imageFailure = null;
@@ -145,6 +154,7 @@ class VehicleFormController extends ChangeNotifier {
           imagePath: imagePath,
         );
       }
+      _unconfirmedUpload = null; // Saved: the vehicle now points to it.
       _removeReplacedImage(imagePath);
       return true;
     } on DataException catch (e) {
@@ -183,6 +193,7 @@ class VehicleFormController extends ChangeNotifier {
       rethrow;
     }
     _uploadedImagePath = path;
+    _unconfirmedUpload = path;
     return path;
   }
 
@@ -198,6 +209,38 @@ class VehicleFormController extends ChangeNotifier {
     unawaited(fileStore.delete(previous).catchError((Object _) {}));
   }
 
+  /// Deletes the unconfirmed upload, best effort, when the form no longer
+  /// uses it (another image picked, image removed, form left).
+  ///
+  /// A save that failed may still have reached the server (for example
+  /// after a timeout), so the file is deleted only when a server read shows
+  /// that the vehicle does not point to it. If that cannot be confirmed,
+  /// the file is kept; it is removed with the vehicle's folder when the
+  /// vehicle is deleted.
+  void _discardUnconfirmedUpload() {
+    final path = _unconfirmedUpload;
+    final fileStore = _fileStore;
+    _unconfirmedUpload = null;
+    if (path == null || fileStore == null) return;
+    _cleanup = _cleanup.then((_) => _deleteIfUnreferenced(fileStore, path));
+  }
+
+  Future<void> _deleteIfUnreferenced(FileStore fileStore, String path) async {
+    try {
+      final vehicles = await _repository.fetchVehicles(ownerId);
+      final referenced = vehicles.any(
+        (v) => v.id == vehicleId && v.imagePath == path,
+      );
+      if (!referenced) await fileStore.delete(path);
+    } catch (_) {
+      // Best effort: the file stays and is removed with the vehicle folder.
+    }
+  }
+
+  /// Completes when every clean-up started so far has finished.
+  @visibleForTesting
+  Future<void> get pendingCleanup => _cleanup;
+
   void _notify() {
     if (!_isDisposed) notifyListeners();
   }
@@ -205,6 +248,9 @@ class VehicleFormController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    // Leaving while a save runs is not possible in the form; if it ever
+    // happens, the upload is kept rather than deleted under a save.
+    if (!_isSaving) _discardUnconfirmedUpload();
     super.dispose();
   }
 }

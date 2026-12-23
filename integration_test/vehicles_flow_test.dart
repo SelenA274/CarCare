@@ -17,6 +17,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:car_care/features/account/application/account_deletion.dart';
+import 'package:car_care/features/account/data/firestore_user_record_store.dart';
 import 'package:car_care/features/reminders/data/firestore_reminder_repository.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
@@ -317,6 +319,83 @@ void main() {
     expect((await vehiclesOf(uid).doc(vehicleId).get()).exists, isFalse);
     await FirebaseAuth.instance.signOut();
     await settle(tester);
+  });
+
+  testWidgets('FR-005: account deletion removes the consent record, every '
+      'vehicle (also archived or marked as deleted) and the account', (
+    tester,
+  ) async {
+    await FirebaseAuth.instance.signOut();
+    await _resetEmulators();
+    final uid = await signUp('delete-account@example.com');
+    final userDoc = FirebaseFirestore.instance.doc('users/$uid');
+    await userDoc.set({
+      'invoiceAiConsent': true,
+      'invoiceAiConsentAt': FieldValue.serverTimestamp(),
+    });
+    const details = VehicleDetails(make: 'Kia', model: 'Picanto', year: 2021);
+    final ids = [for (var i = 0; i < 3; i++) repository.newVehicleId(uid)];
+    for (final id in ids) {
+      await repository.saveNewVehicle(
+        ownerId: uid,
+        vehicleId: id,
+        details: details,
+      );
+    }
+    await repository.archiveVehicle(ownerId: uid, vehicleId: ids[1]);
+    // An earlier deletion that stopped right after marking.
+    await vehiclesOf(uid).doc(ids[2]).update({
+      'status': 'deleted',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    // fetchVehicles reads every vehicle from the server, in every state.
+    final fetched = await repository.fetchVehicles(uid);
+    expect(fetched.map((v) => v.id).toSet(), ids.toSet());
+
+    final deletion = AccountDeletionController(
+      auth: FirebaseAuthRepository(),
+      vehicles: repository,
+      userRecord: FirestoreUserRecordStore(),
+    );
+    expect(
+      await deletion.delete(ownerId: uid, password: 'secret123'),
+      isTrue,
+      reason: '${deletion.failure}',
+    );
+    expect(FirebaseAuth.instance.currentUser, isNull);
+
+    // The account is gone, so read the data with the emulator's admin
+    // access (bypasses the rules; emulator only).
+    final client = HttpClient();
+    try {
+      for (final path in ['users/$uid', 'users/$uid/vehicles']) {
+        final request = await client.getUrl(
+          Uri.parse(
+            'http://$_host:$_firestorePort/v1/projects/$_projectId/'
+            'databases/(default)/documents/$path',
+          ),
+        );
+        request.headers.set('Authorization', 'Bearer owner');
+        final response = await request.close();
+        final body = await response.transform(utf8.decoder).join();
+        if (path.endsWith('vehicles')) {
+          expect(response.statusCode, 200, reason: body);
+          expect(body.contains('"documents"'), isFalse, reason: body);
+        } else {
+          expect(response.statusCode, 404, reason: body);
+        }
+      }
+    } finally {
+      client.close();
+    }
+    await expectLater(
+      FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: 'delete-account@example.com',
+        password: 'secret123',
+      ),
+      throwsA(isA<FirebaseAuthException>()),
+    );
   });
 }
 
