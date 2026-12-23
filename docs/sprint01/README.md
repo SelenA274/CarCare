@@ -1,5 +1,10 @@
 # CarCare – Sprint 01: Review, Feature Selection and Implementation Plan
 
+> **Historical document (13/12/2026).** Kept unchanged below as the Sprint 01
+> plan. "Planned" describes that date. The numbers F1–F3 are local to this
+> plan: F3 (Service Reminders) is called F6 in later documents. Current status
+> and official feature IDs: [../README.md](../README.md).
+
 | | |
 |---|---|
 | Responsible student | **Selen Amasha** |

@@ -50,9 +50,9 @@ Firebase emulators and an AI simulator are available for development. See
 
 | Goal | How CarCare addresses it |
 |---|---|
-| Keep vehicle information organized | A garage of vehicles with photos, odometer, fuel type and insurance and licence expiry dates; vehicles can be archived or deleted |
+| Keep vehicle information organized | A garage of vehicles with photos, odometer, vehicle type (petrol, diesel, hybrid, plug-in hybrid or electric) and insurance and licence expiry dates; vehicles can be archived or deleted |
 | Track maintenance history | Maintenance records with attachments (JPG/PNG/PDF) and a suggested next service |
-| Understand running costs | A fuel log with consumption, plus expenses with monthly summaries that count each cost once |
+| Understand running costs | A fuel and charging log with fuel or electricity consumption, plus expenses with monthly summaries that count each cost once |
 | Never miss a service or renewal | Date- and mileage-based reminders with local notifications |
 | Reduce manual data entry | AI invoice scanning: the user reviews every value before a record is created |
 | Get guidance | An AI assistant that can take the vehicle's history into account, clearly labelled as guidance and not a professional diagnosis |
@@ -64,11 +64,11 @@ Legend: ✅ implemented · 🟡 implemented, with acceptance items still open ·
 | Feature | Status | What exists | Documentation |
 |---|---|---|---|
 | Authentication | ✅ | Registration, sign-in, password reset and sign-out with email and password. Errors are mapped to clear, localized messages, and sign-in errors do not reveal whether an account exists | [docs/phase1.md](docs/phase1.md) |
-| Account settings | ✅ | Email, display name, language, notification permission status, sign-out, and account deletion confirmed with the password (see [known limitations](#current-status-and-known-limitations)) | (no separate document) |
-| My Garage (F1) | ✅ | Add, edit, archive (read-only, no restore) and permanently delete vehicles; Active and Archive tabs; vehicle photo from the camera or gallery; dashboard vehicle selection | [docs/f1-my-garage.md](docs/f1-my-garage.md) |
+| Account settings | ✅ | Email, display name, language, notification permission status, home electricity tariff, sign-out, and account deletion confirmed with the password (see [known limitations](#current-status-and-known-limitations)) | (no separate document) |
+| My Garage (F1) | ✅ | Mandatory vehicle type, powertrain for hybrids and optional battery capacity; the type decides whether refuelling, charging or both are offered. Add, edit, archive (read-only, no restore) and permanently delete vehicles; Active and Archive tabs; vehicle photo from the camera or gallery; dashboard vehicle selection | [docs/f1-my-garage.md](docs/f1-my-garage.md) |
 | Maintenance log | ✅ | Maintenance records with an optional attachment, history, details and a next-service suggestion | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
-| Fuel log | ✅ | Refuels, consumption calculated from full tank to full tank, and a trend | same |
-| Expenses | ✅ | Expenses, a monthly summary and a date-range filter. Maintenance and fuel costs are included without being copied | same |
+| Fuel & charging log | ✅ | By vehicle type: refuels with consumption from full tank to full tank; charges with date and time, cost by home tariff or amount paid, and kWh/100 km; one estimated energy cost per 100 km for a plug-in hybrid; trends | same |
+| Expenses | ✅ | Expenses in seven categories, a monthly summary and a date-range filter. Maintenance, fuel and charging costs are included without being copied, so each is counted once | same |
 | Service reminders (F6) | ✅ | Date and mileage reminders with overdue, due-soon and upcoming status; a dashboard card; local notifications at 09:00 the day before and on the due date, exact when Android allows it | [docs/f6-service-reminders.md](docs/f6-service-reminders.md) |
 | Invoice scanning (F7) | 🟡 | Photo, gallery or PDF; a one-time privacy consent; Gemini extracts the date, type, description and cost; the user reviews and confirms; the maintenance record links to the original invoice. 10 of 11 acceptance criteria passed. Accuracy on **real printed invoices** (INV-AC-09) has not been tested yet | [docs/f7-invoice-scanning.md](docs/f7-invoice-scanning.md) |
 | AI assistant (F8) | 🟡 | Questions with optional vehicle context, and analysis of a vehicle's history. Cost totals are calculated by the app, not by the model. Conversations are kept in memory only. The real model is verified by one synthetic request; real answers have not been evaluated yet | [docs/f8-ai-assistant.md](docs/f8-ai-assistant.md) |
@@ -141,10 +141,11 @@ flowchart LR
 Main data layout in Firestore. Everything is under the owner's uid:
 
 ```
-users/{uid}                                   invoice-AI consent only
+users/{uid}                                   invoice-AI consent, home electricity tariff
 users/{uid}/vehicles/{vehicleId}
     ├── maintenance/{recordId}
     ├── fuel/{recordId}
+    ├── charging/{recordId}
     ├── expenses/{expenseId}
     ├── reminders/{reminderId}
     └── invoices/{invoiceId}
@@ -304,16 +305,16 @@ firebase emulators:exec --config firebase.isolated.json --project carcare-f449a 
 node --test "supabase/functions/carcare-files/tests/*.test.ts"
 ```
 
-Latest local run (16/12/2026):
+Latest local run (22/12/2026):
 
 | Suite | Result |
 |---|---|
 | `flutter analyze` | No issues |
-| `flutter test` | 927 passed |
-| Firestore rules (`test_emulator`) | 85 passed |
+| `flutter test` | 1,093 passed |
+| Firestore rules (`test_emulator`) | 99 passed |
 | Edge Function (`node --test`) | 85 passed |
 | File service contract (`test_contract`) | 8 passed |
-| Device integration (`integration_test`) | Not run in this session (no Android device available) |
+| Device integration (the four `*_flow_test.dart` files) | 16 passed on an Android emulator with local Firebase emulators |
 
 Earlier device and real-model results, with their dates, are recorded in the
 feature documents, for example
@@ -398,10 +399,10 @@ The implementation notes linked below record what was built and verified.
 
 | Feature | PRD | Implementation notes |
 |---|---|---|
-| My Garage: vehicle management (המוסך שלי – ניהול כלי רכב) | `CarCare_PRD_MyGarage_v1.0.docx` | [docs/f1-my-garage.md](docs/f1-my-garage.md) |
+| My Garage: vehicle management (המוסך שלי – ניהול כלי רכב) | `CarCare_PRD_MyGarage_v1.1.docx` | [docs/f1-my-garage.md](docs/f1-my-garage.md) |
 | Maintenance log (יומן טיפולים ותחזוקה) | `CarCare_PRD_MaintenanceLog_v1.0.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
-| Fuel log and consumption (יומן תדלוקים וצריכת דלק) | `CarCare_PRD_FuelLog_v1.0.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
-| Expenses and monthly summary (הוצאות וסיכום חודשי) | `CarCare_PRD_Expenses_v1.0.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
+| Fuel log and consumption (יומן תדלוקים וצריכת דלק) | `CarCare_PRD_FuelLog_v1.1.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
+| Expenses and monthly summary (הוצאות וסיכום חודשי) | `CarCare_PRD_Expenses_v1.1.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
 
 ### Lana Safadi (3 features)
 
@@ -413,8 +414,11 @@ The implementation notes linked below record what was built and verified.
 
 ## Current status and known limitations
 
-All core features listed above are implemented. The current limitations are:
+The core features listed above are implemented. The current limitations are:
 
+- **Firestore rules.** The rules for the vehicle type, charging and the home
+  tariff are not deployed yet; until they are, this version of the app cannot
+  save vehicles, charges or the tariff.
 - **Android only.** iOS is configured, but it has not been built or tested,
   because no macOS machine was available.
 - **Release builds cannot use AI yet.** Play Integrity requires the app to be
@@ -426,12 +430,11 @@ All core features listed above are implemented. The current limitations are:
 - **AI assistant quality** has not been evaluated: real-model answers,
   including the 20-question check and Hebrew answer quality, are still to be
   tested on a device.
-- **Account deletion is not yet verified on a device.** The owner-only
-  `delete` rule for `users/{uid}` in [firestore.rules](firestore.rules) is
-  covered by the emulator rules tests, and the deletion flow is covered by
-  unit tests. The end-to-end test in
+- **Account deletion is not yet verified against the real project.** The
+  end-to-end test in
   [integration_test/vehicles_flow_test.dart](integration_test/vehicles_flow_test.dart)
-  has not been run yet.
+  passed on 22/12/2026 on an Android emulator with local Firebase emulators.
+  Deleting the account's files on the real Supabase project was not tested.
 - **File storage is partly unverified on real Supabase.** The local tests
   verify that deleting a vehicle removes every file under its folder,
   including nested maintenance and invoice files, and releases their quota.
@@ -460,7 +463,7 @@ All core features listed above are implemented. The current limitations are:
 - Play Integrity setup and a tested release build, then an iOS build.
 - Real-invoice accuracy testing (INV-AC-09) and evaluation of the assistant's
   real answers.
-- Running the device integration tests, including the account-deletion test.
+- Running the device integration tests on a physical phone.
 - An invoice list (including rejected invoices), and the same unsaved-upload
   cleanup for maintenance attachments.
 - Google and Apple sign-in.

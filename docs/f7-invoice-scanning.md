@@ -1,22 +1,28 @@
-# F7 – Invoice Scanning (INV) and shared AI infrastructure
+# Invoice Scanning (INV) and shared AI infrastructure
 
-Status: **implemented; AI enabled in `carcare-f449a`. Acceptance:
-PARTIALLY PASSED** (15/12/2026, §5.2). Ten of the eleven acceptance
-criteria passed. **INV-AC-09 / INV-NFR-01(b)** (at least 10 real printed
-invoices, at least 70 % of fields correct) is **not met yet**: real
-printed invoices are needed (§5.2.7). With the real model, one end-to-end
-scan in the app passed (Test 01, §5.1), and 12 synthetic invoices were
-read 48/48 correctly (RG-01, §5.2.4). One bug was found and fixed
+| | |
+|---|---|
+| Status | 🟡 Implemented; acceptance **partially passed** (15/12/2026, §5.2) |
+| Open | **INV-AC-09 / INV-NFR-01(b)**: at least 10 real printed invoices, at least 70 % of fields correct. Not met; real printed invoices are needed (§5.2.7) |
+| Source | `CarCare_PRD_InvoiceScan_v1.0` (13/12/2026); main PRD V1.2: FR-026, FR-029, FR-030, FR-037, US-09, SCR-12, §11 |
+| Responsible | Lana Safadi |
+| Old number | F7 (the AI Assistant is F8, My Garage is F1) |
+| Last checked | 22/12/2026 (documentation and automated tests) |
+
+Ten of the eleven acceptance criteria passed. With the real model, one
+end-to-end scan in the app passed (Test 01, §5.1), and 12 synthetic invoices
+were read 48/48 correctly (RG-01, §5.2.4). One bug was found and fixed
 (BUG-F7-01, §5.2.5).
 
-Source: `docs/CarCare_PRD_InvoiceScan_v1.0.docx` (INV), master PRD v1.1
-(FR-026, FR-029, FR-030, FR-037, US-09, SCR-12, §11).
+Sections 5.1 and 5.2 are the record of the test campaign of 15/12/2026 and are
+kept as written. What changed since then is in §8; the status of every
+requirement is in §9.
 
 ## 1. What was built
 
 | Area | Where |
 |---|---|
-| Shared AI layer (also for F8 AI Assistant) | `lib/shared/ai/` |
+| Shared AI layer (also for the AI Assistant) | `lib/shared/ai/` |
 | Invoice domain: invoice, file paths, extraction + parser, repositories | `lib/features/invoices/domain/` |
 | Firestore invoices + consent, AI extractor (prompt + schema) | `lib/features/invoices/data/` |
 | Scan controller (the whole flow and its failures) | `lib/features/invoices/application/` |
@@ -59,7 +65,7 @@ nothing sent, manual entry; upload / AI failure / timeout → clear message,
 retry (does not upload or record again), manual entry. Manual entry opens
 the existing maintenance form.
 
-## 2. Shared AI infrastructure (for F8)
+## 2. Shared AI infrastructure
 
 - `AiService` – provider-independent request (`AiRequest`: purpose, turns of
   text and file parts, system instruction, optional JSON schema,
@@ -78,8 +84,8 @@ the existing maintenance form.
   and tests. Nothing leaves the device.
 - `AiMessages.aiFailureMessage` – localized messages for every failure.
 
-F8 adds a responder for `AiPurpose.assistant` / `historyAnalysis` and its
-own prompt; conversations stay in memory (AI-FR-09), so no storage or rules
+The AI Assistant ([f8-ai-assistant.md](f8-ai-assistant.md)) uses the same layer
+with `AiPurpose.assistant` / `historyAnalysis` and its own prompts; conversations stay in memory (AI-FR-09), so no storage or rules
 are needed for them.
 
 ## 3. Data and rules
@@ -110,8 +116,8 @@ it.
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Invoice files use the existing **FileStore (Supabase)** instead of Cloud Storage | Cloud Storage needs the paid plan (F1 decision); same owner-only guarantees. Without file storage, scanning shows "unavailable" and offers manual entry. |
-| D2 | **Declining** consent is stored as "no" with the date; the notice is shown again at the next scan | Otherwise a user who declined once could never scan (there is no settings screen yet). After "yes" it is never shown again (INV-AC-07). |
+| D1 | Invoice files use the existing **FileStore (Supabase)** instead of Cloud Storage | Cloud Storage needs the paid plan (My Garage decision); same owner-only guarantees. Without file storage, scanning shows "unavailable" and offers manual entry. |
+| D2 | **Declining** consent is stored as "no" with the date; the notice is shown again at the next scan | Otherwise a user who declined once could never scan (the settings screen has no consent switch). After "yes" it is never shown again (INV-AC-07). |
 | D3 | Rejected invoices keep their file | The PRD lists the file location as required. They are deleted with the vehicle; there is no invoice list yet. |
 | D4 | The record created from an invoice has **no attachment**; it links to the invoice by id | The file stays in one place; the record shows "Linked to a confirmed invoice" and the original invoice. |
 | D5 | AI model `gemini-3.5-flash-lite` (`defaultAiModel`), **enabled** in the single environment (`aiModel: defaultAiModel`, 15/12/2026) | Stable on the Gemini Developer API, no shutdown date, billing not required (Firebase AI Logic model list, checked 15/12/2026). Set `aiModel: ''` to turn AI off. |
@@ -441,7 +447,8 @@ read on the paper are left out):
 3. ✅ `aiModel: defaultAiModel` in `lib/app/environment/environments.dart`
    (15/12/2026).
 4. ✅ `firestore.rules` published to `carcare-f449a` (reported by the
-   team).
+   team, 15/12/2026). The file changed on 16/12/2026; see
+   `docs/prd-status.md` §6.
 5. ⏳ **INV-AC-09 / INV-NFR-01**: test extraction on at least 10 real printed
    invoices (target: ≥ 70 % of readable fields correct), on a device with
    the real model. **Not met yet; blocked on input**: real printed
@@ -460,4 +467,37 @@ read on the paper are left out):
 - There is no screen listing invoices; rejected invoices are not visible.
 - A deleted record leaves its invoice "approved"; it cannot be re-approved.
 - Android camera: a photo is lost if Android ends the app while the camera
-  is open (same as F1/F2).
+  is open (same for vehicle photos and maintenance attachments).
+
+## 8. Changes since the test campaign (22/12/2026)
+
+- **Edge Function tests.** TC-22 and §5.2.7 say that these tests need Deno and
+  were not run. They also run with Node 24:
+  `node --test "supabase/functions/carcare-files/tests/*.test.ts"`, 85 passed on
+  22/12/2026. Deno is still not installed on the development machine.
+- **Suite sizes.** The counts in §5 belong to 15/12/2026. Current results:
+  [README.md](README.md#tests).
+- **Source of the criteria.** §5.2 names `CarCare_All_Seven_PRDs_v1.0.pdf`. That
+  file is not in the team's PRD folder. The criteria were compared again with
+  `CarCare_PRD_InvoiceScan_v1.0.docx`; they match in content.
+- **Not repeated:** the real-model runs and the device tests. TC-23, the second
+  RG-01 run, the manual variants and the release build in §5.2.7 are still open.
+
+## 9. Requirement status (PRD v1.0, 22/12/2026)
+
+| Requirement | Status | Notes |
+|---|---|---|
+| INV-FR-01 Photo or file, vehicle, extraction | 🟡 | Implemented; accuracy on real printed invoices not tested |
+| INV-FR-02 JPG, PNG, PDF up to 10 MB | ✅ | |
+| INV-FR-03 Editable review | ✅ | |
+| INV-FR-04 Missing fields marked | ✅ | |
+| INV-FR-05 Record only after confirmation | ✅ | Also enforced by the rules |
+| INV-FR-06 Record linked to the vehicle and the invoice | ✅ | States pending, approved, rejected |
+| INV-FR-07 Privacy notice before the first invoice | ✅ | |
+| INV-FR-08 No consent, nothing sent; answer stored | ✅ | After "no" the notice is shown again at the next scan (D2, to be confirmed) |
+| INV-FR-09 Camera denied | ✅ | |
+| INV-FR-10 AI failure, 30 s limit | ✅ | |
+| INV-FR-11 Entry from the dashboard | ✅ | |
+| INV-FR-12 Private file, minimum data, no content in logs | ✅ | Files are in Supabase Storage, not Cloud Storage (D1) |
+
+Acceptance criteria: §5.2.2. PRD differences: [prd-status.md](prd-status.md).

@@ -1,8 +1,16 @@
-# F6 – Service Reminders (REM): notification timing and G5 testing
+# Service Reminders (REM)
 
-Status: **implemented, tested on the QA emulator**, 14/12/2026.
-Source: `docs/CarCare_PRD_ServiceReminders_v1.0.docx` (REM), master PRD
-v1.1 (G5, REM-AC-12).
+| | |
+|---|---|
+| Status | ✅ Implemented |
+| Source | `CarCare_PRD_ServiceReminders_v1.0` (13/12/2026); main PRD V1.2: FR-020 – 024, FR-035, FR-036, US-06, SCR-09, G5 |
+| Responsible | Lana Safadi |
+| Old number | F6; F3 in the Sprint 01 drafts |
+| Last checked | 22/12/2026 (documentation and automated tests); notification delivery was measured on 14/12/2026 |
+
+Sections 1 – 3 cover notification timing and the G5 test of 14/12/2026.
+Sections 4 – 7 describe the feature and its requirement status. Decision
+numbers such as D4 are those used in the code comments.
 
 ## 1. Scheduling strategy
 
@@ -104,5 +112,99 @@ Tapping Android's automatic group summary ("CarCare TEST · 11") opens the
 app on the dashboard. That summary is created by Android, not by the app,
 and carries no reminder.
 
-Automated: `flutter analyze` is clean, and `flutter test` passes (849
-tests, including the exact-alarm sync and permission-flow tests).
+Automated, on 14/12/2026: `flutter analyze` was clean and `flutter test`
+passed (849 tests, including the exact-alarm sync and permission-flow tests).
+Current results: [README.md](README.md#tests).
+
+## 4. How the feature works
+
+| Screen | File (`lib/features/reminders/presentation/`) |
+|---|---|
+| Reminders (SCR-09): Upcoming, Overdue, Completed | `reminders_screen.dart` |
+| Reminder details: mark as done, turn off or on | `reminder_details_screen.dart` |
+| Dashboard card | `dashboard_reminders_card.dart` |
+| Completion and permission flows | `reminder_flows.dart` |
+
+**Reminder types.** Reminders are based on **dates only**. There are no mileage
+reminders, no repeating reminders, no snooze and no user-defined reminders.
+
+| Type | Created | Document id |
+|---|---|---|
+| Insurance | Automatically from the vehicle's insurance expiry date | `insurance` |
+| Vehicle licence | Automatically from the licence expiry date | `license` |
+| Next service | When the user accepts the suggestion after a periodic service (6 months later by default) | `nextService_{recordId}` |
+
+One document per source means that the same source never creates two reminders.
+Insurance and licence reminders are written in the same transaction as the
+vehicle. Vehicles saved before this feature are completed when the dashboard
+opens.
+
+**States.**
+
+| State | Meaning |
+|---|---|
+| Upcoming | Active, due today or later |
+| Overdue | Active and the date has passed. Calculated, not stored; no notification |
+| Completed | Marked as done |
+| Off | Turned off by the user; stays in the Upcoming tab and can be turned on again |
+
+- When the vehicle's date changes, the reminder follows it. A completed one
+  becomes active again; one that is off stays off (D4). When the date is
+  removed, the reminder is deleted.
+- Marking a next-service reminder as done asks for the service details and saves
+  the reminder and a linked maintenance record in one write.
+- The dashboard shows every overdue reminder and the nearest upcoming ones of
+  the selected vehicle.
+- An archived or deleted vehicle has no notifications. Signing out cancels all
+  notifications of the account on the device.
+- Tapping a notification opens that reminder's details.
+
+## 5. Data and rules
+
+`users/{uid}/vehicles/{vehicleId}/reminders/{reminderId}`: type, due date,
+status (`active`, `completed` or `disabled`), source, the completed maintenance
+record, owner, vehicle and server times. Notification ids are calculated from
+the reminder and are not stored.
+
+`firestore.rules` allows only the owner, only while the vehicle is active, only
+the three ids above, and only the state changes described in §4. The due date
+of an insurance or licence reminder must equal the vehicle's date.
+
+## 6. Requirement status (PRD v1.0, 22/12/2026)
+
+| Requirement | Status | Notes |
+|---|---|---|
+| REM-FR-01 Automatic insurance and licence reminders, turn off each one | ✅ | |
+| REM-FR-02 Next-service suggestion | ✅ | |
+| REM-FR-03 Notifications at 09:00, the day before and on the day | ✅ | Exact only when Android allows exact alarms (§1) |
+| REM-FR-04 Date change replaces notifications | ✅ | |
+| REM-FR-05 Open from a notification, mark as done, linked record | ✅ | |
+| REM-FR-06 Explanation without permission | ✅ | |
+| REM-FR-07 Overdue | ✅ | |
+| REM-FR-08 Three tabs, "Mark as done", permission banner | ✅ | |
+| REM-FR-09 Dashboard | ✅ | |
+| REM-FR-10 No notifications for an archived vehicle | ✅ | |
+| REM-FR-11 Owner only, network failure | ✅ | |
+
+Acceptance criteria REM-AC-01 – 11 are covered by automated tests. REM-AC-12
+(G5) passed on an Android emulator with exact alarms (10 of 10) and failed with
+approximate alarms (§3). It was not repeated on a physical device or after
+14/12/2026.
+
+## 7. Tests and limitations
+
+| File | Covers |
+|---|---|
+| `test/features/reminders/reminder_domain_test.dart` | States, tabs, following the vehicle's date |
+| `test/features/reminders/reminder_schedule_test.dart` | Notification times |
+| `test/features/reminders/reminder_notification_sync_test.dart` | Scheduling, replacing and cancelling |
+| `test/features/reminders/vehicle_reminder_backfill_test.dart` | Vehicles saved before this feature |
+| `test/features/reminders/reminders_flows_test.dart` | Screens, completion, permission, dashboard |
+| `test/features/reminders/reminders_responsive_test.dart` | Phone sizes, languages, accessibility |
+| `test_emulator/firestore_rules_test.dart` | Security rules |
+
+- Without the exact-alarm permission, notifications can be late (§3.2).
+- Notifications are scheduled per device. A second device schedules them after
+  the user signs in there and opens the app.
+- iOS notifications have not been tested.
+- The test menu on SCR-09 exists in debug builds only.

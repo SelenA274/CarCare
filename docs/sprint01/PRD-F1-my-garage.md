@@ -1,5 +1,11 @@
 # PRD – F1: My Garage (Vehicle Management)
 
+> **Historical planning draft (13/12/2026), superseded.** Kept unchanged below.
+> The official requirements are in `CarCare_PRD_MyGarage_v1.1`; this draft
+> uses the same ID prefix with **different meanings**. It differs from the
+> official PRD, for example: a required licence plate, a nickname and a colour, a limit of 10 vehicles, no photos, no archive, and offline use.
+> What was built: [../f1-my-garage.md](../f1-my-garage.md).
+
 | | |
 |---|---|
 | Product | CarCare – Smart Vehicle Management |

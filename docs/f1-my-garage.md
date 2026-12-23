@@ -1,21 +1,31 @@
-# F1 – My Garage: implementation notes
+# My Garage – Vehicle Management (GAR)
 
-Owner: Selen. Source of truth: PRD v1.0 (GAR-FR-01 … GAR-FR-12), plus the
-decisions confirmed by the product owner. This document records how F1 is
-built, how to run and test it, what still needs setup, and what F2–F7 must
-know.
+| | |
+|---|---|
+| Status | ✅ Implemented (PRD v1.1). My Garage and Fuel & Charging are released together; the rules of 22/12/2026 are not deployed (§4) |
+| Source | `CarCare_PRD_MyGarage_v1.1` (22/12/2026); main PRD V1.2: FR-006 – 010, FR-032, FR-033, US-02, SCR-02 – 05, OQ-17 |
+| Responsible | Selen Amasha |
+| Old number | F1 |
+| Last checked | 22/12/2026 |
 
-## 1. What F1 contains
+This document describes how the feature is built, the file service that all
+features share (§4, §5), how to run and test the app (§6), and the status of
+every requirement (§9).
+
+## 1. What the feature contains
 
 | Screen | File | Requirements |
 |---|---|---|
-| SCR-02 Dashboard | `lib/features/dashboard/presentation/dashboard_screen.dart` | GAR-FR-04, AC-01 |
+| SCR-02 Dashboard | `lib/features/dashboard/presentation/dashboard_screen.dart` | GAR-FR-04, GAR-AC-01 |
 | SCR-03 Vehicle list (Active / Archive tabs) | `lib/features/vehicles/presentation/vehicle_list_screen.dart` | GAR-FR-03 |
-| SCR-04 Add / edit | `lib/features/vehicles/presentation/vehicle_form_screen.dart` | GAR-FR-01/02/06/07/11 |
+| SCR-04 Add / edit | `lib/features/vehicles/presentation/vehicle_form_screen.dart` | GAR-FR-01/02/06/07/11/13 |
 | SCR-05 Details | `lib/features/vehicles/presentation/vehicle_details_screen.dart` | GAR-FR-05/06/08/09 |
 
 Confirmed decisions:
-- Fuel types: Petrol, Diesel, Hybrid, Electric.
+- Vehicle type: mandatory, one of Petrol, Diesel, Hybrid, Plug-in hybrid, Electric. There is no "Not specified" choice. It replaced the optional fuel type of PRD v1.0 and is still stored in the field `fuelType` (decided 22/12/2026).
+- Powertrain: mandatory for both hybrid types (electric + petrol or electric + diesel); not asked for, and not stored, for the other types.
+- Battery capacity: optional, only for an electric vehicle, more than 0 and up to 1,000 kWh, two decimals. The PRD sets no upper limit; 1,000 kWh is a technical safeguard.
+- No migration and no exception for vehicles stored without a type: there is no such data (decided 22/12/2026). See §8.
 - No vehicle limit.
 - No restore from the archive.
 - An archived vehicle is read-only, and new vehicle-related records cannot be added to it.
@@ -34,7 +44,7 @@ supabase/functions/carcare-files/
                         index.ts (Deno entry, Supabase Storage adapter), tests/
 lib/shared/presentation data_messages.dart (localized failure texts)
 lib/features/vehicles/
-  domain/        Vehicle, VehicleDetails, VehicleStatus, FuelType,
+  domain/        Vehicle, VehicleDetails, VehicleStatus, VehicleType, Powertrain,
                  VehicleRepository (contract), VehicleValidators, VehicleStoragePaths
   data/          FirestoreVehicleRepository, VehicleFirestoreMapper,
                  vehicle_child_collections.dart (cascade-deletion registry)
@@ -64,6 +74,7 @@ services with in-memory fakes (`test/helpers/`).
 2. It is validated by content, and must be 10 MB or smaller.
 3. It is uploaded to a new path, then the vehicle is saved with that path.
 4. A replaced image is deleted afterwards on a best-effort basis. Anything left over is removed together with the vehicle folder when the vehicle is deleted.
+5. An uploaded image that was never saved is deleted when the user leaves the form, removes the image or picks another one, after a server read confirms that the vehicle does not use it.
 
 Other rules:
 - Firestore stores only the storage path, never a URL.
@@ -74,7 +85,7 @@ Other rules:
 
 1. Mark the vehicle `status: deleted`. It disappears everywhere, and the rules allow removing it only in this state.
 2. Delete every file under `users/{uid}/vehicles/{vehicleId}/` in storage.
-3. Delete the documents of every collection listed in `vehicle_child_collections.dart`. This list is empty in F1.
+3. Delete the documents of every collection listed in `vehicle_child_collections.dart`. The list contains `maintenance`, `reminders`, `fuel`, `charging`, `expenses` and `invoices`.
 4. Delete the vehicle document.
 
 Every step can be repeated safely. Success is shown only after step 4. On failure the user gets Retry, and a vehicle that is still `deleted` at the next start is finished automatically by `GarageController`.
@@ -90,13 +101,30 @@ Firestore: `users/{uid}/vehicles/{vehicleId}`
 | year | int | required, 4 digits |
 | licensePlate | string \| null | ≤ 20 chars |
 | odometerKm | int \| null | ≥ 0 |
-| fuelType | `petrol` \| `diesel` \| `hybrid` \| `electric` \| null | |
-| insuranceExpiry, licenseExpiry | `YYYY-MM-DD` \| null | calendar dates (F3 reminder sources) |
+| fuelType | `petrol` \| `diesel` \| `hybrid` \| `plugInHybrid` \| `electric` | required; the vehicle type (GAR-FR-13) |
+| powertrain | `electricPetrol` \| `electricDiesel` \| null | required for `hybrid` and `plugInHybrid`, null for the others |
+| batteryCapacityKwh | number \| null | only for `electric`; more than 0, up to 1,000 |
+| insuranceExpiry, licenseExpiry | `YYYY-MM-DD` \| null | calendar dates; sources of the reminders (REM) |
 | imagePath | string \| null | `users/{uid}/vehicles/{id}/image/{20 chars}.jpg\|png` |
 | status | `active` \| `archived` \| `deleted` | |
 | createdAt, updatedAt | timestamp | server time only |
 
 The 50- and 20-character limits are technical safeguards, not PRD rules.
+
+What the vehicle type decides (`VehicleType` in `domain/vehicle.dart`):
+
+| Type | New refuels | New charges | Figure shown |
+|---|---|---|---|
+| Petrol, Diesel, Hybrid | yes | no | km per litre |
+| Plug-in hybrid | yes | yes | estimated energy cost per 100 km |
+| Electric | no | yes | kWh per 100 km |
+
+The rules refuse a new refuel or charge that does not fit the type. Records from
+before a type change are still shown and can be edited or deleted (GAR-AC-15).
+Details: [records-maintenance-fuel-expenses.md §4](records-maintenance-fuel-expenses.md#4-fuel--charging-log-fuel).
+
+Changing the type in the form keeps the values typed for the other type until
+the form is closed. Only the values that apply to the chosen type are saved.
 
 Storage (Supabase bucket `carcare-files`, private): the same
 `users/{uid}/vehicles/{vehicleId}/…` prefix. Only the Edge Function reaches the bucket.
@@ -111,10 +139,10 @@ Storage (Supabase bucket `carcare-files`, private): the same
   - active → deleted
   - archived → deleted
 - Removal only from `deleted`.
-- Owner may read and delete the sub-data of a vehicle. Creating sub-data is left to each feature's own rules.
+- The six sub-collections have their own rules, described in each feature's document.
 - No broad `{document=**}` allow.
 
-The rules were tested against the Firestore Emulator (`test_emulator/firestore_rules_test.dart`) and were **deployed to Production** (`carcare-f449a`) on 2026-12-14, with the owner's approval. The live ruleset was checked to be identical to `firestore.rules`. Later changes go through this file and need approval to deploy:
+The rules were tested against the Firestore Emulator (`test_emulator/firestore_rules_test.dart`) and were **deployed to Production** (`carcare-f449a`) on 2026-12-14, with the owner's approval. The live ruleset was checked to be identical to `firestore.rules` on that date. The file has changed since then; later deployments are described in `f7-invoice-scanning.md` §6 and `prd-status.md` §6. **The rules of 22/12/2026 (vehicle type, charging, home tariff) are not deployed. They must be deployed before this version of the app is used:** the older rules reject every vehicle save that contains the new fields, and every charge. Later changes go through this file and need approval to deploy:
 
 ```
 firebase deploy --only firestore:rules --project carcare-f449a
@@ -177,7 +205,7 @@ Only the service role can use these tables and functions; RLS is on with no poli
 
 The Supabase URL is set in `lib/app/environment/environments.dart` (`supabaseUrl` = `https://zcwzyydaknygvvddimeo.supabase.co`); see `docs/environments.md`. It is public; no service-role key, secret key or storage URL is in the app. There are no `SUPABASE_*` dart-defines any more.
 
-Status: the setup in steps 1–5 below is done. `supabaseUrl` is set, the project is linked, `storage_policies.sql` and `file_quota.sql` were run, the `FIREBASE_PROJECT_ID=carcare-f449a` function secret is set, and `carcare-files` is deployed. On an Android emulator signed in to `carcare-f449a` with a test account, a vehicle photo was uploaded, shown and replaced, and the old image was deleted. Not recorded yet: the access checks at the end of step 3, and the other smoke tests in step 6 (401 without a token, cleanup after deleting a vehicle, 10 MB files, quota).
+Status: the setup in steps 1–5 below is done. `supabaseUrl` is set, the project is linked, `storage_policies.sql` and `file_quota.sql` were run, the `FIREBASE_PROJECT_ID=carcare-f449a` function secret is set, and `carcare-files` is deployed. On an Android emulator signed in to `carcare-f449a` with a test account, a vehicle photo was uploaded, shown and replaced, and the old image was deleted. An invoice was also uploaded and shown there on 15/12/2026 (`f7-invoice-scanning.md` §5.1). Not recorded yet: the access checks at the end of step 3, and the other smoke tests in step 6 (401 without a token, cleanup after deleting a vehicle, 10 MB files, quota).
 
 If `supabaseUrl` were empty again, the form would show "Photos aren't available in this version of the app because file storage isn't set up", and vehicles could still be saved.
 
@@ -203,7 +231,7 @@ Local run of the function (optional, needs Docker and the Supabase CLI, neither 
 
 ## 6. Running locally (emulators only)
 
-The emulators are optional (`docs/environments.md`).
+The emulators are optional (`docs/environments.md`). `firebase.json` sets only the Authentication port (9099); Firestore uses its default port, 8080 (checked 22/12/2026). Current test results: [README.md](README.md#tests).
 
 ```
 firebase emulators:start --only auth,firestore --project carcare-f449a
@@ -218,7 +246,9 @@ flutter test                                   # unit + widget (fakes)
 firebase emulators:exec --config firebase.isolated.json --project demo-carcare-isolated --only firestore "flutter test test_emulator"
 # Device integration tests (also on the isolated instance). They install the
 # app on the device, replacing an installed copy, and uninstall it afterwards.
-firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test -d <android-emulator-id>"
+# Run one *_flow_test.dart at a time: the whole folder also contains the
+# opt-in gemini_*_test.dart files, which contact the real project.
+firebase emulators:exec --config firebase.isolated.json --project carcare-f449a --only auth,firestore "flutter test integration_test/vehicles_flow_test.dart -d <android-emulator-id>"
 
 # Edge Function (Node 24 or later, no dependencies; test keys only)
 node --test "supabase/functions/carcare-files/tests/*.test.ts"
@@ -231,40 +261,68 @@ CARCARE_CONTRACT="$(head -1 server.json)" flutter test test_contract
 # checked once on PGlite, see §8.
 ```
 
-## 7. Contract for F2–F7
+## 7. Contract for features that use a vehicle
+
+Every record feature (MNT, FUEL, EXP, REM, INV) follows these rules. A new one
+must follow them too.
 
 - **References:**
   - Reference a vehicle by `vehicleId` under `users/{uid}/vehicles/{vehicleId}`.
-  - Read `status`. Archived vehicles are read-only, get no active reminders (F3), and must not receive new records.
-- **Storing data under a vehicle** (`maintenance`, `reminders`, `fuel`, `expenses`, `invoices`):
+  - Read `status`. Archived vehicles are read-only, get no active reminders, and must not receive new records.
+- **Storing data under a vehicle:**
   - Add the collection name to `vehicle_child_collections.dart`.
   - Add create and update rules that require the parent vehicle to be `active`.
   - Re-run the cascade-deletion tests.
-- **Files:**
-  - Use `FileStore`, `AttachmentRules` and `AttachmentPicker`, with paths under the vehicle folder.
-  - PDF support needs a file picker; `image_picker` only returns images.
+- **Files:** use `FileStore`, `AttachmentRules` and `AttachmentPicker`, with paths under the vehicle folder.
 - **Errors and timeouts:** use `DataFailure` / `DataException`, `serverConfirmationTimeout`, and `dataFailureMessage`.
-- **Screens:**
-  - Dashboard cards and quick actions go into `DashboardScreen` as further sections.
-  - Links from SCR-05 go into `VehicleDetailsScreen._featureSections` (GAR-AC-04).
-- **F3** creates reminders from `insuranceExpiry` and `licenseExpiry`, including for vehicles that already exist, and must cancel local notifications when a vehicle is archived or deleted.
+- **Screens:** dashboard sections go into `DashboardScreen`; links from SCR-05 go into `VehicleRecordsLinks` (GAR-AC-04).
 
 ## 8. Known limitations
 
-- **Images:** not working until §5 is completed, so GAR-FR-07 (Should) is implemented but not verified end to end. The function was tested only locally (Node, test keys, in-memory storage); it has never run on Supabase (Deno), against real Supabase Storage, or with a real Firebase ID token.
-- **Not verified on Supabase:** the exact error shapes of `@supabase/supabase-js` used in `index.ts` (folder detection by `id === null`, status codes for "already exists" and "not found"); the Edge Function request-size and time limits for a 10 MB upload; whether the gateway needs the `apikey` header when JWT verification is off.
-- **Quota, not yet verified on Supabase:** the SQL was run on PGlite (Postgres compiled to WebAssembly) for boundaries, idempotency, isolation and privileges, but PGlite has a single connection, so the row lock under truly concurrent sessions is verified only by the locking-sensitive tests of the in-memory version and by Postgres semantics, not on Supabase. `supabase-js` `rpc` result shapes (jsonb, `text[]`) and `exists` (a filtered `list`) are unverified.
+- **Vehicles without a type:** the app and the rules treat them as invalid. If such a vehicle did exist in Firestore (for example an old test vehicle), its owner's garage would show a loading error, and the rules would reject archiving or deleting it, which also blocks deleting that account.
+- **Images:** upload, display and replacement were verified on an Android emulator against the real project (§5). Not verified on Supabase: 10 MB files, cleanup after deleting a vehicle, the 401 check, and the error answers for a file that already exists or is missing.
+- **Quota, not verified under load on Supabase:** the SQL was run on PGlite (Postgres compiled to WebAssembly) for boundaries, idempotency, isolation and privileges, but PGlite has a single connection, so the row lock under truly concurrent sessions is verified only by the locking-sensitive tests of the in-memory version and by Postgres semantics, not on Supabase.
 - **Orphan files:** these count toward the user's quota and are only removed when their vehicle is deleted:
   - an upload aborted by the app after the function had already received the whole file (the function finishes storing it);
   - the replaced photo when its best-effort deletion fails;
-  - a photo uploaded for a *new* vehicle whose form is then abandoned (the vehicle never exists, so its folder is never deleted). There is no automatic clean-up of such folders yet.
+  - an unsaved photo when the clean-up check cannot reach the server, or when the save reaches the server after the check;
+  - a maintenance attachment that was uploaded and then discarded in its form.
 - **Files stored meanwhile in a folder being deleted** stay counted until removed.
 - **Token revocation:** the function checks signature and expiry but not revocation (no Admin SDK). A revoked or disabled account keeps access until its ID token expires (at most one hour).
-- **GAR-AC-04:** links to maintenance history, expenses, fuel and reminders arrive with F2–F5. F1 adds no placeholders.
-- **Deletion text:** the confirmation explains the deletion policy in F1's own words. The exact policy text of master PRD v1.1 §11 was not available.
+- **Deletion text:** the confirmation explains the deletion policy in the app's own words; it was not compared with the wording of the main PRD.
 - **Dashboard selection:** kept in memory; it is not restored after the app restarts.
 - **Android camera:** if Android ends the app while the camera is open, the photo is lost (`retrieveLostData` is not handled), and the user can pick again.
 - **iOS:**
   - The camera and photo permission texts are in English only.
   - Builds on iOS have not been compiled or tested here; the PRD requires an Android demo only.
 - **Not verified:** GAR-NFR-01 (3 s for 95% of SCR-03 loads) and the 15 s target have not been measured on a real device or network.
+
+## 9. Requirement status (PRD v1.1, 22/12/2026)
+
+| Requirement | Status | Notes |
+|---|---|---|
+| GAR-FR-01 Add a vehicle | ✅ | Make, model, year and vehicle type are required, a powertrain for hybrids; the rest is optional, no vehicle limit |
+| GAR-FR-02 Required fields marked, errors next to the field | ✅ | Also vehicle type and powertrain |
+| GAR-FR-03 Vehicle list with Active and Archive tabs | ✅ | |
+| GAR-FR-04 Vehicle selection and empty state on the dashboard | ✅ | |
+| GAR-FR-05 Vehicle details with links | ✅ | Maintenance, expenses, fuel and/or charging log, and reminders (reminders only while the vehicle is active) |
+| GAR-FR-06 Edit, odometer | ✅ | A negative odometer is rejected. Changing the vehicle type does not touch existing refuels and charges |
+| GAR-FR-07 Vehicle photo | ✅ | JPG and PNG |
+| GAR-FR-08 Archive | ✅ | Read-only, no restore |
+| GAR-FR-09 Permanent deletion | ✅ | |
+| GAR-FR-10 Owner only | ✅ | |
+| GAR-FR-11 Network failure | ✅ | |
+| GAR-FR-12 Available on another device | ✅ | |
+| GAR-FR-13 Vehicle type and powertrain | ✅ | Refuelling and charging by type |
+
+| Acceptance criteria | Status |
+|---|---|
+| GAR-AC-01 – 15 | ✅ Covered by automated tests. GAR-AC-09 – 11 also have device tests ([README.md](README.md#tests)) |
+
+Tests: `test/features/vehicles/` (domain, controllers, screens, responsive and
+accessibility), `test/shared/files_test.dart`,
+`test_emulator/firestore_rules_test.dart`,
+`integration_test/vehicles_flow_test.dart`.
+
+The differences between the PRD and the code are collected in
+[prd-status.md](prd-status.md).
