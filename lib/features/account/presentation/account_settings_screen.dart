@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/appearance/language_button.dart';
 import '../../../app/appearance/language_preference.dart';
+import '../../../app/appearance/theme_mode_button.dart';
+import '../../../app/appearance/theme_preference.dart';
 import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/presentation/record_formats.dart';
@@ -14,7 +16,7 @@ import '../application/account_deletion.dart';
 import 'home_tariff_dialog.dart';
 
 /// SCR-13 account settings (PRD FR-004, FR-005): profile with the display
-/// name, language, notification permission, home electricity tariff (FR-039),
+/// name, language, appearance, notification permission, home electricity tariff (FR-039),
 /// sign-out and account deletion.
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({
@@ -322,6 +324,19 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                       ),
                     ),
                   ),
+                ListTile(
+                  key: const Key('accountSettings.appearance'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.palette_outlined),
+                  title: Text(l10n.accountAppearanceLabel),
+                  subtitle: Text(
+                    ThemeModeButton.labelFor(
+                      l10n,
+                      ThemeControllerScope.of(context).preference,
+                    ),
+                  ),
+                  trailing: const ThemeModeButton(),
+                ),
                 ListTile(
                   key: const Key('accountSettings.notifications'),
                   contentPadding: EdgeInsets.zero,

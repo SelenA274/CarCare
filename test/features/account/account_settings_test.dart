@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 class _FakeUserRecord implements UserRecordStore {
@@ -150,9 +151,18 @@ void main() {
         settings: settings,
       ),
     );
-    await tester.tap(find.byKey(const Key('account.button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('account.settings')));
+    await openFromNav(tester, 'accountSettings');
+  }
+
+  // The page is built lazily: scroll until the button exists.
+  Future<void> scrollToDelete(WidgetTester tester) async {
+    final delete = find.byKey(const Key('accountSettings.delete'));
+    await tester.scrollUntilVisible(
+      delete,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(delete);
     await tester.pumpAndSettle();
   }
 
@@ -259,9 +269,7 @@ void main() {
     testWidgets('deletion shows its impact, needs the password and reports '
         'a wrong one', (tester) async {
       await openSettings(tester);
-      await tester.ensureVisible(
-        find.byKey(const Key('accountSettings.delete')),
-      );
+      await scrollToDelete(tester);
       await tester.tap(find.byKey(const Key('accountSettings.delete')));
       await tester.pumpAndSettle();
       expect(find.text(he.accountDeleteBody), findsOneWidget);
@@ -284,9 +292,7 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
-      await tester.ensureVisible(
-        find.byKey(const Key('accountSettings.delete')),
-      );
+      await scrollToDelete(tester);
       await tester.tap(find.byKey(const Key('accountSettings.delete')));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -310,10 +316,7 @@ void main() {
         repository: auth,
         garageServices: fakeGarageServices(vehicles: vehicles),
       );
-      await tester.tap(find.byKey(const Key('account.button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('account.settings')));
-      await tester.pumpAndSettle();
+      await openFromNav(tester, 'accountSettings');
       expect(find.byKey(const Key('accountSettings.delete')), findsNothing);
     });
   });

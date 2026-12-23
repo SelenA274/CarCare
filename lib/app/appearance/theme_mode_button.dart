@@ -5,8 +5,7 @@ import 'theme_preference.dart';
 
 /// Compact appearance selector: System / Light / Dark (Design System V1).
 ///
-/// Placed in the existing Phase 1 screens (SCR-01 header and the SCR-02
-/// app bar). It is not a settings screen; SCR-13 arrives in Milestone 2.
+/// Placed in the SCR-01 header and in My account (SCR-13).
 class ThemeModeButton extends StatelessWidget {
   const ThemeModeButton({super.key, this.color});
 

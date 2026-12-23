@@ -111,9 +111,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'יש לפתוח את הקישור שבהודעה כדי לבחור סיסמה חדשה. ייתכן שההודעה תגיע תוך כמה דקות, ולכן כדאי לבדוק גם בתיקיית הספאם.';
 
   @override
-  String get dashboardTitle => 'לוח מחוונים';
-
-  @override
   String get dashboardEmptyTitle => 'עדיין אין רכבים';
 
   @override
@@ -164,9 +161,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get accountMenuTooltip => 'חשבון';
-
-  @override
   String get signOutMenuItem => 'התנתקות';
 
   @override
@@ -196,9 +190,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboardSelectedVehicle => 'רכב נבחר';
-
-  @override
-  String get dashboardVehicleDetails => 'לפרטי הרכב';
 
   @override
   String get dashboardNoActiveTitle => 'אין רכבים פעילים';
@@ -1057,15 +1048,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'כולל אוטומטית תדלוקים, טעינות ועלויות תחזוקה.';
 
   @override
-  String get dashboardQuickActions => 'פעולות מהירות';
-
-  @override
   String dashboardMonthExpenses(String month) {
     return 'הוצאות · $month';
   }
-
-  @override
-  String get dashboardViewExpenses => 'כל ההוצאות';
 
   @override
   String get dashboardAddMaintenance => 'הוספת טיפול';
@@ -1255,16 +1240,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get invoiceViewerZoomHint => 'אפשר להגדיל ולהזיז בעזרת שתי אצבעות.';
-
-  @override
-  String get dashboardAssistantTitle => 'עוזר AI';
-
-  @override
-  String get dashboardAssistantBody =>
-      'שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.';
-
-  @override
-  String get dashboardOpenAssistant => 'פתיחת העוזר';
 
   @override
   String get assistantTitle => 'עוזר AI';
@@ -1624,9 +1599,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboardRemindersEmpty => 'אין תזכורות קרובות לרכב זה.';
 
   @override
-  String get dashboardRemindersAll => 'כל התזכורות';
-
-  @override
   String get notificationChannelName => 'תזכורות';
 
   @override
@@ -1705,9 +1677,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get remindersDebugClear => 'בדיקה: הסרת התראות הבדיקה';
-
-  @override
-  String get accountSettingsMenuItem => 'הגדרות חשבון';
 
   @override
   String get accountSettingsTitle => 'הגדרות חשבון';
@@ -2092,4 +2061,48 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get assistantBasisCharging => 'סיכום טעינות';
+
+  @override
+  String get navHome => 'בית';
+
+  @override
+  String get navMyCar => 'הרכב שלי';
+
+  @override
+  String get navAdd => 'הוספת רשומה';
+
+  @override
+  String get navServices => 'שירותים';
+
+  @override
+  String get navAccount => 'החשבון שלי';
+
+  @override
+  String get vehicleSwitcherTitle => 'בחירת רכב';
+
+  @override
+  String vehicleSwitcherLabel(String name) {
+    return 'הרכב הנבחר: $name. החלפת רכב';
+  }
+
+  @override
+  String addRecordFor(String name) {
+    return 'רישום עבור $name';
+  }
+
+  @override
+  String get addRecordNoVehicle => 'כדי להוסיף רשומה, צריך קודם להוסיף רכב.';
+
+  @override
+  String get dashboardRefuelled => 'תדלקתי';
+
+  @override
+  String get dashboardCharged => 'טענתי';
+
+  @override
+  String get serviceUnavailable =>
+      'השירות אינו זמין בגרסה זו. שאר האפליקציה פועלת כרגיל.';
+
+  @override
+  String get accountAppearanceLabel => 'מראה';
 }

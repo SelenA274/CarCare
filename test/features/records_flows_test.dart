@@ -21,6 +21,7 @@ import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_files.dart';
 import '../helpers/fake_record_repositories.dart';
 import '../helpers/fake_vehicle_repository.dart';
+import '../helpers/navigation.dart';
 import '../helpers/pump_app.dart';
 
 const _en = Locale('en');
@@ -102,7 +103,7 @@ Future<void> _addRefuel(
   required String amount,
   required String odometer,
 }) async {
-  await _tap(tester, find.byKey(const Key('dashboard.addFuel')));
+  await openFromNav(tester, 'dashboard.addFuel');
   await _enter(tester, 'fuelForm.liters', liters);
   await _enter(tester, 'fuelForm.amount', amount);
   await _enter(tester, 'fuelForm.odometer', odometer);
@@ -118,7 +119,7 @@ void main() {
       final h = _Harness();
       await h.start(tester);
 
-      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await openFromNav(tester, 'add.maintenance');
       // Type is required (MNT-FR-02).
       await _tap(tester, find.byKey(const Key('maintenanceForm.save')));
       expect(h.maintenance.table.saveCalls, 0);
@@ -173,7 +174,7 @@ void main() {
         findsOneWidget,
       );
       await _dismissSnackBars(tester);
-      await _tap(tester, find.byKey(const Key('dashboard.openMaintenance')));
+      await openFromNav(tester, 'myCar.maintenance');
       expect(find.byKey(Key('maintenance.record.${saved.id}')), findsOneWidget);
       await _tap(tester, find.byKey(Key('maintenance.record.${saved.id}')));
       expect(find.text('Oil and filters'), findsOneWidget);
@@ -200,7 +201,7 @@ void main() {
     ) async {
       final h = _Harness();
       await h.start(tester);
-      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await openFromNav(tester, 'add.maintenance');
       await _choose(
         tester,
         'maintenanceForm.type',
@@ -241,7 +242,7 @@ void main() {
         );
       }
       await h.start(tester);
-      await _tap(tester, find.byKey(const Key('dashboard.openMaintenance')));
+      await openFromNav(tester, 'myCar.maintenance');
 
       // Delete m1.
       await _tap(tester, find.byKey(const Key('maintenance.record.m1')));
@@ -268,7 +269,7 @@ void main() {
     testWidgets('a repair offers no reminder', (tester) async {
       final h = _Harness();
       await h.start(tester);
-      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await openFromNav(tester, 'add.maintenance');
       await _choose(
         tester,
         'maintenanceForm.type',
@@ -292,7 +293,7 @@ void main() {
       );
       h.fileStore.uploadFailure = DataFailure.network;
 
-      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await openFromNav(tester, 'add.maintenance');
       await _choose(
         tester,
         'maintenanceForm.type',
@@ -330,7 +331,7 @@ void main() {
     ) async {
       final h = _Harness();
       await h.start(tester, withFiles: false);
-      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await openFromNav(tester, 'add.maintenance');
       await tester.ensureVisible(
         find.byKey(const Key('maintenanceForm.attachmentUnavailable')),
       );
@@ -377,7 +378,7 @@ void main() {
         findsOneWidget,
       );
 
-      await _tap(tester, find.byKey(const Key('dashboard.openFuelLog')));
+      await openFromNav(tester, 'myCar.fuel');
       expect(find.byKey(const Key('fuel.consumption')), findsOneWidget);
       expect(find.byKey(const Key('fuel.trendNotEnough')), findsOneWidget);
     });
@@ -400,8 +401,10 @@ void main() {
       }
     }
 
+    // My Garage → vehicle details → log (GAR-AC-04).
     Future<void> openLogFromDetails(WidgetTester tester) async {
-      await _tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'garage');
+      await _tap(tester, find.byKey(const Key('garage.vehicle.v1')));
       await _tap(tester, find.byKey(const Key('vehicleDetails.fuel')));
     }
 
@@ -427,7 +430,7 @@ void main() {
       await h.start(tester);
 
       // A new refuel offers the time field (default: now).
-      await _tap(tester, find.byKey(const Key('dashboard.addFuel')));
+      await openFromNav(tester, 'dashboard.addFuel');
       expect(find.byKey(const Key('fuelForm.time')), findsOneWidget);
       await _tap(tester, find.byKey(const Key('fuelForm.cancel')));
 
@@ -483,7 +486,6 @@ void main() {
       seedRefuels(h);
       await h.start(tester);
       expect(find.byKey(const Key('dashboard.addFuel')), findsOneWidget);
-      expect(find.byKey(const Key('dashboard.openFuelLog')), findsOneWidget);
       expect(find.byKey(const Key('dashboard.fuel')), findsNothing);
       await openLogFromDetails(tester);
       expect(find.byKey(const Key('fuel.add')), findsOneWidget);
@@ -500,8 +502,12 @@ void main() {
       await h.start(tester);
       expect(find.byKey(const Key('dashboard.addFuel')), findsNothing);
       expect(find.byKey(const Key('dashboard.fuel')), findsNothing);
-      expect(find.byKey(const Key('dashboard.addExpense')), findsOneWidget);
-      expect(find.byKey(const Key('dashboard.addMaintenance')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard.addCharging')), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('nav.add')));
+      expect(find.byKey(const Key('add.expense')), findsOneWidget);
+      expect(find.byKey(const Key('add.maintenance')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await openLogFromDetails(tester);
       expect(find.byKey(const Key('fuel.empty')), findsNothing);
       expect(find.byKey(const Key('charging.empty')), findsOneWidget);
@@ -515,7 +521,8 @@ void main() {
       final h = _Harness();
       seedRefuels(h);
       await h.start(tester);
-      await _tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'garage');
+      await _tap(tester, find.byKey(const Key('garage.vehicle.v1')));
       await _tap(tester, find.byKey(const Key('vehicleDetails.menu')));
       await _tap(tester, find.byKey(const Key('vehicleMenu.edit')));
       await _choose(tester, 'vehicleForm.type', h.l10n.vehicleTypeElectric);
@@ -594,7 +601,7 @@ void main() {
       );
       await h.start(tester);
 
-      await _tap(tester, find.byKey(const Key('dashboard.addExpense')));
+      await openFromNav(tester, 'add.expense');
       // EXP-FR-03: a positive amount and a category are required.
       await _enter(tester, 'expenseForm.amount', '-5');
       await _tap(tester, find.byKey(const Key('expenseForm.save')));
@@ -620,7 +627,7 @@ void main() {
       await tester.ensureVisible(total);
       expect(tester.widget<Text>(total).data, contains('1,500.00'));
 
-      await _tap(tester, find.byKey(const Key('dashboard.viewExpenses')));
+      await openFromNav(tester, 'myCar.expenses');
       expect(
         find.byKey(Key('expenses.entry.expense/${saved.id}')),
         findsOneWidget,
@@ -646,7 +653,7 @@ void main() {
         '(emoji count 2)', (tester) async {
       final h = _Harness();
       await h.start(tester);
-      await _tap(tester, find.byKey(const Key('dashboard.addExpense')));
+      await openFromNav(tester, 'add.expense');
       await _enter(tester, 'expenseForm.amount', '50');
       await _choose(
         tester,
@@ -676,10 +683,10 @@ void main() {
       final h = _Harness();
       await h.start(tester);
       await tester.ensureVisible(
-        find.byKey(const Key('dashboard.viewExpenses')),
+        find.byKey(const Key('dashboard.monthExpenses')),
       );
       expect(find.byKey(const Key('expenses.noData')), findsOneWidget);
-      await _tap(tester, find.byKey(const Key('dashboard.viewExpenses')));
+      await openFromNav(tester, 'myCar.expenses');
       expect(find.byKey(const Key('expenses.noData')), findsOneWidget);
       await _tap(tester, find.byKey(const Key('expenses.previousMonth')));
       expect(find.byKey(const Key('expenses.noData')), findsOneWidget);

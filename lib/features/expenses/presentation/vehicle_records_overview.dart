@@ -9,22 +9,68 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../fuel/presentation/energy_form_parts.dart';
 import '../../fuel/presentation/fuel_log_screen.dart';
-import '../../invoices/presentation/invoice_scan_screen.dart';
-import '../../maintenance/presentation/maintenance_flows.dart';
 import '../../maintenance/presentation/maintenance_history_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../application/vehicle_records_controller.dart';
-import 'expense_form_screen.dart';
 import 'expenses_screen.dart';
 
-/// Dashboard (SCR-02) sections for the selected vehicle: quick actions
-/// (refuel and/or charge, expense, maintenance – one tap each, FUEL-FR-08,
-/// EXP-FR-08, MNT-NFR-06), this month's expenses (EXP-FR-09) and the latest
-/// consumption or energy cost, with links to the full screens. The vehicle
+/// Home (SCR-02): refuel and/or charge in one tap (FUEL-FR-08). The vehicle
 /// type decides which of them are shown (GAR-FR-13, FUEL-FR-11).
+class EnergyActions extends StatelessWidget {
+  const EnergyActions({
+    super.key,
+    required this.garage,
+    required this.services,
+    required this.vehicle,
+  });
+
+  final GarageController garage;
+  final GarageServices services;
+  final Vehicle vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final type = vehicle.details.vehicleType;
+    return Column(
+      children: [
+        if (type.canRefuel)
+          AppPrimaryButton(
+            key: const Key('dashboard.addFuel'),
+            icon: Icons.local_gas_station_outlined,
+            label: l10n.dashboardRefuelled,
+            onPressed: () => openFuelForm(
+              context,
+              services: services,
+              ownerId: garage.ownerId,
+              vehicle: vehicle,
+            ),
+          ),
+        if (type.canRefuel && type.canCharge)
+          const SizedBox(height: AppSpacing.sm),
+        if (type.canCharge)
+          AppPrimaryButton(
+            key: const Key('dashboard.addCharging'),
+            icon: Icons.ev_station_outlined,
+            label: l10n.dashboardCharged,
+            onPressed: () => openChargingForm(
+              context,
+              services: services,
+              ownerId: garage.ownerId,
+              vehicle: vehicle,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Home (SCR-02) summary of the selected vehicle: this month's expenses
+/// (EXP-FR-09) and the latest consumption or energy cost. The full screens
+/// are in My car.
 class DashboardRecordsSection extends StatefulWidget {
   const DashboardRecordsSection({
     super.key,
@@ -67,8 +113,6 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
     _records.dispose();
     super.dispose();
   }
-
-  void _push(Route<void> route) => Navigator.of(context).push(route);
 
   /// km/L, kWh/100 km or the estimated ₪/100 km, by vehicle type
   /// (FR-018, FR-040, FR-041), or why there is no value yet.
@@ -113,88 +157,10 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final v = widget.vehicle;
-    final type = v.details.vehicleType;
-    final ownerId = widget.garage.ownerId;
     final today = CalendarDate.today(widget.now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: AppSpacing.lg),
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.dashboardQuickActions,
-            style: theme.textTheme.titleMedium,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _QuickActions(
-          actions: [
-            if (type.canRefuel)
-              _QuickAction(
-                key: const Key('dashboard.addFuel'),
-                icon: Icons.local_gas_station_outlined,
-                label: l10n.fuelAdd,
-                onTap: () => openFuelForm(
-                  context,
-                  services: widget.services,
-                  ownerId: ownerId,
-                  vehicle: v,
-                ),
-              ),
-            if (type.canCharge)
-              _QuickAction(
-                key: const Key('dashboard.addCharging'),
-                icon: Icons.ev_station_outlined,
-                label: l10n.chargingAdd,
-                onTap: () => openChargingForm(
-                  context,
-                  services: widget.services,
-                  ownerId: ownerId,
-                  vehicle: v,
-                ),
-              ),
-            _QuickAction(
-              key: const Key('dashboard.addExpense'),
-              icon: Icons.receipt_long_outlined,
-              label: l10n.expenseAdd,
-              onTap: () => openExpenseForm(
-                context,
-                garage: widget.garage,
-                services: widget.services,
-                vehicleId: v.id,
-              ),
-            ),
-            _QuickAction(
-              key: const Key('dashboard.addMaintenance'),
-              icon: Icons.build_circle_outlined,
-              label: l10n.dashboardAddMaintenance,
-              onTap: () => openMaintenanceForm(
-                context,
-                services: widget.services,
-                ownerId: ownerId,
-                vehicle: v,
-              ),
-            ),
-          ],
-        ),
-        // Invoice scanning (INV-FR-11), when this build has an AI service.
-        if (widget.services.invoiceScanning != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          AppSecondaryButton(
-            key: const Key('dashboard.scanInvoice'),
-            label: l10n.dashboardScanInvoice,
-            icon: Icons.document_scanner_outlined,
-            onPressed: () => openInvoiceScan(
-              context,
-              garage: widget.garage,
-              services: widget.services,
-              vehicle: v,
-            ),
-          ),
-        ],
         const SizedBox(height: AppSpacing.lg),
         ListenableBuilder(
           listenable: _records,
@@ -218,79 +184,12 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
                     l10n.formatMonth(today.year, today.month),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                AppSecondaryButton(
-                  key: const Key('dashboard.viewExpenses'),
-                  label: l10n.dashboardViewExpenses,
-                  icon: Icons.bar_chart,
-                  onPressed: () => _push(
-                    ExpensesScreen.route(
-                      garage: widget.garage,
-                      services: widget.services,
-                      initialVehicleId: v.id,
-                    ),
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.lg),
-                _energyCard(l10n, v),
-                const SizedBox(height: AppSpacing.sm),
-                AppSecondaryButton(
-                  key: const Key('dashboard.openFuelLog'),
-                  label: energyLogTitle(l10n, type),
-                  icon: energyLogIcon(type),
-                  onPressed: () => _push(
-                    FuelLogScreen.route(
-                      garage: widget.garage,
-                      services: widget.services,
-                      vehicleId: v.id,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppSecondaryButton(
-                  key: const Key('dashboard.openMaintenance'),
-                  label: l10n.maintenanceHistoryTitle,
-                  icon: Icons.history,
-                  onPressed: () => _push(
-                    MaintenanceHistoryScreen.route(
-                      garage: widget.garage,
-                      services: widget.services,
-                      vehicleId: v.id,
-                    ),
-                  ),
-                ),
+                _energyCard(l10n, widget.vehicle),
               ],
             );
           },
         ),
-      ],
-    );
-  }
-}
-
-/// The quick actions in one row, or in two rows of two when a plug-in
-/// hybrid has four, so the labels stay readable on small screens.
-class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.actions});
-
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final perRow = actions.length > 3 ? 2 : actions.length;
-    return Column(
-      children: [
-        for (var start = 0; start < actions.length; start += perRow) ...[
-          if (start > 0) const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              for (var i = start; i < start + perRow; i++) ...[
-                if (i > start) const SizedBox(width: AppSpacing.sm),
-                Expanded(child: actions[i]),
-              ],
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -342,62 +241,74 @@ class _EnergyCard extends StatelessWidget {
   }
 }
 
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({
-    super.key,
+/// A link to one of a vehicle's record screens.
+class VehicleRecordLink {
+  const VehicleRecordLink({
+    required this.id,
     required this.icon,
     required this.label,
-    required this.onTap,
+    required this.route,
   });
 
+  final String id;
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 88),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, color: scheme.onPrimaryContainer, size: 28),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: scheme.onPrimaryContainer),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  final Route<void> Function() route;
 }
 
-/// Links from the vehicle details screen (SCR-05, GAR-AC-04) to the
-/// vehicle's maintenance history, fuel log and expenses, and to its
-/// reminders while it is active (SCR-09; D11).
+/// The record screens of [vehicle] (GAR-AC-04), used by My car and by the
+/// vehicle details screen: maintenance history, reminders while it is
+/// active (SCR-09; D11), fuel and charging log, expenses.
+List<VehicleRecordLink> vehicleRecordLinks(
+  AppLocalizations l10n, {
+  required GarageController garage,
+  required GarageServices services,
+  required Vehicle vehicle,
+}) => [
+  VehicleRecordLink(
+    id: 'maintenance',
+    icon: Icons.build_circle_outlined,
+    label: l10n.maintenanceHistoryTitle,
+    route: () => MaintenanceHistoryScreen.route(
+      garage: garage,
+      services: services,
+      vehicleId: vehicle.id,
+    ),
+  ),
+  if (vehicle.isActive)
+    VehicleRecordLink(
+      id: 'reminders',
+      icon: Icons.notifications_outlined,
+      label: l10n.remindersTitle,
+      route: () => RemindersScreen.route(
+        garage: garage,
+        services: services,
+        vehicleId: vehicle.id,
+      ),
+    ),
+  VehicleRecordLink(
+    id: 'fuel',
+    icon: energyLogIcon(vehicle.details.vehicleType),
+    label: energyLogTitle(l10n, vehicle.details.vehicleType),
+    route: () => FuelLogScreen.route(
+      garage: garage,
+      services: services,
+      vehicleId: vehicle.id,
+    ),
+  ),
+  VehicleRecordLink(
+    id: 'expenses',
+    icon: Icons.receipt_long_outlined,
+    label: l10n.expensesTitle,
+    route: () => ExpensesScreen.route(
+      garage: garage,
+      services: services,
+      initialVehicleId: vehicle.id,
+    ),
+  ),
+];
+
+/// The record links on the vehicle details screen (SCR-05, GAR-AC-04).
 class VehicleRecordsLinks extends StatelessWidget {
   const VehicleRecordsLinks({
     super.key,
@@ -413,70 +324,28 @@ class VehicleRecordsLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    void push(Route<void> r) => Navigator.of(context).push(r);
-    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) =>
-        ListTile(
-          key: key,
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-          title: Text(label),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
-        );
     return SectionCard(
       key: const Key('vehicleDetails.records'),
       title: l10n.vehicleRecordsSection,
       child: Column(
         children: [
-          tile(
-            const Key('vehicleDetails.maintenance'),
-            Icons.build_circle_outlined,
-            l10n.maintenanceHistoryTitle,
-            () => push(
-              MaintenanceHistoryScreen.route(
-                garage: garage,
-                services: services,
-                vehicleId: vehicle.id,
+          for (final link in vehicleRecordLinks(
+            l10n,
+            garage: garage,
+            services: services,
+            vehicle: vehicle,
+          ))
+            ListTile(
+              key: Key('vehicleDetails.${link.id}'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                link.icon,
+                color: Theme.of(context).colorScheme.primary,
               ),
+              title: Text(link.label),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(link.route()),
             ),
-          ),
-          if (vehicle.isActive)
-            tile(
-              const Key('vehicleDetails.reminders'),
-              Icons.notifications_outlined,
-              l10n.remindersTitle,
-              () => push(
-                RemindersScreen.route(
-                  garage: garage,
-                  services: services,
-                  vehicleId: vehicle.id,
-                ),
-              ),
-            ),
-          tile(
-            const Key('vehicleDetails.fuel'),
-            energyLogIcon(vehicle.details.vehicleType),
-            energyLogTitle(l10n, vehicle.details.vehicleType),
-            () => push(
-              FuelLogScreen.route(
-                garage: garage,
-                services: services,
-                vehicleId: vehicle.id,
-              ),
-            ),
-          ),
-          tile(
-            const Key('vehicleDetails.expenses'),
-            Icons.receipt_long_outlined,
-            l10n.expensesTitle,
-            () => push(
-              ExpensesScreen.route(
-                garage: garage,
-                services: services,
-                initialVehicleId: vehicle.id,
-              ),
-            ),
-          ),
         ],
       ),
     );

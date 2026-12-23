@@ -37,7 +37,8 @@ other feature stores its records under a vehicle.
 
 | Screen | File | Requirements |
 |---|---|---|
-| SCR-02 Dashboard | `lib/features/dashboard/presentation/dashboard_screen.dart` | GAR-FR-04, GAR-AC-01 |
+| SCR-02 Home | `lib/features/dashboard/presentation/dashboard_screen.dart` | GAR-FR-04, GAR-AC-01 |
+| My car | `lib/features/vehicles/presentation/my_car_screen.dart` | GAR-FR-04, GAR-AC-04 |
 | SCR-03 Vehicle list (Active / Archive tabs) | `lib/features/vehicles/presentation/vehicle_list_screen.dart` | GAR-FR-03 |
 | SCR-04 Add / edit | `lib/features/vehicles/presentation/vehicle_form_screen.dart` | GAR-FR-01/02/06/07/11/13 |
 | SCR-05 Details | `lib/features/vehicles/presentation/vehicle_details_screen.dart` | GAR-FR-05/06/08/09 |
@@ -57,7 +58,7 @@ lib/features/vehicles/
 ```
 
 `main.dart` builds `GarageServices` and passes it through `CarCareApp`, then
-`AuthGate`, then `DashboardScreen` (keyed by uid). Tests replace the services
+`AuthGate`, then `MainShell` (keyed by uid). Tests replace the services
 with in-memory fakes (`test/helpers/`). Saving follows the shared rules in
 [architecture.md §6](../architecture/architecture.md#6-saving-data): server
 confirmation, 15 s limit, one id per form (GAR-NFR-05).

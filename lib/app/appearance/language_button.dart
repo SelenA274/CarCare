@@ -5,10 +5,10 @@ import 'language_preference.dart';
 
 /// Compact interface-language selector: עברית / English.
 ///
-/// Placed next to the appearance button (SCR-01 header, SCR-02 app bar),
-/// where the app's preferences live until SCR-13 exists. Each language is
-/// named in itself, so it can be found whatever language is shown. The
-/// change applies at once to every screen and is remembered.
+/// Placed next to the appearance button in the SCR-01 header; when signed in,
+/// the language is chosen in My account (SCR-13). Each language is named in
+/// itself, so it can be found whatever language is shown. The change applies
+/// at once to every screen and is remembered.
 class LanguageButton extends StatelessWidget {
   const LanguageButton({super.key, this.color});
 

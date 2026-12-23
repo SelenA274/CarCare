@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_auth_repository.dart';
+import '../helpers/navigation.dart';
 import '../helpers/pump_app.dart';
 
 double _luminance(Color c) {
@@ -208,8 +209,10 @@ void main() {
       expect(brightness(tester), Brightness.dark);
     });
 
-    testWidgets('is available on the SCR-02 empty state', (tester) async {
+    testWidgets('is available in My account', (tester) async {
       final controller = await pump(tester, user: const AuthUser(uid: 'u'));
+      await openFromNav(tester, 'accountSettings');
+      await tester.ensureVisible(find.byKey(const Key('appearance.button')));
       await choose(tester, ThemePreference.dark);
       expect(controller.preference, ThemePreference.dark);
       expect(brightness(tester), Brightness.dark);

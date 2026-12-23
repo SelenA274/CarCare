@@ -19,6 +19,7 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_invoices.dart';
 import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 const _en = Locale('en');
@@ -97,15 +98,8 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _open(WidgetTester tester) async {
-  // The dashboard list is built lazily: scroll until the card exists.
-  await tester.scrollUntilVisible(
-    find.byKey(const Key('dashboard.assistant')),
-    300,
-    scrollable: find.byType(Scrollable).first,
-  );
-  await _tap(tester, find.byKey(const Key('dashboard.assistant')));
-}
+Future<void> _open(WidgetTester tester) =>
+    openFromNav(tester, 'services.assistant');
 
 Future<void> _ask(WidgetTester tester, String question) async {
   await tester.enterText(find.byKey(const Key('assistant.question')), question);
@@ -217,7 +211,7 @@ void main() {
     // The rest of the app still works.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('dashboard.selectedVehicle')), findsOneWidget);
+    expect(find.byKey(const Key('services.assistant')), findsOneWidget);
   });
 
   testWidgets('AI-AC-02: a chosen vehicle without maintenance records gets '
@@ -301,13 +295,16 @@ void main() {
     expect(find.byKey(const Key('assistant.empty')), findsOneWidget);
   });
 
-  testWidgets('without an AI service the entry point is not shown', (
-    tester,
-  ) async {
-    final h = _Harness();
-    await h.start(tester, withAssistant: false);
-    expect(find.byKey(const Key('dashboard.assistantCard')), findsNothing);
-  });
+  testWidgets(
+    'without an AI service the entry explains that it is unavailable',
+    (tester) async {
+      final h = _Harness();
+      await h.start(tester, withAssistant: false);
+      await _open(tester);
+      expect(find.text(h.l10n.serviceUnavailable), findsOneWidget);
+      expect(find.byKey(const Key('assistant.question')), findsNothing);
+    },
+  );
 
   testWidgets('NFR-17: Hebrew, RTL, small phone and 2× text, accessibility '
       'guidelines', (tester) async {

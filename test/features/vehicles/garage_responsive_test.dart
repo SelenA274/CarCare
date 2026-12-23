@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_files.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 enum _Screen {
@@ -82,15 +83,15 @@ Future<void> _open(
     case _Screen.dashboard:
       break;
     case _Screen.list:
-      await tap(find.byKey(const Key('dashboard.myVehicles')));
+      await openFromNav(tester, 'garage');
     case _Screen.archiveTab:
-      await tap(find.byKey(const Key('dashboard.myVehicles')));
+      await openFromNav(tester, 'garage');
       await tap(find.byKey(const Key('garage.tabArchived')));
     case _Screen.form:
-      await tap(find.byKey(const Key('dashboard.myVehicles')));
+      await openFromNav(tester, 'garage');
       await tap(find.byKey(const Key('garage.add')));
     case _Screen.hybridForm || _Screen.electricForm:
-      await tap(find.byKey(const Key('dashboard.myVehicles')));
+      await openFromNav(tester, 'garage');
       await tap(find.byKey(const Key('garage.add')));
       await tap(find.byKey(const Key('vehicleForm.type')));
       final type = screen == _Screen.hybridForm
@@ -107,9 +108,9 @@ Future<void> _open(
       // With the validation messages, the tallest state of the form.
       await tap(find.byKey(const Key('vehicleForm.save')));
     case _Screen.details:
-      await tap(find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'myCar.details');
     case _Screen.archivedDetails:
-      await tap(find.byKey(const Key('dashboard.myVehicles')));
+      await openFromNav(tester, 'garage');
       await tap(find.byKey(const Key('garage.tabArchived')));
       await tap(find.byKey(const Key('garage.vehicle.c')));
   }
@@ -117,7 +118,7 @@ Future<void> _open(
 
 /// The last element of each screen, which must be reachable by scrolling.
 Finder _lastElement(_Screen screen) => switch (screen) {
-  _Screen.dashboard => find.byKey(const Key('dashboard.vehicleDetails')),
+  _Screen.dashboard => find.byKey(const Key('dashboard.electric')),
   _Screen.list => find.byKey(const Key('garage.vehicle.b')),
   _Screen.archiveTab => find.byKey(const Key('garage.vehicle.c')),
   _Screen.form ||

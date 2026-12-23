@@ -44,7 +44,8 @@ lib/
 | `lib/features/invoices` | [INV](../features/INV-invoice-scanning.md) |
 | `lib/features/assistant` | [AI](../features/AI-ai-assistant.md) |
 | `lib/features/auth`, `lib/features/account` | Sign-in, settings, account deletion ([account-and-settings.md](account-and-settings.md)) |
-| `lib/features/dashboard` | SCR-02 |
+| `lib/features/dashboard` | SCR-02 (Home) |
+| `lib/app/shell` | Bottom bar, Add list, Services ([navigation.md](navigation.md)) |
 
 Not every feature has every layer (for example, `dashboard` has only
 `presentation/`). There is no state-management or router package: controllers
@@ -70,23 +71,25 @@ supabase/functions/carcare-files/
 
 ## 3. Screens and navigation
 
-`AuthGate` shows SCR-01 when signed out and SCR-02 when signed in. All other
-screens are pushed with `Navigator`.
+`AuthGate` shows SCR-01 when signed out and `MainShell` when signed in: a
+bottom bar with Home (SCR-02), My car, Add, Services and My account (SCR-13).
+All other screens are pushed with `Navigator`. Contents, empty states and the
+rules for new features are in [navigation.md](navigation.md).
 
 | Screen | Name | Opened from | Feature |
 |---|---|---|---|
 | SCR-01 | Sign in / register / reset password | Start, signed out | Account |
-| SCR-02 | Dashboard | Start, signed in | GAR (with sections of the other features) |
-| SCR-03 | Vehicle list (Active / Archive) | SCR-02 | GAR |
-| SCR-04 | Vehicle form | SCR-02, SCR-03, SCR-05 | GAR |
-| SCR-05 | Vehicle details | SCR-02, SCR-03 | GAR |
-| SCR-06 | Maintenance history, form, details | SCR-02, SCR-05 | MNT |
-| SCR-07 | Expenses | SCR-02, SCR-05 | EXP |
-| SCR-08 | Fuel and charging log, refuel form, charging form | SCR-02, SCR-05, SCR-07 | FUEL |
-| SCR-09 | Reminders | SCR-02, SCR-05, a notification | REM |
-| SCR-10 | AI assistant | SCR-02 | AI |
-| SCR-12 | Invoice scanning | SCR-02 | INV |
-| SCR-13 | Account settings | Account menu on SCR-02 | Account (home tariff: FUEL) |
+| SCR-02 | Home (dashboard) | Start, signed in | GAR (with sections of the other features) |
+| SCR-03 | Vehicle list (Active / Archive) | Vehicle name on Home and My car | GAR |
+| SCR-04 | Vehicle form | Vehicle name, empty state, SCR-03, SCR-05 | GAR |
+| SCR-05 | Vehicle details | My car, SCR-03 | GAR |
+| SCR-06 | Maintenance history, form, details | My car, Add (form), SCR-05 | MNT |
+| SCR-07 | Expenses | My car, Add (form), SCR-05 | EXP |
+| SCR-08 | Fuel and charging log, refuel form, charging form | My car, SCR-02 (forms), SCR-05, SCR-07 | FUEL |
+| SCR-09 | Reminders | My car, SCR-02 (one reminder), SCR-05, a notification | REM |
+| SCR-10 | AI assistant | Services | AI |
+| SCR-12 | Invoice scanning | Add | INV |
+| SCR-13 | Account settings | My account | Account (home tariff: FUEL) |
 
 SCR-11 (comparison of models) was cancelled in main PRD V1.1.
 
@@ -186,10 +189,9 @@ users/{uid}/vehicles/{vehicleId}/expenses/{expenseId}
   duplicate.
 - Records of an archived vehicle can be read but not added, changed or deleted.
 - **Dashboard** (`lib/features/expenses/presentation/vehicle_records_overview.dart`):
-  one-tap actions for a refuel and/or a charge (by vehicle type), an expense and
-  maintenance; this month's expenses; the latest consumption, or the energy cost
-  of a plug-in hybrid; the "Scan invoice" entry. The same file has the links from
-  the vehicle details screen.
+  a one-tap refuel and/or charge (by vehicle type); this month's expenses; the
+  latest consumption, or the energy cost of a plug-in hybrid. The same file has
+  the links from My car and from the vehicle details screen.
 
 ### 7.2 Contract for features that use a vehicle
 
@@ -205,7 +207,7 @@ must follow them too.
   - Re-run the cascade-deletion tests.
 - **Files:** use `FileStore`, `AttachmentRules` and `AttachmentPicker`, with paths under the vehicle folder.
 - **Errors and timeouts:** use `DataFailure` / `DataException`, `serverConfirmationTimeout`, and `dataFailureMessage`.
-- **Screens:** dashboard sections go into `DashboardScreen`; links from SCR-05 go into `VehicleRecordsLinks` (GAR-AC-04).
+- **Screens:** follow the rules in [navigation.md §3](navigation.md#3-rules-for-new-features); links to a vehicle's records go into `vehicleRecordLinks`, shared by My car and SCR-05 (GAR-AC-04).
 
 ## 8. Files
 

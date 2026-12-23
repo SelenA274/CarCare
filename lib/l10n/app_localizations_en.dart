@@ -111,9 +111,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the link in the email to choose a new password. It can take a few minutes to arrive, so check your spam folder too.';
 
   @override
-  String get dashboardTitle => 'Dashboard';
-
-  @override
   String get dashboardEmptyTitle => 'No vehicles yet';
 
   @override
@@ -164,9 +161,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get accountMenuTooltip => 'Account';
-
-  @override
   String get signOutMenuItem => 'Sign out';
 
   @override
@@ -196,9 +190,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSelectedVehicle => 'Selected vehicle';
-
-  @override
-  String get dashboardVehicleDetails => 'Vehicle details';
 
   @override
   String get dashboardNoActiveTitle => 'No active vehicles';
@@ -1060,15 +1051,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Includes refuels, charging and maintenance costs automatically.';
 
   @override
-  String get dashboardQuickActions => 'Quick actions';
-
-  @override
   String dashboardMonthExpenses(String month) {
     return 'Expenses · $month';
   }
-
-  @override
-  String get dashboardViewExpenses => 'All expenses';
 
   @override
   String get dashboardAddMaintenance => 'Add maintenance';
@@ -1264,16 +1249,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceViewerZoomHint => 'Pinch to zoom and drag to move.';
-
-  @override
-  String get dashboardAssistantTitle => 'AI assistant';
-
-  @override
-  String get dashboardAssistantBody =>
-      'Ask car questions or analyse your maintenance and cost history.';
-
-  @override
-  String get dashboardOpenAssistant => 'Open the assistant';
 
   @override
   String get assistantTitle => 'AI assistant';
@@ -1640,9 +1615,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No upcoming reminders for this vehicle.';
 
   @override
-  String get dashboardRemindersAll => 'All reminders';
-
-  @override
   String get notificationChannelName => 'Reminders';
 
   @override
@@ -1723,9 +1695,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersDebugClear => 'Test: remove test notifications';
-
-  @override
-  String get accountSettingsMenuItem => 'Account settings';
 
   @override
   String get accountSettingsTitle => 'Account settings';
@@ -2115,4 +2084,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantBasisCharging => 'charging summary';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navMyCar => 'My car';
+
+  @override
+  String get navAdd => 'Add a record';
+
+  @override
+  String get navServices => 'Services';
+
+  @override
+  String get navAccount => 'My account';
+
+  @override
+  String get vehicleSwitcherTitle => 'Choose a vehicle';
+
+  @override
+  String vehicleSwitcherLabel(String name) {
+    return 'Selected vehicle: $name. Change vehicle';
+  }
+
+  @override
+  String addRecordFor(String name) {
+    return 'Add a record for $name';
+  }
+
+  @override
+  String get addRecordNoVehicle => 'To add a record, add a vehicle first.';
+
+  @override
+  String get dashboardRefuelled => 'I refuelled';
+
+  @override
+  String get dashboardCharged => 'I charged';
+
+  @override
+  String get serviceUnavailable =>
+      'This service isn\'t available in this version. The rest of the app works as usual.';
+
+  @override
+  String get accountAppearanceLabel => 'Appearance';
 }

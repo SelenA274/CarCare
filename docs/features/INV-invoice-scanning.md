@@ -49,12 +49,12 @@ offered.
 | Area | Where |
 |---|---|
 | SCR-12 screen: vehicle, capture, privacy notice, loading, review | `lib/features/invoices/presentation/` |
-| Dashboard entry "Scan invoice" (INV-FR-11) | `lib/features/expenses/presentation/vehicle_records_overview.dart` |
+| Entry "Scan invoice" in the Add list (INV-FR-11) | `lib/app/shell/add_record_sheet.dart` |
 | Original invoice on the maintenance details screen (main PRD US-03 AC-4) | `lib/features/invoices/presentation/linked_invoice_view.dart` |
 
 ### Flow (INV §6.1)
 
-Dashboard → **Scan invoice** → choose vehicle → photo / gallery / file →
+Add → **Scan invoice** → choose vehicle → photo / gallery / file →
 privacy notice on the first scan (consent stored in the account) → the file
 is uploaded to private storage and recorded as a **pending** invoice → the
 AI reads date, type, description and cost (loading indicator, 30 s limit) →
@@ -519,7 +519,7 @@ Please confirm.
 | INV-FR-08 No consent, nothing sent; answer stored | ✅ | After "no" the notice is shown again at the next scan (D2, to be confirmed) |
 | INV-FR-09 Camera denied | ✅ | |
 | INV-FR-10 AI failure, 30 s limit | ✅ | |
-| INV-FR-11 Entry from the dashboard | ✅ | |
+| INV-FR-11 Entry from the dashboard | ✅ | In the Add list since 23/12/2026; always shown (D-15) |
 | INV-FR-12 Private file, minimum data, no content in logs | ✅ | Files are in Supabase Storage, not Cloud Storage (D1) |
 
 ### 9.2 Acceptance criteria

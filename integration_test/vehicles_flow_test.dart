@@ -42,6 +42,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/helpers/navigation.dart';
+
 const String _host = String.fromEnvironment(
   'AUTH_EMULATOR_HOST',
   defaultValue: '10.0.2.2',
@@ -152,7 +154,7 @@ void main() {
     expect(find.byKey(const Key('dashboard.emptyState')), findsOneWidget);
 
     // AC-02: add with the required fields only.
-    await tapAndSettle(tester, find.byKey(const Key('dashboard.addVehicle')));
+    await tapAndSettle(tester, find.byKey(const Key('noVehicle.add')));
     await tester.enterText(find.byKey(const Key('vehicleForm.make')), 'Toyota');
     await tester.enterText(
       find.byKey(const Key('vehicleForm.model')),
@@ -179,10 +181,7 @@ void main() {
     expect(data['createdAt'], isA<Timestamp>());
 
     // AC-12: edit keeps the same vehicle.
-    await tapAndSettle(
-      tester,
-      find.byKey(const Key('dashboard.vehicleDetails')),
-    );
+    await openFromNav(tester, 'myCar.details');
     await tapAndSettle(tester, find.byKey(const Key('vehicleDetails.menu')));
     await tapAndSettle(tester, find.byKey(const Key('vehicleMenu.edit')));
     await tester.enterText(find.byKey(const Key('vehicleForm.model')), 'Yaris');
@@ -214,7 +213,8 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('delete.confirm')));
     expect(find.byKey(const Key('delete.done')), findsOneWidget);
     expect((await vehiclesOf(uid).get()).docs, isEmpty);
-    expect(find.byKey(const Key('dashboard.emptyState')), findsOneWidget);
+    // The details were opened from My car.
+    expect(find.byKey(const Key('myCar.emptyState')), findsOneWidget);
 
     await FirebaseAuth.instance.signOut();
     await settle(tester);

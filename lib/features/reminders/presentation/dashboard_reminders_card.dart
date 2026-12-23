@@ -4,14 +4,12 @@ import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/application/live_list.dart';
 import '../../../shared/formatting/calendar_date.dart';
-import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../domain/reminder.dart';
 import 'reminder_details_screen.dart';
-import 'reminders_screen.dart';
 import 'widgets/reminder_tile.dart';
 
 /// Dashboard (SCR-02) reminders of the selected vehicle (REM-FR-09,
@@ -82,7 +80,7 @@ class _DashboardRemindersCardState extends State<DashboardRemindersCard> {
           final shown = ReminderLists.of(
             _reminders.items,
             today,
-          ).forDashboard();
+          ).forDashboard(maxUpcoming: 1);
           content = shown.isEmpty
               ? Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -127,18 +125,6 @@ class _DashboardRemindersCardState extends State<DashboardRemindersCard> {
             ),
             const SizedBox(height: AppSpacing.sm),
             content,
-            AppSecondaryButton(
-              key: const Key('dashboard.allReminders'),
-              label: l10n.dashboardRemindersAll,
-              icon: Icons.notifications_outlined,
-              onPressed: () => _push(
-                RemindersScreen.route(
-                  garage: widget.garage,
-                  services: widget.services,
-                  vehicleId: widget.vehicle.id,
-                ),
-              ),
-            ),
           ],
         );
       },

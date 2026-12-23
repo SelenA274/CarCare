@@ -67,7 +67,7 @@ opens.
 - Marking a next-service reminder as done asks for the service details and saves
   the reminder and a linked maintenance record in one write.
 - The dashboard shows every overdue reminder of the selected vehicle, marked
-  "Overdue", then the next three upcoming ones, with a link to SCR-09.
+  "Overdue", then the nearest upcoming one. SCR-09 opens from My car.
 - An archived or deleted vehicle has no notifications. Signing out cancels all
   notifications of the account on the device.
 - Tapping a notification opens that reminder's details.
@@ -242,7 +242,7 @@ and carries no reminder.
 | REM-FR-06 Explanation without permission | ✅ | |
 | REM-FR-07 Overdue | ✅ | |
 | REM-FR-08 Three tabs, "Mark as done", permission banner | ✅ | |
-| REM-FR-09 Dashboard | ✅ | |
+| REM-FR-09 Dashboard | ✅ | One upcoming reminder instead of three since 23/12/2026 (D-14) |
 | REM-FR-10 No notifications for an archived vehicle | ✅ | |
 | REM-FR-11 Owner only, network failure | ✅ | |
 

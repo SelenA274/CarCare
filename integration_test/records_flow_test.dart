@@ -45,6 +45,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/helpers/navigation.dart';
+
 const String _host = String.fromEnvironment(
   'AUTH_EMULATOR_HOST',
   defaultValue: '10.0.2.2',
@@ -183,11 +185,11 @@ void main() {
     final today = CalendarDate.today();
 
     await startApp(tester);
-    await _waitFor(tester, find.byKey(const Key('dashboard.addMaintenance')));
+    await _waitFor(tester, find.byKey(const Key('dashboard.addFuel')));
     await _waitFor(tester, find.byKey(const Key('expenses.noData')));
 
     // ---- Maintenance: periodic service with a cost, accept the reminder.
-    await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+    await openFromNav(tester, 'add.maintenance');
     await _choose(
       tester,
       'maintenanceForm.type',
@@ -247,7 +249,7 @@ void main() {
     );
 
     // ---- Expense: insurance; the month combines every cost once.
-    await _tap(tester, find.byKey(const Key('dashboard.addExpense')));
+    await openFromNav(tester, 'add.expense');
     await _enter(tester, 'expenseForm.amount', '1200');
     await _choose(
       tester,
@@ -270,7 +272,7 @@ void main() {
     expect(tester.widget<Text>(total).data, contains('2,140.50'));
 
     // ---- Deleting a refuel updates the summary.
-    await _tap(tester, find.byKey(const Key('dashboard.viewExpenses')));
+    await openFromNav(tester, 'myCar.expenses');
     final fuelEntry = find.byKey(
       Key('expenses.entry.fuel/${fuel.docs.first.id}'),
     );
@@ -410,7 +412,7 @@ void main() {
     expect((await first.reference.get()).data()!['amountAgorot'], 2561);
 
     // ---- Deleting one charge, then the vehicle with the other one.
-    await _tap(tester, find.byKey(const Key('dashboard.openFuelLog')));
+    await openFromNav(tester, 'myCar.fuel');
     await _tap(tester, find.byKey(Key('charging.record.${first.id}')));
     await _tap(tester, find.byKey(const Key('chargingForm.delete')));
     await _tap(tester, find.byKey(const Key('confirm.ok')));

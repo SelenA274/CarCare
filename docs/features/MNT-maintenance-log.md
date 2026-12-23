@@ -38,7 +38,7 @@ the link to the invoice. More than one file per record (OQ-12).
 | Add / edit | `maintenance_form_screen.dart` |
 | Details, attachment, original invoice | `maintenance_details_screen.dart`; the original invoice: `lib/features/invoices/presentation/linked_invoice_view.dart` ([INV §2](INV-invoice-scanning.md#2-screens)) |
 | Next-service suggestion (FR-036) | `maintenance_flows.dart` |
-| One-tap "add maintenance" on the dashboard | `lib/features/expenses/presentation/vehicle_records_overview.dart` |
+| "Add maintenance" in the Add list | `lib/app/shell/add_record_sheet.dart` |
 
 ## 3. Implementation
 
@@ -147,7 +147,7 @@ follows FR-036 (6 months by default); the reminder rules are REM's.
 | MNT-NFR-03 No account data or invoice content in logs and analytics | ✅ | The app has no analytics; debug logs carry the operation and an error code only (checked 23/12/2026) |
 | MNT-NFR-04 Accessibility | 🟡 | Automated accessibility checks pass; no TalkBack walkthrough recorded |
 | MNT-NFR-05 Server confirmation, no duplicates | ✅ | |
-| MNT-NFR-06 Usability, one tap from the dashboard | ✅ | |
+| MNT-NFR-06 Usability, one tap from the dashboard | ✅ | Two taps since 23/12/2026: Add → maintenance (D-13) |
 | MNT-NFR-07 Error handling | ✅ | |
 | MNT-NFR-08 Files | 🟡 | Implemented; upload to the real Supabase project not recorded |
 | MNT-NFR-09 Localization | ✅ | Hebrew and English widget tests |

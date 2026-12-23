@@ -28,8 +28,8 @@ its history; SCR-10 with a disclaimer, an optional vehicle and the
 conversation; answers marked as guidance, not a professional diagnosis; a
 notice for safety or mechanical questions; history analysis (repeats, unusual
 costs, observations, suggestions) with its basis; loading, failure and retry
-with a 30 s limit; minimum data sent and nothing stored; entry from the
-dashboard, also without a vehicle.
+with a 30 s limit; minimum data sent and nothing stored; entry from
+Services, also without a vehicle.
 
 **Not included:** comparison of two car models (FR-027, FR-028, cancelled in
 main PRD V1.1); stored conversation history (OQ-16).
@@ -41,7 +41,7 @@ main PRD V1.1); stored conversation history (OQ-16).
 ## 2. Screens
 
 SCR-10 (W-10), `lib/features/assistant/presentation/assistant_screen.dart`;
-dashboard entry in `lib/features/dashboard/presentation/dashboard_screen.dart`.
+entry in Services, `lib/app/shell/services_screen.dart`.
 
 - Disclaimer: AI (Google Gemini), guidance only, not a professional
   diagnosis; what is sent; the conversation isn't saved.
@@ -66,8 +66,8 @@ dashboard entry in `lib/features/dashboard/presentation/dashboard_screen.dart`.
 | Simulated answers for local runs | `lib/features/assistant/data/simulated_assistant.dart` |
 | Conversation (memory only), vehicle context, requests, retry | `lib/features/assistant/application/assistant_controller.dart` |
 | SCR-10 screen | `lib/features/assistant/presentation/assistant_screen.dart` |
-| Dashboard entry, with or without a vehicle (AI-FR-10) | `dashboard_screen.dart` |
-| Strings (HE/EN) | `app_he.arb`, `app_en.arb` (`assistant*`, `dashboardAssistant*`) |
+| Entry in Services, with or without a vehicle (AI-FR-10) | `services_screen.dart` |
+| Strings (HE/EN) | `app_he.arb`, `app_en.arb` (`assistant*`) |
 | Shared AI layer: boolean schema added | `lib/shared/ai/` |
 
 Reused from the shared AI layer: `AiService`, `GuardedAiService` (30 s
@@ -96,7 +96,7 @@ timeout, 10 requests per minute shared by all AI features, no content in logs),
 | AI-FR-07 | No records: nothing sent, "not enough data". Fewer than 3 records: "limited, not a firm conclusion" banner; prompt asks for limitations and guidance-only suggestions |
 | AI-FR-08 / G6 | Loading at once; 30 s timeout; clear message and retry (the same request, the question is not repeated); the rest of the app is unaffected. Tested with 24 requests incl. every failure type |
 | AI-FR-09 | See §4 |
-| AI-FR-10 | Dashboard card in every state (shown when the build has an AI service) |
+| AI-FR-10 | Tile in Services in every state; without an AI service it explains that the assistant is not available |
 
 ## 4. Data and security rules
 
@@ -193,7 +193,7 @@ Please confirm.
 | AI-FR-07 Limited data, guidance only | ✅ | |
 | AI-FR-08 Loading, failure, retry, 30 s | ✅ | |
 | AI-FR-09 Minimum data, nothing stored or logged | ✅ | |
-| AI-FR-10 Entry from the dashboard, also without a vehicle | ✅ | |
+| AI-FR-10 Entry from the dashboard, also without a vehicle | ✅ | In Services since 23/12/2026 (D-15) |
 
 ### 9.2 Acceptance criteria
 

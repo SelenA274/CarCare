@@ -11,19 +11,20 @@ original record of the sign-in work is [archive/phase1.md](../archive/phase1.md)
 | FR-001 Registration | ✅ | `auth_screen.dart`; errors next to the field; one account per email |
 | FR-002 Sign-in | ✅ | One general message for a wrong password, an unknown and a disabled account |
 | FR-003 Password reset | ✅ | `forgot_password_screen.dart`; the same confirmation for known and unknown emails. Expired links are handled by Firebase's hosted page |
-| FR-004 Profile, display name, sign-out | ✅ | `account_settings_screen.dart`, `account_menu_button.dart` |
+| FR-004 Profile, display name, sign-out | ✅ | `account_settings_screen.dart` |
 | FR-005 Account deletion | ✅ | `account_deletion.dart`; the device test passed on 22/12/2026 on an Android emulator with local Firebase emulators |
 | FR-039 Home electricity tariff in SCR-13 | ✅ | `home_tariff_dialog.dart`; used by the charging form ([FUEL §3.2](../features/FUEL-fuel-and-charging.md#32-charging)) |
 
 ## 2. Settings screen (SCR-13)
 
-Opened from the account menu on the dashboard.
+Opened from My account in the bottom bar ([navigation.md](navigation.md)).
 
 | Item | Behaviour |
 |---|---|
 | Email | Shown, not editable |
 | Display name | Up to 50 characters; saved in Firebase Authentication |
 | Language | Hebrew or English; saved on the device |
+| Appearance | System, light or dark; saved on the device |
 | Home electricity tariff | ₪ per kWh, more than 0 and up to 10, four decimals; can be changed or removed. Stored in the account (`homeTariffPerKwh` in `users/{uid}`). Saved charges keep their cost |
 | Notifications | Shows the permission state and opens the system settings |
 | Sign out | Asks for confirmation; cancels this account's notifications on the device |
