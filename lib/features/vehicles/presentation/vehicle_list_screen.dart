@@ -14,6 +14,8 @@ import 'widgets/garage_status_views.dart';
 import 'widgets/vehicle_action_flows.dart';
 import 'widgets/vehicle_menu_button.dart';
 import '../../../shared/widgets/result_snack_bar.dart';
+import '../../../app/motion.dart';
+import '../../../shared/widgets/record_widgets.dart';
 
 /// SCR-03 – Vehicle list with Active and Archive tabs, an add button and a
 /// menu per vehicle (GAR-FR-03). There is no limit on the number of
@@ -109,34 +111,48 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
             listenable: Listenable.merge([widget.garage, _actions]),
             builder: (context, _) {
               final garage = widget.garage;
-              if (garage.isLoading) return const GarageLoadingView();
               final failure = garage.failure;
-              if (failure != null) {
-                return SingleChildScrollView(
+              final Widget content;
+              if (garage.isLoading) {
+                content = const SingleChildScrollView(
+                  padding: EdgeInsets.all(AppSpacing.page),
+                  child: ContentWidth(child: GarageLoadingView()),
+                );
+              } else if (failure != null) {
+                content = SingleChildScrollView(
                   padding: const EdgeInsets.all(AppSpacing.page),
                   child: GarageErrorView(
                     failure: failure,
                     onRetry: garage.retry,
                   ),
                 );
+              } else {
+                content = TabBarView(
+                  children: [
+                    _VehicleTab(
+                      key: const Key('garage.activeList'),
+                      vehicles: garage.activeVehicles,
+                      emptyTitle: l10n.dashboardNoActiveTitle,
+                      emptyBody: l10n.garageEmptyActiveBody,
+                      itemBuilder: _tile,
+                    ),
+                    _VehicleTab(
+                      key: const Key('garage.archivedList'),
+                      vehicles: garage.archivedVehicles,
+                      emptyTitle: l10n.garageEmptyArchivedTitle,
+                      emptyBody: l10n.garageEmptyArchivedBody,
+                      itemBuilder: _tile,
+                    ),
+                  ],
+                );
               }
-              return TabBarView(
-                children: [
-                  _VehicleTab(
-                    key: const Key('garage.activeList'),
-                    vehicles: garage.activeVehicles,
-                    emptyTitle: l10n.dashboardNoActiveTitle,
-                    emptyBody: l10n.garageEmptyActiveBody,
-                    itemBuilder: _tile,
-                  ),
-                  _VehicleTab(
-                    key: const Key('garage.archivedList'),
-                    vehicles: garage.archivedVehicles,
-                    emptyTitle: l10n.garageEmptyArchivedTitle,
-                    emptyBody: l10n.garageEmptyArchivedBody,
-                    itemBuilder: _tile,
-                  ),
-                ],
+              return ContentFade(
+                phase: garage.isLoading
+                    ? ContentPhase.loading
+                    : failure != null
+                    ? ContentPhase.error
+                    : ContentPhase.content,
+                child: content,
               );
             },
           ),

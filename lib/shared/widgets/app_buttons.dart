@@ -1,5 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../app/motion.dart';
+
+/// [onPressed] with light touch feedback; `null` stays `null` (disabled).
+VoidCallback? _withHaptic(VoidCallback? onPressed) => onPressed == null
+    ? null
+    : () {
+        AppHaptics.press();
+        onPressed();
+      };
+
 /// Full-width primary action (Electric Blue).
 ///
 /// While [isLoading] it shows a progress indicator, is disabled and keeps
@@ -38,12 +48,23 @@ class AppPrimaryButton extends StatelessWidget {
           )
         : Text(label, textAlign: TextAlign.center);
 
-    final onTap = isLoading ? null : onPressed;
+    final onTap = isLoading ? null : _withHaptic(onPressed);
     return SizedBox(
       width: double.infinity,
-      child: icon == null || isLoading
-          ? FilledButton(onPressed: onTap, child: child)
-          : FilledButton.icon(onPressed: onTap, icon: Icon(icon), label: child),
+      child: PressScale(
+        builder: (context, states) => icon == null || isLoading
+            ? FilledButton(
+                statesController: states,
+                onPressed: onTap,
+                child: child,
+              )
+            : FilledButton.icon(
+                statesController: states,
+                onPressed: onTap,
+                icon: Icon(icon),
+                label: child,
+              ),
+      ),
     );
   }
 }
@@ -66,13 +87,20 @@ class AppSecondaryButton extends StatelessWidget {
     final text = Text(label, textAlign: TextAlign.center);
     return SizedBox(
       width: double.infinity,
-      child: icon == null
-          ? OutlinedButton(onPressed: onPressed, child: text)
-          : OutlinedButton.icon(
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: text,
-            ),
+      child: PressScale(
+        builder: (context, states) => icon == null
+            ? OutlinedButton(
+                statesController: states,
+                onPressed: _withHaptic(onPressed),
+                child: text,
+              )
+            : OutlinedButton.icon(
+                statesController: states,
+                onPressed: _withHaptic(onPressed),
+                icon: Icon(icon),
+                label: text,
+              ),
+      ),
     );
   }
 }

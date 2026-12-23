@@ -13,6 +13,7 @@ import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../application/assistant_controller.dart';
 import '../domain/assistant.dart';
+import '../../../app/motion.dart';
 
 /// SCR-10 – AI Assistant and History Analysis (AI-FR-01 … 10, W-10).
 ///
@@ -51,6 +52,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final ScrollController _scroll = ScrollController();
   int _shownMessages = 0;
 
+  /// Messages that already faded in, so scrolling back does not repeat it.
+  final Set<AssistantMessage> _shown = Set.identity();
+
   @override
   void initState() {
     super.initState();
@@ -72,6 +76,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
     _shownMessages = count;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
+      if (AppMotion.isReduced(context)) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        return;
+      }
       _scroll.animateTo(
         _scroll.position.maxScrollExtent,
         duration: const Duration(milliseconds: 250),
@@ -110,7 +118,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       ContentWidth(
                         child: Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.lg),
-                          child: _MessageView(message: message),
+                          child: ContentFade(
+                            phase: message,
+                            fadeOnFirstBuild: _shown.add(message),
+                            child: _MessageView(message: message),
+                          ),
                         ),
                       ),
                     if (_controller.isBusy)

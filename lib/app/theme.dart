@@ -5,9 +5,10 @@ import 'theme_tokens.dart';
 
 /// CarCare Design System V1 – Material 3 themes built from [BrandColors].
 ///
-/// * Light: visibly blue (Light Blue background, Electric Blue actions,
-///   Midnight Navy text).
-/// * Dark: deep navy surfaces with controlled Electric Blue highlights.
+/// * Light: a soft grey canvas with white cards and Midnight Navy text.
+/// * Dark: near-black surfaces, separated by hairline borders.
+///
+/// Electric Blue is the only accent in both: actions, links and key values.
 ///
 /// All text/background pairs meet WCAG AA (4.5:1 for text, 3:1 for input
 /// borders and focus rings), as required by PRD NFR-07. They are checked in
@@ -24,17 +25,17 @@ abstract final class AppTheme {
 
   static ThemeData light(Locale locale) => _build(
     locale: locale,
-    scaffold: BrandColors.lightBlue,
+    scaffold: AppCanvas.light,
     tokens: AppColorTokens.light,
     scheme: const ColorScheme(
       brightness: Brightness.light,
       primary: BrandColors.electricBlue,
       onPrimary: BrandColors.white,
-      primaryContainer: Color(0xFFD5E4FB),
+      primaryContainer: Color(0xFFE4ECFD),
       onPrimaryContainer: BrandColors.midnightNavy,
       secondary: BrandColors.deepBlue,
       onSecondary: BrandColors.white,
-      secondaryContainer: Color(0xFFD5E4FB),
+      secondaryContainer: Color(0xFFE4ECFD),
       onSecondaryContainer: BrandColors.midnightNavy,
       tertiary: BrandColors.deepBlue,
       onTertiary: BrandColors.white,
@@ -44,14 +45,14 @@ abstract final class AppTheme {
       onErrorContainer: Color(0xFF7A1A15),
       surface: BrandColors.white,
       onSurface: BrandColors.midnightNavy,
-      onSurfaceVariant: Color(0xFF44546A),
+      onSurfaceVariant: Color(0xFF556070),
       surfaceContainerLowest: BrandColors.white,
-      surfaceContainerLow: Color(0xFFF5F9FF),
-      surfaceContainer: Color(0xFFEEF4FF),
-      surfaceContainerHigh: Color(0xFFE3ECFA),
-      surfaceContainerHighest: Color(0xFFD5E4FB),
-      outline: Color(0xFF6B7D96),
-      outlineVariant: Color(0xFFC9D7EC),
+      surfaceContainerLow: Color(0xFFFAFBFC),
+      surfaceContainer: Color(0xFFF1F3F6),
+      surfaceContainerHigh: Color(0xFFF6F7F9),
+      surfaceContainerHighest: Color(0xFFE8EBF0),
+      outline: Color(0xFF7A8495),
+      outlineVariant: Color(0xFFE1E5EB),
       shadow: Colors.black,
       scrim: Colors.black,
       inverseSurface: BrandColors.midnightNavy,
@@ -64,44 +65,44 @@ abstract final class AppTheme {
 
   static ThemeData dark(Locale locale) => _build(
     locale: locale,
-    scaffold: BrandColors.midnightNavy,
+    scaffold: AppCanvas.dark,
     tokens: AppColorTokens.dark,
     scheme: const ColorScheme(
       brightness: Brightness.dark,
       // Lighter blue for links, focus and outlines: Electric Blue itself is
-      // below 4.5:1 on navy. Filled buttons still use Electric Blue.
-      primary: Color(0xFF7AA7FF),
+      // below 4.5:1 on the dark surfaces. Filled buttons still use Electric Blue.
+      primary: Color(0xFF8DB2FF),
       onPrimary: BrandColors.midnightNavy,
-      primaryContainer: BrandColors.deepBlue,
-      onPrimaryContainer: Color(0xFFF2F6FC),
+      primaryContainer: Color(0xFF182B4D),
+      onPrimaryContainer: Color(0xFFF5F7FA),
       secondary: Color(0xFFA9C4F5),
       onSecondary: BrandColors.midnightNavy,
-      secondaryContainer: BrandColors.deepBlue,
-      onSecondaryContainer: Color(0xFFF2F6FC),
+      secondaryContainer: Color(0xFF182B4D),
+      onSecondaryContainer: Color(0xFFF5F7FA),
       tertiary: Color(0xFFA9C4F5),
       onTertiary: BrandColors.midnightNavy,
       error: Color(0xFFFFB4AB),
       onError: Color(0xFF5C1D1A),
       errorContainer: Color(0xFF5C1D1A),
       onErrorContainer: Color(0xFFFFDAD6),
-      surface: Color(0xFF132840),
-      onSurface: Color(0xFFF2F6FC),
-      onSurfaceVariant: Color(0xFFA9BBD3),
-      surfaceContainerLowest: Color(0xFF0A1622),
-      surfaceContainerLow: Color(0xFF102236),
-      surfaceContainer: Color(0xFF132840),
-      surfaceContainerHigh: Color(0xFF18304B),
-      surfaceContainerHighest: BrandColors.deepBlue,
-      outline: Color(0xFF6B84A3),
-      outlineVariant: Color(0xFF263F5C),
+      surface: Color(0xFF10151D),
+      onSurface: Color(0xFFF5F7FA),
+      onSurfaceVariant: Color(0xFF9AA5B5),
+      surfaceContainerLowest: Color(0xFF06080C),
+      surfaceContainerLow: Color(0xFF0D1118),
+      surfaceContainer: Color(0xFF10151D),
+      surfaceContainerHigh: Color(0xFF181F2A),
+      surfaceContainerHighest: Color(0xFF1C2430),
+      outline: Color(0xFF6B7688),
+      outlineVariant: Color(0xFF232B37),
       shadow: Colors.black,
       scrim: Colors.black,
-      inverseSurface: BrandColors.lightBlue,
+      inverseSurface: Color(0xFFF5F7FA),
       onInverseSurface: BrandColors.midnightNavy,
       inversePrimary: BrandColors.electricBlue,
       surfaceTint: Colors.transparent,
     ),
-    secondaryButtonForeground: const Color(0xFFF2F6FC),
+    secondaryButtonForeground: const Color(0xFFF5F7FA),
   );
 
   static ThemeData _build({
@@ -159,7 +160,9 @@ abstract final class AppTheme {
       iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 24),
       cardTheme: CardThemeData(
         color: scheme.surface,
-        elevation: 0,
+        // A hairline border separates cards; light mode adds a faint shadow.
+        elevation: isDark ? 0 : 1.5,
+        shadowColor: const Color(0x330D1B2A),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Radius.circular(AppRadii.card)),
@@ -188,7 +191,7 @@ abstract final class AppTheme {
               : scheme.onSurfaceVariant;
           return text.bodyLarge!.copyWith(
             color: color,
-            fontWeight: FontWeight.w600,
+            fontWeight: AppFontWeights.strong,
           );
         }),
         prefixIconColor: WidgetStateColor.resolveWith(
@@ -201,7 +204,7 @@ abstract final class AppTheme {
         suffixIconColor: scheme.onSurfaceVariant,
         errorStyle: text.bodySmall?.copyWith(
           color: scheme.error,
-          fontWeight: FontWeight.w500,
+          fontWeight: AppFontWeights.medium,
         ),
         errorMaxLines: 3,
       ),
@@ -256,11 +259,11 @@ abstract final class AppTheme {
           ),
           shape: const WidgetStatePropertyAll(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
+              borderRadius: BorderRadius.all(Radius.circular(AppRadii.button)),
             ),
           ),
           textStyle: WidgetStatePropertyAll(
-            text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+            text.labelLarge?.copyWith(fontWeight: AppFontWeights.strong),
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.disabled)
@@ -289,23 +292,42 @@ abstract final class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadii.card)),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: scheme.surface),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        elevation: 2,
+        shape: buttonShape,
+      ),
+      tabBarTheme: TabBarThemeData(dividerColor: scheme.outlineVariant),
     );
   }
 
   static TextTheme _textTheme(TextTheme base) => base.copyWith(
     headlineMedium: base.headlineMedium?.copyWith(
-      fontWeight: FontWeight.w800,
-      letterSpacing: -0.4,
+      fontWeight: AppFontWeights.strong,
+      letterSpacing: -0.6,
     ),
     headlineSmall: base.headlineSmall?.copyWith(
-      fontWeight: FontWeight.w800,
-      letterSpacing: -0.2,
+      fontWeight: AppFontWeights.strong,
+      letterSpacing: -0.4,
     ),
-    titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    // The size is explicit because the app bar uses this style before the
+    // default sizes are merged in; without it, titles were 14 sp.
+    titleLarge: base.titleLarge?.copyWith(
+      fontSize: 20,
+      fontWeight: AppFontWeights.strong,
+      letterSpacing: -0.3,
+    ),
+    titleMedium: base.titleMedium?.copyWith(fontWeight: AppFontWeights.strong),
     labelLarge: base.labelLarge?.copyWith(
       fontSize: 16,
-      fontWeight: FontWeight.w600,
+      fontWeight: AppFontWeights.strong,
     ),
     bodyLarge: base.bodyLarge?.copyWith(height: 1.45),
     bodyMedium: base.bodyMedium?.copyWith(height: 1.45),

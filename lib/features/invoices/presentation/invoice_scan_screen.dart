@@ -23,6 +23,7 @@ import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../application/invoice_scan_controller.dart';
 import '../domain/invoice_extraction.dart';
+import '../../../app/motion.dart';
 
 /// How SCR-12 ended.
 sealed class InvoiceScanOutcome {
@@ -195,17 +196,23 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
               ),
             ),
             body: SafeArea(
-              child: inReview
-                  ? _ReviewForm(
-                      controller: _controller,
-                      services: widget.services,
-                      vehicleName: _vehicleName(),
-                      onCancel: () => Navigator.of(context).pop(),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.all(AppSpacing.page),
-                      children: [ContentWidth(child: _body(context, l10n))],
-                    ),
+              child: ContentFade(
+                // Checking and reading are one wait for the user.
+                phase: step == InvoiceScanStep.checkingConsent
+                    ? InvoiceScanStep.processing
+                    : step,
+                child: inReview
+                    ? _ReviewForm(
+                        controller: _controller,
+                        services: widget.services,
+                        vehicleName: _vehicleName(),
+                        onCancel: () => Navigator.of(context).pop(),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.all(AppSpacing.page),
+                        children: [ContentWidth(child: _body(context, l10n))],
+                      ),
+              ),
             ),
           ),
         );
@@ -818,7 +825,7 @@ class _NotReadNote extends StatelessWidget {
               l10n.invoiceFieldNotRead,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
+                fontWeight: AppFontWeights.strong,
               ),
             ),
           ),

@@ -9,6 +9,7 @@ import '../../../../shared/files/attachment.dart';
 import '../../../../shared/presentation/data_messages.dart';
 import '../../../../shared/widgets/message_banner.dart';
 import '../../../vehicles/application/garage_services.dart';
+import '../../../../app/motion.dart';
 
 /// Shows a record's attachment: a photo inline, a PDF as a document tile
 /// that opens in a viewer app (MNT-FR-04).
@@ -118,7 +119,11 @@ class _AttachmentViewState extends State<AttachmentView> {
         future: _image,
         builder: (context, snapshot) {
           if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-            return Image.memory(snapshot.data!, fit: BoxFit.cover);
+            return Image.memory(
+              snapshot.data!,
+              fit: BoxFit.cover,
+              frameBuilder: fadeInImageFrame,
+            );
           }
           if (snapshot.hasError || widget.services.fileStore == null) {
             return Center(

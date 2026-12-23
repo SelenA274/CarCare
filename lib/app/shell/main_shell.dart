@@ -20,6 +20,7 @@ import '../../shared/widgets/result_snack_bar.dart';
 import 'add_record_sheet.dart';
 import 'main_nav_bar.dart';
 import 'services_screen.dart';
+import '../motion.dart';
 
 /// The signed-in app: the bottom bar and its four pages
 /// (docs/architecture/navigation.md).
@@ -130,6 +131,7 @@ class _MainShellState extends State<MainShell> {
         ScaffoldMessenger.of(context),
         key: const Key('reminder.unavailableSnack'),
         message: AppLocalizations.of(context).reminderUnavailable,
+        success: false,
       );
       return;
     }
@@ -187,33 +189,36 @@ class _MainShellState extends State<MainShell> {
       if (!didPop) _select(MainTab.home);
     },
     child: Scaffold(
-      body: IndexedStack(
-        index: _tab.index,
-        children: [
-          DashboardScreen(
-            garage: _garage,
-            services: widget.services,
-            onAddVehicle: _addVehicle,
-            onOpenGarage: _openGarage,
-          ),
-          MyCarScreen(
-            garage: _garage,
-            services: widget.services,
-            onAddVehicle: _addVehicle,
-            onOpenGarage: _openGarage,
-          ),
-          ServicesScreen(garage: _garage, services: widget.services),
-          // Built on each visit, so the tariff and the notification
-          // permission are always current.
-          if (_tab == MainTab.account)
-            AccountSettingsScreen(
-              repository: widget.authRepository,
+      body: ContentFade(
+        phase: _tab,
+        child: IndexedStack(
+          index: _tab.index,
+          children: [
+            DashboardScreen(
+              garage: _garage,
               services: widget.services,
-              ownerId: widget.ownerId,
-            )
-          else
-            const SizedBox.shrink(),
-        ],
+              onAddVehicle: _addVehicle,
+              onOpenGarage: _openGarage,
+            ),
+            MyCarScreen(
+              garage: _garage,
+              services: widget.services,
+              onAddVehicle: _addVehicle,
+              onOpenGarage: _openGarage,
+            ),
+            ServicesScreen(garage: _garage, services: widget.services),
+            // Built on each visit, so the tariff and the notification
+            // permission are always current.
+            if (_tab == MainTab.account)
+              AccountSettingsScreen(
+                repository: widget.authRepository,
+                services: widget.services,
+                ownerId: widget.ownerId,
+              )
+            else
+              const SizedBox.shrink(),
+          ],
+        ),
       ),
       bottomNavigationBar: MainNavBar(
         current: _tab,

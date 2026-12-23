@@ -16,6 +16,8 @@ import '../domain/cost_ledger.dart';
 import '../domain/expense.dart';
 import 'expense_form_screen.dart';
 import 'expense_messages.dart';
+import '../../../app/motion.dart';
+import '../../../shared/widgets/animated_amount.dart';
 
 /// SCR-07 – Expenses (EXP-FR-01 … 08): vehicle filter, monthly summary in
 /// the seven categories (with refuels, charging and maintenance costs included
@@ -247,16 +249,20 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       KeyedSubtree(key: ValueKey(vehicle.id), child: selector),
       const SizedBox(height: AppSpacing.lg),
     ];
+    Widget page(ContentPhase phase, Widget body) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...head,
+        ContentFade(phase: phase, child: body),
+      ],
+    );
     if (records.isLoading) {
-      return Column(children: [...head, const RecordsLoadingView()]);
+      return page(ContentPhase.loading, const RecordsLoadingView());
     }
     if (records.failure != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...head,
-          RecordsErrorView(failure: records.failure!, onRetry: records.retry),
-        ],
+      return page(
+        ContentPhase.error,
+        RecordsErrorView(failure: records.failure!, onRetry: records.retry),
       );
     }
     final ledger = records.ledger;
@@ -264,97 +270,101 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final range = _range ?? CalendarRange.month(_year, _month);
     final entries = ledger.inRange(range);
     final rangeTotal = entries.fold<int>(0, (s, e) => s + e.amountAgorot);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ...head,
-        Row(
-          children: [
-            IconButton(
-              key: const Key('expenses.previousMonth'),
-              tooltip: l10n.expensesPreviousMonth,
-              onPressed: () => _shiftMonth(-1),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                l10n.formatMonth(_year, _month),
-                key: const Key('expenses.month'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            IconButton(
-              key: const Key('expenses.nextMonth'),
-              tooltip: l10n.expensesNextMonth,
-              onPressed: () => _shiftMonth(1),
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        MonthSummaryCard(summary: summary),
-        const SizedBox(height: AppSpacing.lg),
-        SectionCard(
-          title: l10n.expensesListTitle,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return page(
+      ContentPhase.content,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  ActionChip(
-                    key: const Key('expenses.range'),
-                    avatar: const Icon(Icons.date_range, size: 18),
-                    label: Text(
-                      l10n.expensesRangeValue(
-                        l10n.formatDate(range.start),
-                        l10n.formatDate(range.end),
-                      ),
-                    ),
-                    tooltip: l10n.expensesFilterRange,
-                    onPressed: _pickRange,
-                  ),
-                  if (_range != null)
-                    TextButton(
-                      key: const Key('expenses.rangeReset'),
-                      onPressed: () => setState(() => _range = null),
-                      child: Text(l10n.expensesFilterReset),
-                    ),
-                ],
+              IconButton(
+                key: const Key('expenses.previousMonth'),
+                tooltip: l10n.expensesPreviousMonth,
+                onPressed: () => _shiftMonth(-1),
+                icon: const Icon(Icons.chevron_left),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              LabeledValue(
-                key: const Key('expenses.rangeTotal'),
-                label: l10n.expensesRangeTotal,
-                value: l10n.formatMoney(rangeTotal),
-                isLtr: true,
-                valueStyle: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  l10n.formatMonth(_year, _month),
+                  key: const Key('expenses.month'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
-              const Divider(height: AppSpacing.xl),
-              if (entries.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                  child: Text(
-                    l10n.expensesRangeEmpty,
-                    key: const Key('expenses.rangeEmpty'),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              else
-                for (final e in entries)
-                  _EntryTile(entry: e, onTap: () => _openEntry(vehicle, e)),
+              IconButton(
+                key: const Key('expenses.nextMonth'),
+                tooltip: l10n.expensesNextMonth,
+                onPressed: () => _shiftMonth(1),
+                icon: const Icon(Icons.chevron_right),
+              ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: AppSpacing.sm),
+          MonthSummaryCard(summary: summary),
+          const SizedBox(height: AppSpacing.lg),
+          SectionCard(
+            title: l10n.expensesListTitle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ActionChip(
+                      key: const Key('expenses.range'),
+                      avatar: const Icon(Icons.date_range, size: 18),
+                      label: Text(
+                        l10n.expensesRangeValue(
+                          l10n.formatDate(range.start),
+                          l10n.formatDate(range.end),
+                        ),
+                      ),
+                      tooltip: l10n.expensesFilterRange,
+                      onPressed: _pickRange,
+                    ),
+                    if (_range != null)
+                      TextButton(
+                        key: const Key('expenses.rangeReset'),
+                        onPressed: () => setState(() => _range = null),
+                        child: Text(l10n.expensesFilterReset),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                LabeledValue(
+                  key: const Key('expenses.rangeTotal'),
+                  label: l10n.expensesRangeTotal,
+                  value: l10n.formatMoney(rangeTotal),
+                  isLtr: true,
+                  valueStyle: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: AppFontWeights.strong,
+                  ),
+                ),
+                const Divider(height: AppSpacing.xl),
+                if (entries.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Text(
+                      l10n.expensesRangeEmpty,
+                      key: const Key('expenses.rangeEmpty'),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                else
+                  for (final e in entries)
+                    _EntryTile(entry: e, onTap: () => _openEntry(vehicle, e)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -419,12 +429,13 @@ class MonthSummaryCard extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                Text(
-                  ltr(l10n.formatMoney(total)),
-                  key: const Key('expenses.total'),
+                AnimatedAmount(
+                  value: total.toDouble(),
+                  format: (value) => ltr(l10n.formatMoney(value.round())),
+                  textKey: const Key('expenses.total'),
                   style: theme.textTheme.headlineMedium?.copyWith(
                     color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: AppFontWeights.strong,
                   ),
                 ),
               ],
@@ -496,7 +507,7 @@ class _CategoryRow extends StatelessWidget {
                     ltr(l10n.formatMoney(amount)),
                     textAlign: TextAlign.end,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeights.strong,
                     ),
                   ),
                 ),
@@ -506,10 +517,13 @@ class _CategoryRow extends StatelessWidget {
             ExcludeSemantics(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
+                child: AnimatedValue(
                   value: total == 0 ? 0 : amount / total,
-                  minHeight: 6,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  builder: (context, value) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 6,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  ),
                 ),
               ),
             ),
@@ -585,7 +599,7 @@ class _EntryTile extends StatelessWidget {
                 ltr(l10n.formatMoney(entry.amountAgorot)),
                 textAlign: TextAlign.end,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeights.strong,
                 ),
               ),
             ),

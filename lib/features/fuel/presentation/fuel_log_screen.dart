@@ -21,6 +21,7 @@ import 'consumption_trend.dart';
 import 'energy_form_parts.dart';
 import 'fuel_form_screen.dart';
 import 'fuel_section.dart';
+import '../../../app/motion.dart';
 
 /// Opens the refuelling form for [vehicle] (add, or edit [record]) and
 /// shows the result once the server confirmed it.
@@ -235,30 +236,36 @@ class _FuelLogScreenState extends State<FuelLogScreen>
         const SizedBox(height: AppSpacing.md),
       ],
     ];
-    if (_records.isLoading) {
-      return Column(children: [...header, const RecordsLoadingView()]);
-    }
-    if (_records.failure != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...header,
-          RecordsErrorView(failure: _records.failure!, onRetry: _records.retry),
-        ],
-      );
-    }
-    final type = vehicle.details.vehicleType;
-    return Column(
+    Widget page(ContentPhase phase, Widget body) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ...header,
-        if (type.showsEnergyCost)
-          ..._plugInHybrid(l10n, vehicle)
-        else if (type.canCharge)
-          ..._electric(l10n, vehicle)
-        else
-          ..._refuelled(l10n, vehicle),
+        ContentFade(phase: phase, child: body),
       ],
+    );
+    if (_records.isLoading) {
+      return page(ContentPhase.loading, const RecordsLoadingView());
+    }
+    if (_records.failure != null) {
+      return page(
+        ContentPhase.error,
+        RecordsErrorView(failure: _records.failure!, onRetry: _records.retry),
+      );
+    }
+    final type = vehicle.details.vehicleType;
+    return page(
+      ContentPhase.content,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (type.showsEnergyCost)
+            ..._plugInHybrid(l10n, vehicle)
+          else if (type.canCharge)
+            ..._electric(l10n, vehicle)
+          else
+            ..._refuelled(l10n, vehicle),
+        ],
+      ),
     );
   }
 

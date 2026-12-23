@@ -9,6 +9,7 @@ import '../presentation/record_formats.dart';
 import 'app_buttons.dart';
 import 'app_card.dart';
 import 'message_banner.dart';
+import 'skeleton.dart';
 
 /// Wraps [text] in a left-to-right isolate, so numbers and ₪ amounts read
 /// correctly inside Hebrew text.
@@ -35,19 +36,17 @@ class ContentWidth extends StatelessWidget {
   );
 }
 
-/// Loading indicator with a screen-reader label (NFR-12).
+/// Loading placeholder with a screen-reader label (NFR-12).
 class RecordsLoadingView extends StatelessWidget {
-  const RecordsLoadingView({super.key});
+  const RecordsLoadingView({super.key, this.items = 3});
+
+  final int items;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xxl),
-      child: CircularProgressIndicator(
-        key: const Key('records.loading'),
-        semanticsLabel: AppLocalizations.of(context).recordsLoading,
-      ),
-    ),
+  Widget build(BuildContext context) => SkeletonCards(
+    key: const Key('records.loading'),
+    semanticsLabel: AppLocalizations.of(context).recordsLoading,
+    items: items,
   );
 }
 

@@ -50,6 +50,7 @@ Future<void> askForNotificationsInContext(
         messenger,
         key: const Key('notifications.deniedSaved'),
         message: l10n.notificationsDeniedSaved,
+        success: false,
       );
     case NotificationPermission.notRequested:
       if (await notifier.wasExplained() || !context.mounted) return;

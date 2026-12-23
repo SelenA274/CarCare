@@ -41,12 +41,16 @@ void main() {
       expect(BrandColors.white, const Color(0xFFFFFFFF));
     });
 
-    test('light mode is visibly blue, dark mode uses navy surfaces', () {
-      expect(AppTheme.light(he).scaffoldBackgroundColor, BrandColors.lightBlue);
+    test('light mode uses the soft grey canvas, dark mode the near-black '
+        'one; the main action colour is Electric Blue', () {
+      expect(
+        AppTheme.light(he).scaffoldBackgroundColor,
+        const Color(0xFFF6F7F9),
+      );
       expect(AppTheme.light(he).colorScheme.primary, BrandColors.electricBlue);
       expect(
         AppTheme.dark(he).scaffoldBackgroundColor,
-        BrandColors.midnightNavy,
+        const Color(0xFF090C11),
       );
     });
   });

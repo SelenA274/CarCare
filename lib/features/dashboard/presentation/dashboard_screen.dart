@@ -9,6 +9,7 @@ import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/presentation/widgets/garage_status_views.dart';
 import '../../vehicles/presentation/widgets/no_vehicle_card.dart';
 import '../../vehicles/presentation/widgets/vehicle_switcher.dart';
+import '../../../app/motion.dart';
 
 /// SCR-02 – Home (GAR-FR-04): a short summary of the selected vehicle.
 ///
@@ -42,7 +43,14 @@ class DashboardScreen extends StatelessWidget {
         listenable: garage,
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
-          children: [ContentWidth(child: _content())],
+          children: [
+            ContentWidth(
+              child: ContentFade(
+                phase: selectedVehiclePhase(garage),
+                child: _content(),
+              ),
+            ),
+          ],
         ),
       ),
     ),

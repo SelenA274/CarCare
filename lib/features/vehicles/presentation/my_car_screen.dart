@@ -12,6 +12,7 @@ import 'widgets/garage_status_views.dart';
 import 'widgets/no_vehicle_card.dart';
 import 'widgets/vehicle_image.dart';
 import 'widgets/vehicle_switcher.dart';
+import '../../../app/motion.dart';
 
 /// My car: everything about the selected vehicle, one card per section –
 /// details, maintenance, reminders, fuel and charging, expenses.
@@ -44,7 +45,14 @@ class MyCarScreen extends StatelessWidget {
         listenable: garage,
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
-          children: [ContentWidth(child: _content(context))],
+          children: [
+            ContentWidth(
+              child: ContentFade(
+                phase: selectedVehiclePhase(garage),
+                child: _content(context),
+              ),
+            ),
+          ],
         ),
       ),
     ),

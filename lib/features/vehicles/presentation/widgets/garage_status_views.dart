@@ -6,22 +6,28 @@ import '../../../../shared/data/data_failure.dart';
 import '../../../../shared/presentation/data_messages.dart';
 import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/message_banner.dart';
+import '../../../../app/motion.dart';
+import '../../../../shared/widgets/skeleton.dart';
+import '../../application/garage_controller.dart';
 
 /// Shown while the vehicles load for the first time.
 class GarageLoadingView extends StatelessWidget {
   const GarageLoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xxl),
-      child: CircularProgressIndicator(
-        key: const Key('garage.loading'),
-        semanticsLabel: AppLocalizations.of(context).garageLoading,
-      ),
-    ),
+  Widget build(BuildContext context) => SkeletonCards(
+    key: const Key('garage.loading'),
+    semanticsLabel: AppLocalizations.of(context).garageLoading,
   );
 }
+
+/// The [ContentFade.phase] of a page about the selected vehicle: loading,
+/// error, no vehicle, or that vehicle.
+Object selectedVehiclePhase(GarageController garage) => garage.isLoading
+    ? ContentPhase.loading
+    : garage.failure != null
+    ? ContentPhase.error
+    : garage.selectedVehicle?.id ?? ContentPhase.empty;
 
 /// Shown when the vehicles could not be loaded, with retry.
 class GarageErrorView extends StatelessWidget {

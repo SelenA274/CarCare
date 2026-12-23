@@ -16,6 +16,8 @@ import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../application/vehicle_records_controller.dart';
 import 'expenses_screen.dart';
+import '../../../app/motion.dart';
+import '../../../shared/widgets/animated_amount.dart';
 
 /// Home (SCR-02): refuel and/or charge in one tap (FUEL-FR-08). The vehicle
 /// type decides which of them are shown (GAR-FR-13, FUEL-FR-11).
@@ -124,9 +126,9 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
         key: const Key('dashboard.energyCost'),
         title: '${l10n.energyCostTitle} · ${l10n.energyCostEstimate}',
         valueKey: const Key('dashboard.energyCostValue'),
-        value: cost == null
-            ? l10n.fuelNotEnoughData
-            : l10n.formatCostPer100Km(cost.agorotPer100Km),
+        value: cost?.agorotPer100Km.toDouble(),
+        format: (value) => l10n.formatCostPer100Km(value.round()),
+        noValue: l10n.fuelNotEnoughData,
       );
     }
     if (type.showsElectricConsumption) {
@@ -136,9 +138,9 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
         key: const Key('dashboard.electric'),
         title: l10n.electricConsumptionTitle,
         valueKey: const Key('dashboard.electricValue'),
-        value: latest != null
-            ? isolated(l10n.formatKwhPer100Km(latest.kwhPer100Km))
-            : capacity == null
+        value: latest?.kwhPer100Km,
+        format: (value) => isolated(l10n.formatKwhPer100Km(value)),
+        noValue: capacity == null
             ? l10n.electricNoCapacityTitle
             : l10n.fuelNotEnoughData,
       );
@@ -148,9 +150,9 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
       key: const Key('dashboard.fuel'),
       title: l10n.fuelConsumptionTitle,
       valueKey: const Key('dashboard.fuelValue'),
-      value: latest == null
-          ? l10n.fuelNotEnoughData
-          : isolated(l10n.formatKmPerLiter(latest.kmPerLiter)),
+      value: latest?.kmPerLiter,
+      format: (value) => isolated(l10n.formatKmPerLiter(value)),
+      noValue: l10n.fuelNotEnoughData,
     );
   }
 
@@ -165,28 +167,39 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
         ListenableBuilder(
           listenable: _records,
           builder: (context, _) {
-            if (_records.isLoading) return const RecordsLoadingView();
+            if (_records.isLoading) {
+              return const ContentFade(
+                phase: ContentPhase.loading,
+                child: RecordsLoadingView(items: 2),
+              );
+            }
             if (_records.failure != null) {
-              return RecordsErrorView(
-                failure: _records.failure!,
-                onRetry: _records.retry,
+              return ContentFade(
+                phase: ContentPhase.error,
+                child: RecordsErrorView(
+                  failure: _records.failure!,
+                  onRetry: _records.retry,
+                ),
               );
             }
             final summary = _records.ledger.month(today.year, today.month);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MonthSummaryCard(
-                  key: const Key('dashboard.monthExpenses'),
-                  summary: summary,
-                  compact: true,
-                  title: l10n.dashboardMonthExpenses(
-                    l10n.formatMonth(today.year, today.month),
+            return ContentFade(
+              phase: ContentPhase.content,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MonthSummaryCard(
+                    key: const Key('dashboard.monthExpenses'),
+                    summary: summary,
+                    compact: true,
+                    title: l10n.dashboardMonthExpenses(
+                      l10n.formatMonth(today.year, today.month),
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _energyCard(l10n, widget.vehicle),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+                  _energyCard(l10n, widget.vehicle),
+                ],
+              ),
             );
           },
         ),
@@ -202,11 +215,17 @@ class _EnergyCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.value,
+    required this.format,
+    required this.noValue,
     required this.valueKey,
   });
 
   final String title;
-  final String value;
+
+  /// `null` shows [noValue], which says why there is no value.
+  final double? value;
+  final String Function(double value) format;
+  final String noValue;
   final Key valueKey;
 
   @override
@@ -233,7 +252,15 @@ class _EnergyCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(value, key: valueKey, style: theme.textTheme.titleLarge),
+            if (value case final value?)
+              AnimatedAmount(
+                value: value,
+                format: format,
+                textKey: valueKey,
+                style: theme.textTheme.titleLarge,
+              )
+            else
+              Text(noValue, key: valueKey, style: theme.textTheme.titleLarge),
           ],
         ),
       ),
