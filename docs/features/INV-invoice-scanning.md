@@ -1,13 +1,19 @@
-# Invoice Scanning (INV) and shared AI infrastructure
+# Invoice Scanning (INV)
 
 | | |
 |---|---|
+| Feature ID | `INV` |
 | Status | 🟡 Implemented; acceptance **partially passed** (15/12/2026, §5.2) |
 | Open | **INV-AC-09 / INV-NFR-01(b)**: at least 10 real printed invoices, at least 70 % of fields correct. Not met; real printed invoices are needed (§5.2.7) |
-| Source | `CarCare_PRD_InvoiceScan_v1.0` (13/12/2026); main PRD V1.2: FR-026, FR-029, FR-030, FR-037, US-09, SCR-12, §11 |
+| Feature PRD | `CarCare_PRD_InvoiceScan_v1.0.docx` (13/12/2026), based on main PRD V1.1 |
+| Main PRD V1.2 | FR-026, FR-029, FR-030, FR-037, US-09, SC-03, SCR-12, §11, G6, G7 |
 | Responsible | Lana Safadi |
-| Old number | F7 (the AI Assistant is F8, My Garage is F1) |
-| Last checked | 22/12/2026 (documentation and automated tests) |
+| Code | `lib/features/invoices/`, shared AI layer `lib/shared/ai/` |
+| Last checked | 23/12/2026 against commit `3125fcd` (documentation and code). Tests last run 22/12/2026 ([README.md](../README.md#tests)); real-model runs 15/12/2026 (§5) |
+
+Status legend: [README.md](../README.md#status-legend). The AI layer shared
+with the [AI assistant](AI-ai-assistant.md) is described in
+[architecture.md §9](../architecture/architecture.md#9-ai).
 
 Ten of the eleven acceptance criteria passed. With the real model, one
 end-to-end scan in the app passed (Test 01, §5.1), and 12 synthetic invoices
@@ -15,22 +21,36 @@ were read 48/48 correctly (RG-01, §5.2.4). One bug was found and fixed
 (BUG-F7-01, §5.2.5).
 
 Sections 5.1 and 5.2 are the record of the test campaign of 15/12/2026 and are
-kept as written. What changed since then is in §8; the status of every
-requirement is in §9.
+kept as written, except that the old feature numbers in the text were replaced
+by the official IDs. Identifiers used by code and evidence keep their old form:
+the bug ID `BUG-F7-01` and the evidence files `docs/evidence/f7-…`. What changed
+since the campaign is in §5.3; the status of every requirement is in §9.
 
-## 1. What was built
+## 1. Scope
+
+**Included:** photograph or upload an invoice (image or PDF), link it to a
+vehicle and extract the service date, type, description and cost; JPG, PNG or
+PDF up to 10 MB; an editable review with unread fields marked; a maintenance
+record only after confirmation, linked to the vehicle and the invoice; a privacy
+notice before the first invoice is sent, with the answer stored; handling of a
+denied camera and of AI failures; entry from the dashboard; private files and
+minimum data.
+
+**Not included:** an invoice list screen; automatic approval of extracted data
+(main PRD §7); a more advanced OCR or learning from corrections (future).
+
+**Depends on:** [GAR](GAR-my-garage.md) (vehicle, files) and
+[MNT](MNT-maintenance-log.md) (the record that is created). After a periodic
+service the next-service suggestion of [REM](REM-service-reminders.md) is
+offered.
+
+## 2. Screens
 
 | Area | Where |
 |---|---|
-| Shared AI layer (also for the AI Assistant) | `lib/shared/ai/` |
-| Invoice domain: invoice, file paths, extraction + parser, repositories | `lib/features/invoices/domain/` |
-| Firestore invoices + consent, AI extractor (prompt + schema) | `lib/features/invoices/data/` |
-| Scan controller (the whole flow and its failures) | `lib/features/invoices/application/` |
 | SCR-12 screen: vehicle, capture, privacy notice, loading, review | `lib/features/invoices/presentation/` |
-| Dashboard entry "Scan invoice" (INV-FR-11) | `vehicle_records_overview.dart` |
-| Original invoice on the maintenance details screen (MNT US03 AC4) | `invoices/presentation/linked_invoice_view.dart` |
-| Security rules: `users/{uid}` consent, `invoices`, invoice records | `firestore.rules` |
-| Strings (HE/EN), AI error messages | `app_he.arb`, `app_en.arb`, `shared/presentation/ai_messages.dart` |
+| Dashboard entry "Scan invoice" (INV-FR-11) | `lib/features/expenses/presentation/vehicle_records_overview.dart` |
+| Original invoice on the maintenance details screen (main PRD US-03 AC-4) | `lib/features/invoices/presentation/linked_invoice_view.dart` |
 
 ### Flow (INV §6.1)
 
@@ -44,7 +64,12 @@ invoice") and approves the invoice in one transaction. Leaving the review
 marks the invoice **rejected** and creates no record. After a periodic
 service the usual next-service suggestion (FR-036) is offered.
 
-### Viewing the original invoice (MNT US03 AC4)
+Failures: camera denied → explanation, file or manual entry; no consent →
+nothing sent, manual entry; upload / AI failure / timeout → clear message,
+retry (does not upload or record again), manual entry. Manual entry opens
+the existing maintenance form.
+
+### Viewing the original invoice (US-03 AC-4)
 
 The details of a record "From invoice" have an **Original invoice**
 section. The invoice is read through the owner-only rules and shown only
@@ -60,35 +85,26 @@ message and a retry; without file storage a message explains why. Viewing
 does not depend on AI (`GarageServices.invoices` is set even when scanning
 is off).
 
-Failures: camera denied → explanation, file or manual entry; no consent →
-nothing sent, manual entry; upload / AI failure / timeout → clear message,
-retry (does not upload or record again), manual entry. Manual entry opens
-the existing maintenance form.
+## 3. Implementation
 
-## 2. Shared AI infrastructure
+| Area | Where |
+|---|---|
+| Shared AI layer (also for the AI Assistant) | `lib/shared/ai/` ([architecture.md §9](../architecture/architecture.md#9-ai)) |
+| Invoice domain: invoice, file paths, extraction + parser, repositories | `lib/features/invoices/domain/` |
+| Firestore invoices + consent, AI extractor (prompt + schema) | `lib/features/invoices/data/` |
+| Scan controller (the whole flow and its failures) | `lib/features/invoices/application/` |
+| Security rules: `users/{uid}` consent, `invoices`, invoice records | `firestore.rules` |
+| Strings (HE/EN), AI error messages | `app_he.arb`, `app_en.arb`, `lib/shared/presentation/ai_messages.dart` |
 
-- `AiService` – provider-independent request (`AiRequest`: purpose, turns of
-  text and file parts, system instruction, optional JSON schema,
-  temperature, timeout) and failures (`AiFailure` / `AiException`).
-- `FirebaseAiService` – Gemini through Firebase AI Logic (`firebase_ai`);
-  the Gemini key never reaches the app. Maps SDK errors to `AiFailure`,
-  including the App Check and sign-in token errors that the SDK lets
-  through: no connection → `network`; App Check refusing the app →
-  `notConfigured` (no retry); App Check throttling → `unavailable`
-  (BUG-F7-01).
-- `GuardedAiService` – wraps any service: 30 s timeout (NFR-02), at most
-  10 requests per minute from the app (§14 "limit AI calls"), any
-  unexpected error becomes an `AiException` (G6), debug logs contain the
-  purpose and failure only (NFR-05).
-- `SimulatedAiService` – local stand-in per `AiPurpose`, for emulator runs
-  and tests. Nothing leaves the device.
-- `AiMessages.aiFailureMessage` – localized messages for every failure.
+- The scan uses `AiPurpose.invoiceExtraction`. Only the invoice file and fixed
+  instructions are sent to Gemini; no user, vehicle or plate data
+  (`AiInvoiceExtractor`, §5.2.6).
+- The 30 s timeout, the limit of 10 AI requests per minute (shared with the
+  assistant) and the failure mapping come from the shared AI layer.
+- Files go through the shared file service
+  ([architecture.md §8](../architecture/architecture.md#8-files)).
 
-The AI Assistant ([f8-ai-assistant.md](f8-ai-assistant.md)) uses the same layer
-with `AiPurpose.assistant` / `historyAnalysis` and its own prompts; conversations stay in memory (AI-FR-09), so no storage or rules
-are needed for them.
-
-## 3. Data and rules
+## 4. Data and security rules
 
 `users/{uid}/vehicles/{vehicleId}/invoices/{invoiceId}`
 
@@ -103,26 +119,15 @@ The record created from an invoice is `maintenance/{invoiceId}` with
 `source: "invoice"`, `invoiceId` = its own id and no attachment. The rules
 allow it only in the same write that approves the pending invoice, and the
 approval only together with that record, so an invoice is linked to at most
-one record (master PRD §11).
+one record (main PRD §11).
 
 `users/{uid}`: only `invoiceAiConsent` (bool) and `invoiceAiConsentAt`
-(server time); readable and writable by the owner only.
+(server time); readable and writable by the owner only. (Since 22/12/2026
+`users/{uid}` also holds the home tariff of [FUEL](FUEL-fuel-and-charging.md).)
 
 `invoices` was added to `vehicleChildCollections`, so deleting a vehicle
 removes its invoices; the files are under the vehicle's folder and go with
 it.
-
-## 4. Decisions (please confirm)
-
-| # | Decision | Why |
-|---|---|---|
-| D1 | Invoice files use the existing **FileStore (Supabase)** instead of Cloud Storage | Cloud Storage needs the paid plan (My Garage decision); same owner-only guarantees. Without file storage, scanning shows "unavailable" and offers manual entry. |
-| D2 | **Declining** consent is stored as "no" with the date; the notice is shown again at the next scan | Otherwise a user who declined once could never scan (the settings screen has no consent switch). After "yes" it is never shown again (INV-AC-07). |
-| D3 | Rejected invoices keep their file | The PRD lists the file location as required. They are deleted with the vehicle; there is no invoice list yet. |
-| D4 | The record created from an invoice has **no attachment**; it links to the invoice by id | The file stays in one place; the record shows "Linked to a confirmed invoice" and the original invoice. |
-| D5 | AI model `gemini-3.5-flash-lite` (`defaultAiModel`), **enabled** in the single environment (`aiModel: defaultAiModel`, 15/12/2026) | Stable on the Gemini Developer API, no shutdown date, billing not required (Firebase AI Logic model list, checked 15/12/2026). Set `aiModel: ''` to turn AI off. |
-| D6 | Amounts in another currency are left empty for the user | Costs are stored in ₪; no conversion. |
-| D7 | Review shows the four PRD fields (no odometer) | INV-FR-03; the odometer can be added later in the record. |
 
 ## 5. Tests
 
@@ -275,7 +280,7 @@ invoices, real printed or photographed invoices (INV-AC-09), AI failure
 paths with the real model (timeout, offline, rejected App Check), release
 builds (Play Integrity), and the English UI.
 
-### 5.2 F7 acceptance test campaign (15/12/2026)
+### 5.2 INV acceptance test campaign (15/12/2026)
 
 Source of the criteria: the Invoice Scanning PRD v1.0 (§5, §7, §10), read
 from `CarCare_All_Seven_PRDs_v1.0.pdf`, pages 52–55. The Word original
@@ -284,7 +289,7 @@ criteria below are quoted in English and are not reinterpreted.
 
 **Verdict: PARTIALLY PASSED.** Every criterion except INV-AC-09 /
 INV-NFR-01(b) passed. That one needs at least 10 real printed invoices
-(§5.2.7). F7 is not complete until it passes.
+(§5.2.7). INV is not complete until it passes.
 
 #### 5.2.1 Test levels
 
@@ -388,7 +393,7 @@ real-world accuracy (INV-AC-09).
 
 | ID | Severity | Found by | Description | Fix | Regression tests | Status |
 |---|---|---|---|---|---|---|
-| BUG-F7-01 | Medium | TC-24 (real SDK on the emulator without network) | `firebase_ai` gets the App Check and sign-in tokens before the request without catching their errors. They arrived as plain `FirebaseException`s and were mapped to `unknown`. So a scan without a connection said "Something went wrong" instead of the clear "no connection" message (INV-FR-10). App Check refusing the app would also have been "unknown" with a useless retry, not "not set up" as `main.dart` and §6 say. Never shown as a success. | `mapFirebaseAiError` (`lib/shared/ai/firebase_ai_service.dart`): App Check / sign-in token errors → `network` when the connection is the problem; App Check refusal → `notConfigured` (no retry); App Check throttling → `unavailable`; a server reply about App Check → `notConfigured`. Shared AI layer: F8 gets the same messages. | `test/shared/ai_test.dart` (2), `invoice_scan_flow_test.dart` (2); verified on the device (TC-24 after fix) | **Fixed** |
+| BUG-F7-01 | Medium | TC-24 (real SDK on the emulator without network) | `firebase_ai` gets the App Check and sign-in tokens before the request without catching their errors. They arrived as plain `FirebaseException`s and were mapped to `unknown`. So a scan without a connection said "Something went wrong" instead of the clear "no connection" message (INV-FR-10). App Check refusing the app would also have been "unknown" with a useless retry, not "not set up" as `main.dart` and §6 say. Never shown as a success. | `mapFirebaseAiError` (`lib/shared/ai/firebase_ai_service.dart`): App Check / sign-in token errors → `network` when the connection is the problem; App Check refusal → `notConfigured` (no retry); App Check throttling → `unavailable`; a server reply about App Check → `notConfigured`. Shared AI layer: the AI Assistant gets the same messages. | `test/shared/ai_test.dart` (2), `invoice_scan_flow_test.dart` (2); verified on the device (TC-24 after fix) | **Fixed** |
 
 Not a bug: the consent-check error in Test 01 (TC-03) was the emulator
 losing DNS (`UnknownHostException` in logcat). The app handled it as
@@ -427,14 +432,28 @@ read on the paper are left out):
 | R01 … R10 | | | | | | | | |
 | **Total** | | | | | | **N** | **C** | pass if C / N ≥ 70 % and all "yes" |
 
-## 6. Setup
+### 5.3 Changes since the test campaign (22/12/2026)
+
+- **Edge Function tests.** TC-22 and §5.2.7 say that these tests need Deno and
+  were not run. They also run with Node 24:
+  `node --test "supabase/functions/carcare-files/tests/*.test.ts"`, 85 passed on
+  22/12/2026. Deno is still not installed on the development machine.
+- **Suite sizes.** The counts in §5 belong to 15/12/2026. Current results:
+  [README.md](../README.md#tests).
+- **Source of the criteria.** §5.2 names `CarCare_All_Seven_PRDs_v1.0.pdf`. That
+  file is not in the team's PRD folder. The criteria were compared again with
+  `CarCare_PRD_InvoiceScan_v1.0.docx`; they match in content.
+- **Not repeated:** the real-model runs and the device tests. TC-23, the second
+  RG-01 run, the manual variants and the release build in §5.2.7 are still open.
+
+## 6. Setup and operations
 
 1. ✅ **Firebase AI Logic** in `carcare-f449a`: Gemini Developer API
    (done 15/12/2026).
 2. **App Check** for the Android app:
    - ✅ debug provider: each developer registers a debug token (App Check →
      Apps → `com.carcare.car_care` → Manage debug tokens) and keeps it in
-     the git-ignored `config/dev.local.json` (`docs/environments.md`);
+     the git-ignored `config/dev.local.json` ([environments.md](../architecture/environments.md));
    - ✅ App Check → APIs → Firebase AI Logic: **enforced** (Basic –
      Enforced, 15/12/2026). Before Test 01 the console showed 100 %
      verified (1/1 request in the last 7 days). Test 01 (§5.1) passed
@@ -448,14 +467,28 @@ read on the paper are left out):
    (15/12/2026).
 4. ✅ `firestore.rules` published to `carcare-f449a` (reported by the
    team, 15/12/2026). The file changed on 16/12/2026; see
-   `docs/prd-status.md` §6.
+   [prd-status.md §6](../prd-status.md#6-open-verification).
 5. ⏳ **INV-AC-09 / INV-NFR-01**: test extraction on at least 10 real printed
    invoices (target: ≥ 70 % of readable fields correct), on a device with
    the real model. **Not met yet; blocked on input**: real printed
    invoices are needed (matrix in §5.2.7). Synthetic invoices do not count:
    Test 01 (§5.1, 4/4 fields) and RG-01 (§5.2.4, 12 invoices, 48/48).
 
-## 7. Known limitations
+## 7. Decisions
+
+Please confirm.
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | Invoice files use the existing **FileStore (Supabase)** instead of Cloud Storage | Cloud Storage needs the paid plan (My Garage decision); same owner-only guarantees. Without file storage, scanning shows "unavailable" and offers manual entry. |
+| D2 | **Declining** consent is stored as "no" with the date; the notice is shown again at the next scan | Otherwise a user who declined once could never scan (the settings screen has no consent switch). After "yes" it is never shown again (INV-AC-07). |
+| D3 | Rejected invoices keep their file | The PRD lists the file location as required. They are deleted with the vehicle; there is no invoice list yet. |
+| D4 | The record created from an invoice has **no attachment**; it links to the invoice by id | The file stays in one place; the record shows "Linked to a confirmed invoice" and the original invoice. |
+| D5 | AI model `gemini-3.5-flash-lite` (`defaultAiModel`), **enabled** in the single environment (`aiModel: defaultAiModel`, 15/12/2026) | Stable on the Gemini Developer API, no shutdown date, billing not required (Firebase AI Logic model list, checked 15/12/2026). Set `aiModel: ''` to turn AI off. |
+| D6 | Amounts in another currency are left empty for the user | Costs are stored in ₪; no conversion. |
+| D7 | Review shows the four PRD fields (no odometer) | INV-FR-03; the odometer can be added later in the record. |
+
+## 8. Known limitations
 
 - With the real model, extraction is verified on synthetic invoices only:
   PNG, JPG and PDF, Hebrew and English, a skewed photo and a low-quality
@@ -468,22 +501,11 @@ read on the paper are left out):
 - A deleted record leaves its invoice "approved"; it cannot be re-approved.
 - Android camera: a photo is lost if Android ends the app while the camera
   is open (same for vehicle photos and maintenance attachments).
+- Release builds cannot use AI until Play Integrity is set up (§6).
 
-## 8. Changes since the test campaign (22/12/2026)
+## 9. Requirement status (PRD v1.0)
 
-- **Edge Function tests.** TC-22 and §5.2.7 say that these tests need Deno and
-  were not run. They also run with Node 24:
-  `node --test "supabase/functions/carcare-files/tests/*.test.ts"`, 85 passed on
-  22/12/2026. Deno is still not installed on the development machine.
-- **Suite sizes.** The counts in §5 belong to 15/12/2026. Current results:
-  [README.md](README.md#tests).
-- **Source of the criteria.** §5.2 names `CarCare_All_Seven_PRDs_v1.0.pdf`. That
-  file is not in the team's PRD folder. The criteria were compared again with
-  `CarCare_PRD_InvoiceScan_v1.0.docx`; they match in content.
-- **Not repeated:** the real-model runs and the device tests. TC-23, the second
-  RG-01 run, the manual variants and the release build in §5.2.7 are still open.
-
-## 9. Requirement status (PRD v1.0, 22/12/2026)
+### 9.1 Functional requirements
 
 | Requirement | Status | Notes |
 |---|---|---|
@@ -500,4 +522,24 @@ read on the paper are left out):
 | INV-FR-11 Entry from the dashboard | ✅ | |
 | INV-FR-12 Private file, minimum data, no content in logs | ✅ | Files are in Supabase Storage, not Cloud Storage (D1) |
 
-Acceptance criteria: §5.2.2. PRD differences: [prd-status.md](prd-status.md).
+### 9.2 Acceptance criteria
+
+| Criteria | Status | Notes |
+|---|---|---|
+| INV-AC-01 – INV-AC-08, INV-AC-10, INV-AC-11 | ✅ | §5.2.2. INV-AC-05 simulated only; INV-AC-11 for the file service by code review and the Edge Function tests (§5.3) |
+| INV-AC-09 | Open | Not met: needs at least 10 real printed invoices (§5.2.7) |
+
+### 9.3 Non-functional requirements
+
+| Requirement | Status | Notes |
+|---|---|---|
+| INV-NFR-01 (a) Records only after confirmation; (b) 70 % of fields on 10 real printed invoices (G7) | 🟡 | (a) passed; (b) not met (§5.2.2) |
+| INV-NFR-02 Loading at once, 30 s | ✅ | §5.2.2 |
+| INV-NFR-03 TLS, owner permissions, no AI keys in the app | ✅ | §5.2.6 |
+| INV-NFR-04 Consent, minimum data, no content in logs | ✅ | §5.2.6 |
+| INV-NFR-05 AI failure does not affect the rest of the app | ✅ | Simulated failures (TC-24 – TC-30) |
+| INV-NFR-06 G6: every request ends in an answer or a clear failure | 🟡 | Failure paths covered by automated tests with simulated AI; no recorded count of 20 scan requests |
+| INV-NFR-07 Files | ✅ | TC-17; 10 MB on the real Supabase project not verified ([architecture.md §8.5](../architecture/architecture.md#85-limitations)) |
+| INV-NFR-08 Localization | ✅ | Hebrew and English widget tests |
+
+PRD ↔ code differences: [prd-status.md](../prd-status.md).

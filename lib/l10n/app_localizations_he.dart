@@ -1830,7 +1830,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get chargingFormEditTitle => 'עריכת טעינה';
 
   @override
-  String get chargingTimeLabel => 'שעה';
+  String get recordTimeLabel => 'שעה';
 
   @override
   String get chargingEnergyLabel => 'אנרגיה שנטענה (קוט״ש)';
@@ -1860,7 +1860,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get chargingAmountHint => 'בטעינה חינם יש להזין 0';
 
   @override
-  String get chargingTimeInFuture => 'השעה לא יכולה להיות בעתיד';
+  String get recordTimeInFuture => 'השעה לא יכולה להיות בעתיד';
 
   @override
   String get chargingEnergyRequired => 'יש להזין את האנרגיה שנטענה';

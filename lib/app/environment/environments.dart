@@ -1,6 +1,6 @@
 // The app's single environment definition. The ONLY place in the app with
 // the Firebase project id and the Supabase URL (public client values;
-// secrets never belong here). See docs/environments.md.
+// secrets never belong here). See docs/architecture/environments.md.
 import '../../firebase_options.dart';
 import '../../shared/files/supabase_file_store.dart';
 import 'app_environment.dart';
@@ -28,6 +28,6 @@ final EnvironmentConfig appEnvironment = EnvironmentConfig(
   // Firebase AI Logic (Gemini Developer API) is set up in carcare-f449a and
   // App Check is active (debug provider in debug builds, Play Integrity in
   // release). Set to '' to turn invoice scanning and the AI assistant off.
-  // See docs/f7-invoice-scanning.md §6.
+  // See docs/features/INV-invoice-scanning.md §6.
   aiModel: defaultAiModel,
 );

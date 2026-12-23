@@ -11,7 +11,7 @@ import 'firestore_error_mapper.dart';
 /// (maintenance, fuel, charging, expenses, reminders).
 ///
 /// Shared by the record features so they follow the same saving rules as
-/// F1 (docs/f1-my-garage.md §2):
+/// GAR (docs/architecture/architecture.md §6):
 ///
 /// * Every write first reads the vehicle from the server, then runs in a
 ///   transaction that checks the vehicle still exists and is active

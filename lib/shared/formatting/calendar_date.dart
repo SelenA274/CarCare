@@ -1,8 +1,9 @@
 /// Calendar dates without a time of day, stored as `YYYY-MM-DD` strings.
 ///
-/// Records (maintenance, refuelling, expenses) are tied to a day, not to an
-/// instant, so storing a plain date avoids time-zone shifts. The same format
-/// is used for vehicle dates (F1).
+/// Records (maintenance, expenses) are tied to a day, not to an instant, so
+/// storing a plain date avoids time-zone shifts. The same format is used for
+/// vehicle dates (GAR). Refuels and charges add a local time of day, stored
+/// separately as `HH:MM`.
 abstract final class CalendarDate {
   static final RegExp _pattern = RegExp(r'^([0-9]{4})-([0-9]{2})-([0-9]{2})$');
 
@@ -48,6 +49,36 @@ abstract final class CalendarDate {
     if (date.month != month || date.day != day) return null;
     return date;
   }
+
+  static final RegExp _timePattern = RegExp(
+    r'^([01][0-9]|2[0-3]):([0-5][0-9])$',
+  );
+
+  /// The local time of day of [value] as `HH:MM`. Refuels and charges
+  /// store it next to their `YYYY-MM-DD` date.
+  static String formatTime(DateTime value) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(value.hour)}:${two(value.minute)}';
+  }
+
+  /// The local date and time stored as [date] (`YYYY-MM-DD`) and [time]
+  /// (`HH:MM`); `null` when either is invalid.
+  static DateTime? parseDateTime(Object? date, Object? time) {
+    final day = parse(date);
+    final match = time is String ? _timePattern.firstMatch(time) : null;
+    if (day == null || match == null) return null;
+    return DateTime(
+      day.year,
+      day.month,
+      day.day,
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+    );
+  }
+
+  /// [value] truncated to the minute.
+  static DateTime toMinute(DateTime value) =>
+      DateTime(value.year, value.month, value.day, value.hour, value.minute);
 
   /// [date] plus [months] calendar months. The day is clamped to the last
   /// day of the target month (31 Aug + 6 months = 28/29 Feb).

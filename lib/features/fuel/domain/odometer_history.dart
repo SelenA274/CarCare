@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../shared/formatting/calendar_date.dart';
+
 import 'charging_record.dart';
 import 'fuel_record.dart';
 
@@ -9,7 +11,7 @@ class OdometerEntry {
   OdometerEntry.refuel(FuelRecord record)
     : id = record.id,
       isCharge = false,
-      date = record.date,
+      at = record.refueledAt,
       odometerKm = record.odometerKm,
       amountAgorot = record.details.amountAgorot,
       decreaseConfirmed = record.details.odometerDecreaseConfirmed;
@@ -17,7 +19,7 @@ class OdometerEntry {
   OdometerEntry.charge(ChargingRecord record)
     : id = record.id,
       isCharge = true,
-      date = record.date,
+      at = record.chargedAt,
       odometerKm = record.odometerKm,
       amountAgorot = record.details.amountAgorot,
       decreaseConfirmed = record.details.odometerDecreaseConfirmed;
@@ -25,8 +27,11 @@ class OdometerEntry {
   final String id;
   final bool isCharge;
 
+  /// Local date and time of the refuel or charge, to the minute.
+  final DateTime at;
+
   /// Calendar date (local midnight).
-  final DateTime date;
+  DateTime get date => CalendarDate.dateOnly(at);
   final int odometerKm;
   final int amountAgorot;
   final bool decreaseConfirmed;
@@ -35,9 +40,8 @@ class OdometerEntry {
 /// The refuels and charges of one vehicle in one chronological sequence
 /// (FUEL-FR-14, FR-19).
 abstract final class OdometerHistory {
-  /// Refuels and charges, oldest first: by date; on one day the charges by
-  /// their time, and the refuels (which have no time) placed among them by
-  /// odometer.
+  /// Refuels and charges, oldest first: by date and time; records in the
+  /// same minute by odometer, a refuel before a charge with the same one.
   static List<OdometerEntry> merge(
     Iterable<FuelRecord> refuels,
     Iterable<ChargingRecord> charges,
@@ -50,8 +54,8 @@ abstract final class OdometerHistory {
       final takeRefuel =
           j == c.length ||
           (i < f.length &&
-              (f[i].date.isBefore(c[j].date) ||
-                  (f[i].date.isAtSameMomentAs(c[j].date) &&
+              (f[i].refueledAt.isBefore(c[j].chargedAt) ||
+                  (f[i].refueledAt.isAtSameMomentAs(c[j].chargedAt) &&
                       f[i].odometerKm <= c[j].odometerKm)));
       merged.add(
         takeRefuel
@@ -62,46 +66,40 @@ abstract final class OdometerHistory {
     return merged;
   }
 
-  /// The record before a refuel on [date] when [odometerKm] is lower than
-  /// its odometer, otherwise `null`: the user must correct the reading or
-  /// confirm it (FUEL-FR-03). [refuels] and [charges] are the vehicle's
+  /// The record before a refuel at [refueledAt] when [odometerKm] is lower
+  /// than its odometer, otherwise `null`: the user must correct the reading
+  /// or confirm it (FUEL-FR-03). [refuels] and [charges] are the vehicle's
   /// other records.
-  ///
-  /// A refuel has no time, so records of the same day are not compared:
-  /// their order is not known.
   static OdometerEntry? decreaseAtRefuel(
     Iterable<FuelRecord> refuels,
     Iterable<ChargingRecord> charges, {
-    required DateTime date,
+    required DateTime refueledAt,
     required int odometerKm,
-  }) => _lower(
-    merge(
-      refuels.where((r) => r.date.isBefore(date)),
-      charges.where((r) => r.date.isBefore(date)),
-    ),
-    odometerKm,
-  );
+  }) => _lowerBefore(refuels, charges, refueledAt, odometerKm);
 
-  /// The same for a charge at [chargedAt] (FUEL-FR-14). Earlier charges of
-  /// the same day are compared too.
+  /// The same for a charge at [chargedAt] (FUEL-FR-14).
   static OdometerEntry? decreaseAtCharge(
     Iterable<FuelRecord> refuels,
     Iterable<ChargingRecord> charges, {
     required DateTime chargedAt,
     required int odometerKm,
-  }) {
-    final day = DateTime(chargedAt.year, chargedAt.month, chargedAt.day);
-    return _lower(
-      merge(
-        refuels.where((r) => r.date.isBefore(day)),
-        charges.where((r) => r.chargedAt.isBefore(chargedAt)),
-      ),
-      odometerKm,
-    );
-  }
+  }) => _lowerBefore(refuels, charges, chargedAt, odometerKm);
 
-  static OdometerEntry? _lower(List<OdometerEntry> earlier, int odometerKm) =>
-      earlier.isNotEmpty && odometerKm < earlier.last.odometerKm
-      ? earlier.last
-      : null;
+  /// Compares with the last record strictly before [at], refuels and charges
+  /// of the same day included. A record in the same minute has no known
+  /// order and is not compared.
+  static OdometerEntry? _lowerBefore(
+    Iterable<FuelRecord> refuels,
+    Iterable<ChargingRecord> charges,
+    DateTime at,
+    int odometerKm,
+  ) {
+    final earlier = merge(
+      refuels.where((r) => r.refueledAt.isBefore(at)),
+      charges.where((r) => r.chargedAt.isBefore(at)),
+    );
+    return earlier.isNotEmpty && odometerKm < earlier.last.odometerKm
+        ? earlier.last
+        : null;
+  }
 }

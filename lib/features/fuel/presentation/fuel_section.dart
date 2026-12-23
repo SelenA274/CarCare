@@ -170,7 +170,8 @@ class _FuelTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.formatDate(d.date),
+                      '${l10n.formatDate(d.refueledAt)} · '
+                      '${ltr(l10n.formatTime(d.refueledAt.hour, d.refueledAt.minute))}',
                       style: theme.textTheme.titleMedium,
                     ),
                     Text(

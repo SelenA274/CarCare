@@ -19,7 +19,7 @@ import '../application/reminder_notifier.dart';
 /// ("Alarms & reminders", SCHEDULE_EXACT_ALARM). Otherwise they are
 /// scheduled approximately (`inexactAllowWhileIdle`): measured on the test
 /// device, Android then delivers 30 s to 4.5 min late and allows itself up
-/// to an hour (G5, docs/f6-g5-notification-testing.md).
+/// to an hour (G5, docs/features/REM-service-reminders.md §5.2).
 class LocalReminderNotifier implements ReminderNotifier {
   LocalReminderNotifier({FlutterLocalNotificationsPlugin? plugin})
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();

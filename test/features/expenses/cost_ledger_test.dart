@@ -26,7 +26,7 @@ FuelRecord fuel(String id, DateTime date, int amount) => FuelRecord(
   id: id,
   vehicleId: 'v1',
   details: FuelDetails(
-    date: date,
+    refueledAt: date,
     liters: 40,
     amountAgorot: amount,
     odometerKm: 10000,

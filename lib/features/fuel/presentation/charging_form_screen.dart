@@ -266,7 +266,7 @@ class _ChargingFormScreenState extends State<ChargingFormScreen> {
         ),
         RecordTimeField(
           fieldKey: 'chargingForm.time',
-          label: '${l10n.chargingTimeLabel} *',
+          label: '${l10n.recordTimeLabel} *',
           value: _time,
           enabled: !busy,
           validator: (_) => error(ChargingValidators.time(_chargedAt)),

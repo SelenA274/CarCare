@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 
-/// The user-editable fields of a refuelling (FUEL-FR-01).
+import '../../../shared/formatting/calendar_date.dart';
+
+/// The user-editable fields of a refuelling (FUEL-FR-01; refuel time,
+/// FUEL §9.1).
 @immutable
 class FuelDetails {
   const FuelDetails({
-    required this.date,
+    required this.refueledAt,
     required this.liters,
     required this.amountAgorot,
     required this.odometerKm,
@@ -12,8 +15,12 @@ class FuelDetails {
     this.odometerDecreaseConfirmed = false,
   });
 
-  /// Calendar date of the refuelling (local midnight).
-  final DateTime date;
+  /// Local date and time of the refuelling, to the minute. The time orders
+  /// several refuels and charges on one day.
+  final DateTime refueledAt;
+
+  /// Calendar date (local midnight), used for the monthly summary.
+  DateTime get date => CalendarDate.dateOnly(refueledAt);
 
   /// Litres filled; positive, at most 2 decimals.
   final double liters;
@@ -34,7 +41,7 @@ class FuelDetails {
   final bool odometerDecreaseConfirmed;
 
   FuelDetails copyWith({bool? odometerDecreaseConfirmed}) => FuelDetails(
-    date: date,
+    refueledAt: refueledAt,
     liters: liters,
     amountAgorot: amountAgorot,
     odometerKm: odometerKm,
@@ -46,7 +53,7 @@ class FuelDetails {
   @override
   bool operator ==(Object other) =>
       other is FuelDetails &&
-      other.date == date &&
+      other.refueledAt == refueledAt &&
       other.liters == liters &&
       other.amountAgorot == amountAgorot &&
       other.odometerKm == odometerKm &&
@@ -55,7 +62,7 @@ class FuelDetails {
 
   @override
   int get hashCode => Object.hash(
-    date,
+    refueledAt,
     liters,
     amountAgorot,
     odometerKm,
@@ -79,16 +86,17 @@ class FuelRecord {
   final FuelDetails details;
   final DateTime? createdAt;
 
+  DateTime get refueledAt => details.refueledAt;
   DateTime get date => details.date;
   int get odometerKm => details.odometerKm;
   double get liters => details.liters;
   bool get fullTank => details.fullTank;
 
-  /// Chronological order: by date, then by odometer (several refuels on
-  /// one day), then by creation time.
+  /// Chronological order: by date and time; refuels in the same minute by
+  /// odometer, then by creation time.
   static int chronological(FuelRecord a, FuelRecord b) {
-    final byDate = a.date.compareTo(b.date);
-    if (byDate != 0) return byDate;
+    final byTime = a.refueledAt.compareTo(b.refueledAt);
+    if (byTime != 0) return byTime;
     final byOdometer = a.odometerKm.compareTo(b.odometerKm);
     if (byOdometer != 0) return byOdometer;
     final aCreated = a.createdAt, bCreated = b.createdAt;

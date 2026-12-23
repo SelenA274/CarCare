@@ -1,7 +1,9 @@
 -- CarCare – per-user storage quota for the carcare-files Edge Function.
 --
--- NOT APPLIED. Review, then run once in the SQL editor of the CarCare
--- Supabase project, after storage_policies.sql. See docs/f1-my-garage.md.
+-- Applied to the CarCare Supabase project. Run once in its SQL editor,
+-- after storage_policies.sql, when setting the project up again. See
+-- docs/architecture/environments.md ("Supabase file storage setup") and
+-- docs/architecture/architecture.md §8.4.
 --
 -- Model:
 --   * carcare_file_usage: one row per Firebase user; used_bytes is the sum

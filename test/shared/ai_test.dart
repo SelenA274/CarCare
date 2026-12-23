@@ -175,7 +175,7 @@ void main() {
       expect(mapFirebaseAiError(StateError('x')), AiFailure.unknown);
     });
 
-    // BUG-F7-01 (docs/f7-invoice-scanning.md §5.2): firebase_ai fetches the
+    // BUG-F7-01 (docs/features/INV-invoice-scanning.md §5.2): firebase_ai fetches the
     // App Check and Auth tokens before the request without catching their
     // errors, so they arrive as plain FirebaseExceptions. Seen on the
     // emulator without DNS: reported as "unknown" instead of "no

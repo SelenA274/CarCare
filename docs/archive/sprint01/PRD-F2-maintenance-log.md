@@ -4,7 +4,7 @@
 > The official requirements are in `CarCare_PRD_MaintenanceLog_v1.0`; this draft
 > uses the same ID prefix with **different meanings**. It differs from the
 > official PRD, for example: other service types, a garage name, automatic odometer updates, no file attachments, and offline use.
-> What was built: [../records-maintenance-fuel-expenses.md](../records-maintenance-fuel-expenses.md).
+> What was built: [features/MNT-maintenance-log.md](../../features/MNT-maintenance-log.md).
 
 | | |
 |---|---|

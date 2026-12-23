@@ -1,5 +1,5 @@
 {
-    // CarCare launch configurations (docs/environments.md). There is one
+    // CarCare launch configurations (docs/architecture/environments.md). There is one
     // environment: the shared Firebase project carcare-f449a.
     //  - "local emulators" is optional and needs, in another terminal:
     //      firebase emulators:start --only auth,firestore --project carcare-f449a
@@ -26,7 +26,7 @@
         {
             // Developer-only switches (App Check debug token, device file
             // storage) from the git-ignored config/dev.local.json; see
-            // docs/environments.md.
+            // docs/architecture/environments.md.
             "name": "CarCare (local settings, debug)",
             "request": "launch",
             "type": "dart",

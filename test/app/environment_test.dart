@@ -1,5 +1,5 @@
 // The single environment definition and the startup guard
-// (docs/environments.md).
+// (docs/architecture/environments.md).
 import 'package:car_care/app/environment/app_environment.dart';
 import 'package:car_care/app/environment/environment_guard.dart';
 import 'package:car_care/app/environment/environment_widgets.dart';

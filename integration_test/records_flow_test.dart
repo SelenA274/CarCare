@@ -233,6 +233,11 @@ void main() {
     }
     final fuel = await vehicleDoc.collection('fuel').get();
     expect(fuel.docs, hasLength(2));
+    // FUEL §9.1: every refuel stores its local date and time.
+    for (final doc in fuel.docs) {
+      expect(doc.data()['date'], CalendarDate.format(today));
+      expect(doc.data()['time'], matches(RegExp(r'^\d{2}:\d{2}$')));
+    }
     await _waitFor(
       tester,
       find.descendant(
@@ -461,6 +466,7 @@ void main() {
         'fuel',
         {
           'date': '2026-11-02',
+          'time': '08:15',
           'liters': 40.0,
           'amountAgorot': 28000,
           'odometerKm': 52000,

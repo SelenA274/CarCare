@@ -266,6 +266,7 @@ Map<String, Object?> _fuelDoc({
   'ownerId': 'alice',
   'vehicleId': vehicleId,
   'date': date,
+  'time': '08:15',
   'liters': 40.5,
   'amountAgorot': 28000,
   'odometerKm': 52000,
@@ -697,10 +698,12 @@ void main() {
       Object? liters = 40.5,
       int amount = 28000,
       int odometer = 52000,
+      Object? time = '08:15',
     }) => {
       'ownerId': 'alice',
       'vehicleId': 'v1',
       'date': '2026-11-02',
+      'time': time,
       'liters': liters,
       'amountAgorot': amount,
       'odometerKm': odometer,
@@ -751,6 +754,10 @@ void main() {
       expect((await create('maintenance/m1', maintenance())).ok, isTrue);
       expect((await create('fuel/f1', fuel())).ok, isTrue);
       expect((await create('fuel/f2', fuel(liters: 40))).ok, isTrue);
+      expect((await create('fuel/f3', fuel(time: '00:00'))).ok, isTrue);
+      expect((await create('fuel/f4', fuel(time: '23:59'))).ok, isTrue);
+      expect((await update('fuel/f2', {'time': '17:45'})).ok, isTrue);
+      expect((await update('fuel/f2', {'time': null})).status, 403);
       expect((await create('expenses/e1', expense())).ok, isTrue);
       expect(
         (await create(
@@ -812,6 +819,19 @@ void main() {
       expect((await create('fuel/f1', fuel(liters: 0))).status, 403);
       expect((await create('fuel/f1', fuel(amount: 0))).status, 403);
       expect((await create('fuel/f1', fuel(odometer: -5))).status, 403);
+      // FUEL §9.1: the refuel time is required, as `HH:MM`.
+      for (final time in [null, '', '24:00', '8:15', '08:60', 815]) {
+        expect(
+          (await create('fuel/f1', fuel(time: time))).status,
+          403,
+          reason: 'time $time',
+        );
+      }
+      expect(
+        (await create('fuel/f1', {...fuel()}..remove('time'))).status,
+        403,
+        reason: 'no time',
+      );
       expect((await create('expenses/e1', expense(amount: 0))).status, 403);
       expect(
         (await create('expenses/e1', expense(category: 'parking'))).status,

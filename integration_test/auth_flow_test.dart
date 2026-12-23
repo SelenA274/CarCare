@@ -2,7 +2,8 @@
 // Emulator (decision D6). No real accounts are created and production data
 // is never touched.
 //
-// Run (see docs/phase1.md). The dashboard reads vehicles after sign-in, so
+// Run (see docs/architecture/account-and-settings.md; history in
+// docs/archive/phase1.md). The dashboard reads vehicles after sign-in, so
 // Firestore is pointed at its emulator too and never at the real database:
 // Run against the ISOLATED emulator instance (separate ports; it is
 // started and stopped by the command, and the manual-testing emulator on

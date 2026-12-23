@@ -2,7 +2,7 @@
 
 Main PRD V1.2: FR-001 – FR-005, FR-032, US-01, US-11, SCR-01, SCR-13. These
 requirements belong to the main PRD and have no separate feature PRD. The
-original record of the sign-in work is [phase1.md](phase1.md) (historical).
+original record of the sign-in work is [archive/phase1.md](../archive/phase1.md) (historical).
 
 ## 1. Requirement status (22/12/2026)
 
@@ -13,7 +13,7 @@ original record of the sign-in work is [phase1.md](phase1.md) (historical).
 | FR-003 Password reset | ✅ | `forgot_password_screen.dart`; the same confirmation for known and unknown emails. Expired links are handled by Firebase's hosted page |
 | FR-004 Profile, display name, sign-out | ✅ | `account_settings_screen.dart`, `account_menu_button.dart` |
 | FR-005 Account deletion | ✅ | `account_deletion.dart`; the device test passed on 22/12/2026 on an Android emulator with local Firebase emulators |
-| FR-039 Home electricity tariff in SCR-13 | ✅ | `home_tariff_dialog.dart`; used by the charging form ([records-maintenance-fuel-expenses.md §4.2](records-maintenance-fuel-expenses.md#42-charging)) |
+| FR-039 Home electricity tariff in SCR-13 | ✅ | `home_tariff_dialog.dart`; used by the charging form ([FUEL §3.2](../features/FUEL-fuel-and-charging.md#32-charging)) |
 
 ## 2. Settings screen (SCR-13)
 
@@ -58,7 +58,7 @@ Step 2 needs the `delete` rule for `users/{uid}`, added to `firestore.rules` on
 | `integration_test/auth_flow_test.dart` | Registration, sign-in and reset on the emulators |
 | `integration_test/vehicles_flow_test.dart` | Includes account deletion end to end; passed on 22/12/2026 on an Android emulator with local Firebase emulators |
 
-Current results: [README.md](README.md#tests).
+Current results: [README.md](../README.md#tests).
 
 ## 5. Known limitations
 

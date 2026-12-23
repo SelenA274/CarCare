@@ -38,7 +38,7 @@ android {
         resValue("string", "app_name", "CarCare")
     }
 
-    // One environment (docs/environments.md): Firebase project
+    // One environment (docs/architecture/environments.md): Firebase project
     // carcare-f449a, configured by android/app/google-services.json.
     // Needed for the launcher name (resValue above).
     buildFeatures {

@@ -3252,11 +3252,11 @@ abstract class AppLocalizations {
   /// **'עריכת טעינה'**
   String get chargingFormEditTitle;
 
-  /// Charging form field
+  /// Refuel and charging form field
   ///
   /// In he, this message translates to:
   /// **'שעה'**
-  String get chargingTimeLabel;
+  String get recordTimeLabel;
 
   /// Charging form field
   ///
@@ -3312,11 +3312,11 @@ abstract class AppLocalizations {
   /// **'בטעינה חינם יש להזין 0'**
   String get chargingAmountHint;
 
-  /// Charging form error
+  /// Refuel and charging form error
   ///
   /// In he, this message translates to:
   /// **'השעה לא יכולה להיות בעתיד'**
-  String get chargingTimeInFuture;
+  String get recordTimeInFuture;
 
   /// Charging form error
   ///

@@ -171,13 +171,7 @@ abstract final class ChargingValidators {
   }) {
     final hundredths = parseEnergy(energy).value!;
     return ChargingDetails(
-      chargedAt: DateTime(
-        chargedAt.year,
-        chargedAt.month,
-        chargedAt.day,
-        chargedAt.hour,
-        chargedAt.minute,
-      ),
+      chargedAt: CalendarDate.toMinute(chargedAt),
       energyKwh: hundredths / 100,
       location: location,
       amountAgorot: tariff == null

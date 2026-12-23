@@ -1,5 +1,5 @@
 {
-  "_about": "Synthetic invoices for F7 (docs/f7-invoice-scanning.md §5.2). Every business, customer, vehicle, address, phone and number is fictional; no real personal or financial data. These are NOT real printed invoices and do not count towards INV-AC-09. 'model' is what a correct reading of the document gives (the AI answer); 'app' is what the review screen must then show (after the app's rules: ILS only, no future dates). null = not on the document / must be left for manual entry. descriptionKeywords: at least one must appear in the description; forbidden: none may appear (no names, phones, company numbers).",
+  "_about": "Synthetic invoices for INV (docs/features/INV-invoice-scanning.md §5.2). Every business, customer, vehicle, address, phone and number is fictional; no real personal or financial data. These are NOT real printed invoices and do not count towards INV-AC-09. 'model' is what a correct reading of the document gives (the AI answer); 'app' is what the review screen must then show (after the app's rules: ILS only, no future dates). null = not on the document / must be left for manual entry. descriptionKeywords: at least one must appear in the description; forbidden: none may appear (no names, phones, company numbers).",
   "fixtures": [
     {
       "id": "G01", "file": "synthetic_service_invoice_2026-12-10.png", "format": "png",

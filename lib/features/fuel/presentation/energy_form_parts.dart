@@ -95,7 +95,10 @@ Future<bool> confirmOdometerDecrease(
   final l10n = AppLocalizations.of(context);
   final odometer = isolated(l10n.formatKm(odometerKm));
   final previousKm = isolated(l10n.formatKm(previous.odometerKm));
-  final date = l10n.formatDate(previous.date);
+  // With the time: the previous record can be on the same day.
+  final date =
+      '${l10n.formatDate(previous.at)} '
+      '${ltr(l10n.formatTime(previous.at.hour, previous.at.minute))}';
   // Vehicles that are only refuelled keep the plain refuel wording.
   final refuelsOnly =
       !isCharge && !previous.isCharge && type.showsFuelConsumption;
@@ -151,7 +154,7 @@ extension ChargingMessages on AppLocalizations {
     ChargingFieldError.dateRequired => recordDateRequired,
     ChargingFieldError.dateInvalid => recordDateInvalid,
     ChargingFieldError.dateInFuture => recordDateInFuture,
-    ChargingFieldError.timeInFuture => chargingTimeInFuture,
+    ChargingFieldError.timeInFuture => recordTimeInFuture,
     ChargingFieldError.energyRequired => chargingEnergyRequired,
     ChargingFieldError.energyInvalid => chargingEnergyInvalid,
     ChargingFieldError.energyTooManyDecimals => recordAmountTooManyDecimals,
