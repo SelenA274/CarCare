@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:car_care/features/account/domain/user_settings_repository.dart';
 import 'package:car_care/features/expenses/domain/expense.dart';
 import 'package:car_care/features/expenses/domain/expense_repository.dart';
+import 'package:car_care/features/fuel/domain/charging_record.dart';
+import 'package:car_care/features/fuel/domain/charging_repository.dart';
 import 'package:car_care/features/fuel/domain/fuel_record.dart';
 import 'package:car_care/features/fuel/domain/fuel_repository.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
@@ -403,6 +406,75 @@ class FakeFuelRepository implements FuelRepository {
     required String vehicleId,
     required String recordId,
   }) => table.delete(ownerId, vehicleId, recordId);
+}
+
+/// In-memory [ChargingRepository].
+class FakeChargingRepository implements ChargingRepository {
+  final FakeRecordTable<ChargingRecord> table = FakeRecordTable('charging');
+  DateTime Function() clock = DateTime.now;
+
+  List<ChargingRecord> records(String ownerId, String vehicleId) =>
+      table.of(ownerId, vehicleId).values.toList();
+
+  void seed(String ownerId, ChargingRecord record) =>
+      table.seed(ownerId, record.vehicleId, record.id, record);
+
+  @override
+  Stream<List<ChargingRecord>> watchRecords(String ownerId, String vehicleId) =>
+      table.watch(ownerId, vehicleId);
+
+  @override
+  String newRecordId(String ownerId, String vehicleId) => table.newId();
+
+  @override
+  Future<void> saveRecord({
+    required String ownerId,
+    required String vehicleId,
+    required String recordId,
+    required bool isNew,
+    required ChargingDetails details,
+  }) => table.save(
+    ownerId,
+    vehicleId,
+    recordId,
+    isNew,
+    (existing) => ChargingRecord(
+      id: recordId,
+      vehicleId: vehicleId,
+      details: details,
+      createdAt: existing?.createdAt ?? clock(),
+    ),
+  );
+
+  @override
+  Future<void> deleteRecord({
+    required String ownerId,
+    required String vehicleId,
+    required String recordId,
+  }) => table.delete(ownerId, vehicleId, recordId);
+}
+
+/// In-memory [UserSettingsRepository].
+class FakeUserSettings implements UserSettingsRepository {
+  FakeUserSettings({this.homeTariff});
+
+  int? homeTariff;
+  DataFailure? fetchFailure;
+  DataFailure? saveFailure;
+  int saveCalls = 0;
+
+  @override
+  Future<int?> fetchHomeTariff(String ownerId) async {
+    if (fetchFailure != null) throw DataException(fetchFailure!);
+    return homeTariff;
+  }
+
+  @override
+  Future<void> saveHomeTariff(String ownerId, int? tariff) async {
+    saveCalls++;
+    if (saveFailure != null) throw DataException(saveFailure!);
+    homeTariff = tariff;
+  }
 }
 
 /// In-memory [ExpenseRepository].

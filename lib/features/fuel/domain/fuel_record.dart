@@ -28,7 +28,8 @@ class FuelDetails {
   /// (FUEL-FR-04/05).
   final bool fullTank;
 
-  /// The user confirmed an odometer lower than the previous refuelling.
+  /// The user confirmed an odometer lower than the previous refuel or
+  /// charge.
   /// Such a refuelling is never used for consumption (FUEL-FR-03).
   final bool odometerDecreaseConfirmed;
 

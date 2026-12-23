@@ -590,12 +590,6 @@ abstract class AppLocalizations {
   /// **'קילומטראז׳ (ק״מ)'**
   String get vehicleOdometerLabel;
 
-  /// Fuel type (optional).
-  ///
-  /// In he, this message translates to:
-  /// **'סוג דלק'**
-  String get vehicleFuelTypeLabel;
-
   /// Insurance expiry date (optional).
   ///
   /// In he, this message translates to:
@@ -626,29 +620,101 @@ abstract class AppLocalizations {
   /// **'{value} ק״מ'**
   String vehicleOdometerValue(String value);
 
-  /// Fuel type.
+  /// Vehicle type, a required choice (GAR-FR-13).
+  ///
+  /// In he, this message translates to:
+  /// **'סוג רכב'**
+  String get vehicleTypeLabel;
+
+  /// Vehicle type.
   ///
   /// In he, this message translates to:
   /// **'בנזין'**
-  String get fuelTypePetrol;
+  String get vehicleTypePetrol;
 
-  /// Fuel type.
+  /// Vehicle type.
   ///
   /// In he, this message translates to:
   /// **'דיזל'**
-  String get fuelTypeDiesel;
+  String get vehicleTypeDiesel;
 
-  /// Fuel type.
+  /// Vehicle type.
   ///
   /// In he, this message translates to:
   /// **'היברידי'**
-  String get fuelTypeHybrid;
+  String get vehicleTypeHybrid;
 
-  /// Fuel type.
+  /// Vehicle type: plug-in hybrid.
+  ///
+  /// In he, this message translates to:
+  /// **'היברידי נטען'**
+  String get vehicleTypePlugInHybrid;
+
+  /// Vehicle type.
   ///
   /// In he, this message translates to:
   /// **'חשמלי'**
-  String get fuelTypeElectric;
+  String get vehicleTypeElectric;
+
+  /// Powertrain of a hybrid or plug-in hybrid, a required choice (GAR-FR-13).
+  ///
+  /// In he, this message translates to:
+  /// **'שילוב הנעה'**
+  String get vehiclePowertrainLabel;
+
+  /// Powertrain.
+  ///
+  /// In he, this message translates to:
+  /// **'חשמל + בנזין'**
+  String get powertrainElectricPetrol;
+
+  /// Powertrain.
+  ///
+  /// In he, this message translates to:
+  /// **'חשמל + דיזל'**
+  String get powertrainElectricDiesel;
+
+  /// Battery capacity in kWh of an electric vehicle (optional).
+  ///
+  /// In he, this message translates to:
+  /// **'קיבולת סוללה (קוט״ש)'**
+  String get vehicleBatteryLabel;
+
+  /// Battery capacity with unit. {value} is already formatted.
+  ///
+  /// In he, this message translates to:
+  /// **'{value} קוט״ש'**
+  String vehicleBatteryValue(String value);
+
+  /// Validation: vehicle type missing (GAR-AC-03).
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור סוג רכב'**
+  String get vehicleTypeRequired;
+
+  /// Validation: powertrain missing (GAR-AC-14).
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור שילוב הנעה'**
+  String get vehiclePowertrainRequired;
+
+  /// Validation: not a number with up to two decimals.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מספר, למשל 60 או 77.4'**
+  String get vehicleBatteryInvalid;
+
+  /// Validation: battery capacity is zero or negative.
+  ///
+  /// In he, this message translates to:
+  /// **'קיבולת הסוללה חייבת להיות גדולה מאפס'**
+  String get vehicleBatteryNotPositive;
+
+  /// Validation: battery capacity above the technical limit.
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין עד 1,000 קוט״ש'**
+  String get vehicleBatteryTooLarge;
 
   /// Validation: make missing (GAR-AC-03).
   ///
@@ -1556,12 +1622,6 @@ abstract class AppLocalizations {
   /// **'למחוק את התדלוק?'**
   String get fuelDeleteTitle;
 
-  /// Dialog
-  ///
-  /// In he, this message translates to:
-  /// **'התדלוק יימחק לצמיתות. הצריכה וסיכום ההוצאות יחושבו מחדש.'**
-  String get fuelDeleteBody;
-
   /// Section
   ///
   /// In he, this message translates to:
@@ -1619,7 +1679,7 @@ abstract class AppLocalizations {
   /// Trend
   ///
   /// In he, this message translates to:
-  /// **'ירידה'**
+  /// **'הרעה'**
   String get fuelTrendWorse;
 
   /// Trend
@@ -1853,7 +1913,7 @@ abstract class AppLocalizations {
   /// Empty month
   ///
   /// In he, this message translates to:
-  /// **'לא נרשמו לרכב הזה הוצאות, תדלוקים או עלויות תחזוקה בחודש הזה.'**
+  /// **'לא נרשמו לרכב הזה הוצאות, תדלוקים, טעינות או עלויות תחזוקה בחודש הזה.'**
   String get expensesNoDataBody;
 
   /// Section
@@ -1925,7 +1985,7 @@ abstract class AppLocalizations {
   /// Note
   ///
   /// In he, this message translates to:
-  /// **'כולל אוטומטית תדלוקים ועלויות תחזוקה.'**
+  /// **'כולל אוטומטית תדלוקים, טעינות ועלויות תחזוקה.'**
   String get expensesIncludesNote;
 
   /// Section
@@ -3099,7 +3159,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteBody.
   ///
   /// In he, this message translates to:
-  /// **'החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.'**
+  /// **'החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, הטעינות, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.'**
   String get accountDeleteBody;
 
   /// No description provided for @accountDeletePasswordLabel.
@@ -3143,6 +3203,492 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'החשבון וכל הנתונים שלו נמחקו.'**
   String get accountDeleted;
+
+  /// Electricity consumption with unit
+  ///
+  /// In he, this message translates to:
+  /// **'{value} קוט״ש/100 ק״מ'**
+  String kwhPer100KmValue(String value);
+
+  /// Energy cost per 100 km
+  ///
+  /// In he, this message translates to:
+  /// **'{value} ל-100 ק״מ'**
+  String costPer100KmValue(String value);
+
+  /// Electricity price with unit
+  ///
+  /// In he, this message translates to:
+  /// **'{value} לקוט״ש'**
+  String tariffValue(String value);
+
+  /// Data failure: a new refuel or charge that the vehicle type does not allow
+  ///
+  /// In he, this message translates to:
+  /// **'הרשומה לא מתאימה לסוג הרכב. ייתכן שסוג הרכב שונה במכשיר אחר.'**
+  String get dataErrorVehicleType;
+
+  /// SCR-08 title for an electric vehicle
+  ///
+  /// In he, this message translates to:
+  /// **'יומן טעינות'**
+  String get chargingLogTitle;
+
+  /// SCR-08 title for a plug-in hybrid
+  ///
+  /// In he, this message translates to:
+  /// **'יומן תדלוקים וטעינות'**
+  String get fuelAndChargingLogTitle;
+
+  /// Add a charge
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת טעינה'**
+  String get chargingAdd;
+
+  /// Charging form title (edit)
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת טעינה'**
+  String get chargingFormEditTitle;
+
+  /// Charging form field
+  ///
+  /// In he, this message translates to:
+  /// **'שעה'**
+  String get chargingTimeLabel;
+
+  /// Charging form field
+  ///
+  /// In he, this message translates to:
+  /// **'אנרגיה שנטענה (קוט״ש)'**
+  String get chargingEnergyLabel;
+
+  /// Charging form field
+  ///
+  /// In he, this message translates to:
+  /// **'מקום הטעינה'**
+  String get chargingLocationLabel;
+
+  /// Charging location
+  ///
+  /// In he, this message translates to:
+  /// **'בית'**
+  String get chargingLocationHome;
+
+  /// Charging location
+  ///
+  /// In he, this message translates to:
+  /// **'עמדה ציבורית'**
+  String get chargingLocationPublic;
+
+  /// Charging location
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get chargingLocationOther;
+
+  /// Charging form field
+  ///
+  /// In he, this message translates to:
+  /// **'קילומטראז׳ בעת הטעינה (ק״מ)'**
+  String get chargingOdometerLabel;
+
+  /// Charging form field
+  ///
+  /// In he, this message translates to:
+  /// **'סוללה לפני הטעינה (%)'**
+  String get chargingBatteryBeforeLabel;
+
+  /// Charging form field
+  ///
+  /// In he, this message translates to:
+  /// **'סוללה אחרי הטעינה (%)'**
+  String get chargingBatteryAfterLabel;
+
+  /// Hint of the amount field
+  ///
+  /// In he, this message translates to:
+  /// **'בטעינה חינם יש להזין 0'**
+  String get chargingAmountHint;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'השעה לא יכולה להיות בעתיד'**
+  String get chargingTimeInFuture;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין את האנרגיה שנטענה'**
+  String get chargingEnergyRequired;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מספר, למשל 40 או 40.5'**
+  String get chargingEnergyInvalid;
+
+  /// Charging form error (FUEL-FR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'האנרגיה חייבת להיות גדולה מאפס'**
+  String get chargingEnergyNotPositive;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין עד 1,000 קוט״ש'**
+  String get chargingEnergyTooLarge;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'יש לבחור את מקום הטעינה'**
+  String get chargingLocationRequired;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין את הסכום ששולם, או 0 לטעינה חינם'**
+  String get chargingAmountRequired;
+
+  /// Charging form error (FUEL-FR-16)
+  ///
+  /// In he, this message translates to:
+  /// **'הסכום לא יכול להיות שלילי'**
+  String get chargingAmountNegative;
+
+  /// Charging form error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין את אחוז הסוללה'**
+  String get chargingBatteryRequired;
+
+  /// Charging form error (FUEL-FR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מספר שלם מ-0 עד 100'**
+  String get chargingBatteryInvalid;
+
+  /// Charging form error (FUEL-FR-13)
+  ///
+  /// In he, this message translates to:
+  /// **'האחוז אחרי הטעינה חייב להיות גבוה מהאחוז לפניה'**
+  String get chargingBatteryNotHigher;
+
+  /// Calculated cost of a home charge
+  ///
+  /// In he, this message translates to:
+  /// **'עלות הטעינה'**
+  String get chargingCostTitle;
+
+  /// No energy entered yet
+  ///
+  /// In he, this message translates to:
+  /// **'העלות תחושב אחרי הזנת האנרגיה.'**
+  String get chargingCostPending;
+
+  /// How the home cost is calculated
+  ///
+  /// In he, this message translates to:
+  /// **'{energy} × {tariff}'**
+  String chargingCostFormula(String energy, String tariff);
+
+  /// Editing a home charge keeps its original tariff (FUEL-AC-21)
+  ///
+  /// In he, this message translates to:
+  /// **'לפי התעריף שנשמר עם הטעינה הזו.'**
+  String get chargingRecordTariffNote;
+
+  /// Home charge without a tariff (FUEL-FR-15)
+  ///
+  /// In he, this message translates to:
+  /// **'לא הוגדר תעריף חשמל ביתי. אפשר להגדיר אותו פעם אחת כדי שעלות הטעינות בבית תחושב, או להזין סכום לטעינה הזו.'**
+  String get chargingNoTariff;
+
+  /// Charging form error (FUEL-FR-15)
+  ///
+  /// In he, this message translates to:
+  /// **'יש להגדיר תעריף או להזין סכום'**
+  String get chargingTariffNeeded;
+
+  /// Screen-reader label
+  ///
+  /// In he, this message translates to:
+  /// **'טוען את תעריף החשמל'**
+  String get chargingTariffLoading;
+
+  /// The tariff could not be read
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את תעריף החשמל הביתי. אפשר לנסות שוב או להזין סכום.'**
+  String get chargingTariffLoadFailed;
+
+  /// Opens the tariff dialog from the charging form
+  ///
+  /// In he, this message translates to:
+  /// **'הגדרת תעריף'**
+  String get chargingSetTariff;
+
+  /// Enter the cost of a home charge by hand
+  ///
+  /// In he, this message translates to:
+  /// **'הזנת סכום'**
+  String get chargingEnterAmount;
+
+  /// Result message
+  ///
+  /// In he, this message translates to:
+  /// **'הטעינה נשמרה'**
+  String get chargingSaved;
+
+  /// Result message
+  ///
+  /// In he, this message translates to:
+  /// **'הטעינה נמחקה'**
+  String get chargingDeleted;
+
+  /// Delete dialog title
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את הטעינה?'**
+  String get chargingDeleteTitle;
+
+  /// Delete dialog of a refuel or charge
+  ///
+  /// In he, this message translates to:
+  /// **'{kind, select, refuel{התדלוק יימחק} other{הטעינה תימחק}} לצמיתות. {effect, select, consumption{הצריכה וסיכום ההוצאות יחושבו מחדש.} cost{העלות ל-100 ק״מ וסיכום ההוצאות יחושבו מחדש.} other{סיכום ההוצאות יחושב מחדש.}}'**
+  String energyDeleteBody(String kind, String effect);
+
+  /// Odometer lower than the previous refuel or charge
+  ///
+  /// In he, this message translates to:
+  /// **'נמוך מהרשומה הקודמת'**
+  String get energyDecreaseTitle;
+
+  /// FUEL-FR-14, FR-19
+  ///
+  /// In he, this message translates to:
+  /// **'הקילומטראז׳ שהוזן ({odometer}) נמוך מזה של {previousKind, select, refuel{התדלוק הקודם} other{הטעינה הקודמת}} ({previous} ב-{date}). אפשר לתקן אותו, או לאשר שהוא נכון. {effect, select, consumption{רשומה שאושרה כך לא תשמש לחישוב הצריכה.} cost{אם הוא יאושר, העלות ל-100 ק״מ תחושב מהרשומה הזו והלאה.} other{}}'**
+  String energyDecreaseBody(
+    String odometer,
+    String previousKind,
+    String previous,
+    String date,
+    String effect,
+  );
+
+  /// List and tab title
+  ///
+  /// In he, this message translates to:
+  /// **'טעינות'**
+  String get chargingHistoryTitle;
+
+  /// Empty state
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין טעינות'**
+  String get chargingEmptyTitle;
+
+  /// Empty state, electric vehicle
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי לרשום כל טעינה כדי לעקוב אחרי צריכת החשמל והעלויות.'**
+  String get chargingEmptyBody;
+
+  /// Empty state, archived vehicle
+  ///
+  /// In he, this message translates to:
+  /// **'לא נרשמו טעינות לרכב הזה.'**
+  String get chargingEmptyArchivedBody;
+
+  /// Empty state, plug-in hybrid
+  ///
+  /// In he, this message translates to:
+  /// **'כדאי לרשום כל תדלוק וכל טעינה כדי לראות את עלות האנרגיה ל-100 ק״מ.'**
+  String get energyEmptyBody;
+
+  /// Battery level before and after a charge
+  ///
+  /// In he, this message translates to:
+  /// **'סוללה מ-{before}% ל-{after}%'**
+  String chargingBatteryRange(String before, String after);
+
+  /// Card title
+  ///
+  /// In he, this message translates to:
+  /// **'צריכת חשמל'**
+  String get electricConsumptionTitle;
+
+  /// FUEL-FR-18
+  ///
+  /// In he, this message translates to:
+  /// **'הצריכה מחושבת בין שתי טעינות עוקבות, לפי אחוזי הסוללה והקילומטראז׳.'**
+  String get electricNotEnoughDataBody;
+
+  /// FUEL-FR-18
+  ///
+  /// In he, this message translates to:
+  /// **'חסרה קיבולת הסוללה'**
+  String get electricNoCapacityTitle;
+
+  /// FUEL-FR-18
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לחשב את צריכת החשמל, יש להוסיף את קיבולת הסוללה לפרטי הרכב.'**
+  String get electricNoCapacityBody;
+
+  /// Opens the vehicle form
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת קיבולת סוללה'**
+  String get electricAddCapacity;
+
+  /// Card title, plug-in hybrid
+  ///
+  /// In he, this message translates to:
+  /// **'עלות אנרגיה'**
+  String get energyCostTitle;
+
+  /// The energy cost is an estimate (FUEL-FR-19)
+  ///
+  /// In he, this message translates to:
+  /// **'הערכה'**
+  String get energyCostEstimate;
+
+  /// FUEL-FR-19
+  ///
+  /// In he, this message translates to:
+  /// **'מחושב מהתדלוקים והטעינות יחד. ברכב פלאג-אין אי אפשר לחשב צריכת דלק וצריכת חשמל בנפרד.'**
+  String get energyCostNote;
+
+  /// FUEL-FR-19
+  ///
+  /// In he, this message translates to:
+  /// **'העלות ל-100 ק״מ מחושבת משני תדלוקים או טעינות לפחות, בקילומטראז׳ שונה.'**
+  String get energyCostNotEnoughBody;
+
+  /// A confirmed lower odometer starts a new range
+  ///
+  /// In he, this message translates to:
+  /// **'חישוב העלות מתחיל כאן: קילומטראז׳ נמוך מהקודם'**
+  String get energyRangeStart;
+
+  /// Expense category
+  ///
+  /// In he, this message translates to:
+  /// **'טעינה'**
+  String get expenseCategoryCharging;
+
+  /// Cost source
+  ///
+  /// In he, this message translates to:
+  /// **'יומן טעינות'**
+  String get expensesSourceCharging;
+
+  /// Avoids double counting (EXP-FR-07)
+  ///
+  /// In he, this message translates to:
+  /// **'טעינות מיומן הטעינות נכללות בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות טעינה שלא נרשמו שם, כדי שלא ייספרו פעמיים.'**
+  String get expenseAutoChargingNote;
+
+  /// Plug-in hybrid: no fuel consumption
+  ///
+  /// In he, this message translates to:
+  /// **'יש לכבות בתדלוק חלקי.'**
+  String get fuelFullTankHintPlugIn;
+
+  /// SCR-13 row and dialog title
+  ///
+  /// In he, this message translates to:
+  /// **'תעריף חשמל ביתי'**
+  String get homeTariffLabel;
+
+  /// SCR-13
+  ///
+  /// In he, this message translates to:
+  /// **'לא הוגדר. משמש לחישוב עלות הטעינה בבית.'**
+  String get homeTariffNotSet;
+
+  /// SCR-13
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את התעריף. אפשר ללחוץ כדי לנסות שוב.'**
+  String get homeTariffLoadFailed;
+
+  /// Tariff dialog field
+  ///
+  /// In he, this message translates to:
+  /// **'מחיר לקוט״ש (₪)'**
+  String get homeTariffFieldLabel;
+
+  /// Tariff dialog (FUEL-AC-21)
+  ///
+  /// In he, this message translates to:
+  /// **'כפי שמופיע בחשבון החשמל. טעינות שכבר נרשמו שומרות על העלות שלהן.'**
+  String get homeTariffHint;
+
+  /// Tariff error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין את המחיר לקוט״ש'**
+  String get homeTariffRequired;
+
+  /// Tariff error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מחיר, למשל 0.64'**
+  String get homeTariffInvalid;
+
+  /// Tariff error
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לכל היותר 4 ספרות אחרי הנקודה'**
+  String get homeTariffTooManyDecimals;
+
+  /// Tariff error
+  ///
+  /// In he, this message translates to:
+  /// **'המחיר חייב להיות גדול מאפס'**
+  String get homeTariffNotPositive;
+
+  /// Tariff error
+  ///
+  /// In he, this message translates to:
+  /// **'יש להזין מחיר של עד 10 ₪'**
+  String get homeTariffTooLarge;
+
+  /// Tariff dialog
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התעריף'**
+  String get homeTariffRemove;
+
+  /// Result message
+  ///
+  /// In he, this message translates to:
+  /// **'התעריף נשמר'**
+  String get homeTariffSaved;
+
+  /// Result message
+  ///
+  /// In he, this message translates to:
+  /// **'התעריף הוסר'**
+  String get homeTariffRemoved;
+
+  /// Tariff dialog failure
+  ///
+  /// In he, this message translates to:
+  /// **'התעריף לא נשמר. {reason}'**
+  String homeTariffSaveFailed(String reason);
+
+  /// The answer also used the electricity totals
+  ///
+  /// In he, this message translates to:
+  /// **'סיכום טעינות'**
+  String get assistantBasisCharging;
 }
 
 class _AppLocalizationsDelegate

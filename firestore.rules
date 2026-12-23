@@ -9,7 +9,7 @@ rules_version = '2';
 // Rules for one path combine with OR, so there is deliberately no broad
 // `{document=**}` allow: it would bypass the field validation below. Each
 // feature adds its own match block for its collection (Maintenance Log,
-// Fuel Log, Expenses, Service Reminders and Invoice Scanning are defined
+// Fuel & Charging Log, Expenses, Service Reminders and Invoice Scanning are defined
 // below).
 //
 // Tested locally against the Firestore Emulator only
@@ -25,16 +25,17 @@ service cloud.firestore {
 
     // ------------------------------------------------------ User account
     // users/{uid} – the account document (User entity, master PRD §11).
-    // Holds only the consent to send invoices to the AI service
-    // (INV-FR-07/08): yes/no and the server date of the answer. The owner
-    // can change the answer; nothing else is stored here yet.
+    // Holds two independent settings of the owner:
+    // * the consent to send invoices to the AI service (INV-FR-07/08):
+    //   yes/no and the server date of the answer;
+    // * the home electricity tariff (FUEL-FR-15, FR-039), optional.
+    // Each can be written without touching the other.
     match /users/{uid} {
       allow read: if signedInAs(uid);
-      allow create, update: if signedInAs(uid)
-        && request.resource.data.keys().hasOnly([
-             'invoiceAiConsent', 'invoiceAiConsentAt'])
-        && request.resource.data.invoiceAiConsent is bool
-        && request.resource.data.invoiceAiConsentAt == request.time;
+      allow create: if signedInAs(uid)
+        && isValidUserRecord(request.resource.data, {});
+      allow update: if signedInAs(uid)
+        && isValidUserRecord(request.resource.data, resource.data);
       // Account deletion (FR-005, AccountDeletionController): the owner
       // removes the account document before the account itself.
       allow delete: if signedInAs(uid);
@@ -128,14 +129,20 @@ service cloud.firestore {
               || !existsAfter(nextServiceReminder(uid, vehicleId, recordId)));
       }
 
-      // --------------------------------------------------------- Fuel Log
+      // ---------------------------------------------- Fuel & Charging Log
       // users/{uid}/vehicles/{vehicleId}/fuel/{recordId} (FUEL §9).
+      //
+      // The vehicle type decides which NEW records are allowed (FUEL-FR-11,
+      // GAR-FR-13). Records created before the type was changed stay
+      // editable and deletable (GAR-AC-15).
       match /fuel/{recordId} {
         allow read: if signedInAs(uid);
         allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
 
         allow create: if signedInAs(uid)
           && vehicleIsActive(uid, vehicleId)
+          && vehicleTypeIn(uid, vehicleId,
+               ['petrol', 'diesel', 'hybrid', 'plugInHybrid'])
           && isNewRecord(request.resource.data, uid, vehicleId)
           && isValidFuel(request.resource.data);
 
@@ -143,6 +150,24 @@ service cloud.firestore {
           && vehicleIsActive(uid, vehicleId)
           && isRecordUpdate(resource.data, request.resource.data)
           && isValidFuel(request.resource.data);
+      }
+
+      // users/{uid}/vehicles/{vehicleId}/charging/{recordId}
+      // (ChargingRecord, FUEL §9).
+      match /charging/{recordId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && canDeleteRecord(uid, vehicleId);
+
+        allow create: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && vehicleTypeIn(uid, vehicleId, ['electric', 'plugInHybrid'])
+          && isNewRecord(request.resource.data, uid, vehicleId)
+          && isValidCharging(request.resource.data);
+
+        allow update: if signedInAs(uid)
+          && vehicleIsActive(uid, vehicleId)
+          && isRecordUpdate(resource.data, request.resource.data)
+          && isValidCharging(request.resource.data);
       }
 
       // --------------------------------------------------------- Expenses
@@ -313,6 +338,10 @@ service cloud.firestore {
         && get(vehiclePath(uid, vehicleId)).data.status == 'active';
     }
 
+    function vehicleTypeIn(uid, vehicleId, types) {
+      return get(vehiclePath(uid, vehicleId)).data.get('fuelType', '') in types;
+    }
+
     function vehicleIsBeingDeleted(uid, vehicleId) {
       return !exists(vehiclePath(uid, vehicleId))
         || get(vehiclePath(uid, vehicleId)).data.status == 'deleted';
@@ -420,6 +449,63 @@ service cloud.firestore {
         && data.odometerDecreaseConfirmed is bool;
     }
 
+    function isValidCharging(data) {
+      return data.keys().hasAll([
+          'ownerId', 'vehicleId', 'date', 'time', 'energyKwh', 'location',
+          'amountAgorot', 'tariffPerKwh', 'odometerKm', 'batteryBefore',
+          'batteryAfter', 'odometerDecreaseConfirmed', 'createdAt',
+          'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'vehicleId', 'date', 'time', 'energyKwh', 'location',
+          'amountAgorot', 'tariffPerKwh', 'odometerKm', 'batteryBefore',
+          'batteryAfter', 'odometerDecreaseConfirmed', 'createdAt',
+          'updatedAt'])
+        && isPastOrTodayDate(data.date)
+        && data.time is string
+        && data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.energyKwh is number
+        && data.energyKwh > 0 && data.energyKwh <= 1000
+        && data.location in ['home', 'publicStation', 'other']
+        // ₪0 is free charging (FUEL-FR-16).
+        && data.amountAgorot is int
+        && data.amountAgorot >= 0 && data.amountAgorot <= 100000000
+        && isEnteredOrTariffCost(data)
+        && data.odometerKm is int
+        && data.odometerKm >= 0 && data.odometerKm <= 2000000
+        && data.batteryBefore is int && data.batteryAfter is int
+        && data.batteryBefore >= 0 && data.batteryAfter <= 100
+        && data.batteryAfter > data.batteryBefore
+        && data.odometerDecreaseConfirmed is bool;
+    }
+
+    // tariffPerKwh is null when the user entered the amount. Otherwise it is
+    // a home charge, and the amount must be energy x tariff (1/10,000 ILS
+    // per kWh), to the agora (FUEL-FR-15).
+    function isEnteredOrTariffCost(data) {
+      return data.tariffPerKwh == null
+        || (data.location == 'home'
+            && isHomeTariff(data.tariffPerKwh)
+            && math.abs(data.amountAgorot
+                 - data.energyKwh * data.tariffPerKwh / 100) <= 1);
+    }
+
+    // Above 0, up to 10 ILS per kWh.
+    function isHomeTariff(value) {
+      return value is int && value >= 1 && value <= 100000;
+    }
+
+    function isValidUserRecord(data, before) {
+      return data.keys().hasOnly([
+          'invoiceAiConsent', 'invoiceAiConsentAt', 'homeTariffPerKwh'])
+        // A changed answer always gets the server's time.
+        && (!data.diff(before).affectedKeys().hasAny([
+              'invoiceAiConsent', 'invoiceAiConsentAt'])
+            || (data.invoiceAiConsent is bool
+                && data.invoiceAiConsentAt == request.time))
+        && (!('homeTariffPerKwh' in data)
+            || isHomeTariff(data.homeTariffPerKwh));
+    }
+
     function isValidExpense(data) {
       return data.keys().hasAll([
           'ownerId', 'vehicleId', 'amountAgorot', 'date', 'category',
@@ -431,7 +517,7 @@ service cloud.firestore {
         && data.amountAgorot > 0 && data.amountAgorot <= 100000000
         && isCalendarDate(data.date)
         && data.category in
-             ['fuel', 'maintenance', 'insurance', 'licensing', 'tires',
+             ['fuel', 'charging', 'maintenance', 'insurance', 'licensing', 'tires',
               'other']
         && isOptionalText(data.get('note', null), 100)
         && data.currency == 'ILS';
@@ -624,26 +710,42 @@ service cloud.firestore {
 
     function isValidVehicle(data, uid, vehicleId) {
       return data.keys().hasAll([
-          'ownerId', 'make', 'model', 'year', 'status',
+          'ownerId', 'make', 'model', 'year', 'fuelType', 'status',
           'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
           'ownerId', 'make', 'model', 'year', 'licensePlate', 'odometerKm',
-          'fuelType', 'insuranceExpiry', 'licenseExpiry', 'imagePath',
-          'status', 'createdAt', 'updatedAt'])
+          'fuelType', 'powertrain', 'batteryCapacityKwh',
+          'insuranceExpiry', 'licenseExpiry', 'imagePath', 'status',
+          'createdAt', 'updatedAt'])
         && data.ownerId == uid
         && isRequiredText(data.make, 50)
         && isRequiredText(data.model, 50)
         && data.year is int && data.year >= 1000 && data.year <= 9999
         && isOptionalText(data.get('licensePlate', null), 20)
         && isOptionalNonNegativeInt(data.get('odometerKm', null))
-        && data.get('fuelType', null) in
-             [null, 'petrol', 'diesel', 'hybrid', 'electric']
+        && isValidVehicleType(data)
         && isOptionalDate(data.get('insuranceExpiry', null))
         && isOptionalDate(data.get('licenseExpiry', null))
         && isOptionalImagePath(data.get('imagePath', null), uid, vehicleId)
         && data.status in ['active', 'archived', 'deleted']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // The vehicle type (stored as fuelType) is mandatory. Both hybrid types
+    // need a powertrain, and only an electric vehicle may have a battery
+    // capacity in kWh (GAR-FR-01/13). 1,000 kWh is a technical limit.
+    function isValidVehicleType(data) {
+      let powertrain = data.get('powertrain', null);
+      let battery = data.get('batteryCapacityKwh', null);
+      return data.fuelType in
+             ['petrol', 'diesel', 'hybrid', 'plugInHybrid', 'electric']
+        && (data.fuelType in ['hybrid', 'plugInHybrid']
+              ? powertrain in ['electricPetrol', 'electricDiesel']
+              : powertrain == null)
+        && (battery == null
+            || (data.fuelType == 'electric' && battery is number
+                && battery > 0 && battery <= 1000));
     }
 
     function isAllowedVehicleChange(before, after) {

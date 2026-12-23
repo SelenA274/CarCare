@@ -62,6 +62,7 @@ class AiCarAssistant implements CarAssistant {
 You are the CarCare assistant. You answer car questions for a vehicle owner in Israel (currency ILS).
 $_rules
 - When vehicle data is provided, base the answer on it and mention which records you used. When no maintenance records are provided, say that the answer is general.
+- For electricity use or consumption, quote the values in "electricity" exactly as given, in kWh or kWh/100 km. Call "estimatedFuelAndElectricityCostPer100KmILS" an estimate that covers fuel and electricity together. If the figure asked for is not there, say that it is not available instead of calculating it.
 - Keep answers short: at most about 150 words, plain text without markdown.
 - ${_questionLanguage(languageCode)}''';
 
@@ -115,7 +116,8 @@ $_rules
         : history;
     final context = vehicle == null
         ? 'No vehicle was chosen: answer generally.'
-        : 'Vehicle data (JSON): ${vehicle.toJson(today: _clock())}';
+        : 'Vehicle data (JSON): '
+              '${vehicle.toJson(today: _clock(), withElectricity: true)}';
     final text = await _generate(
       AiRequest(
         purpose: AiPurpose.assistant,

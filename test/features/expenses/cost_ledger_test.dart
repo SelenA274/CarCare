@@ -5,6 +5,7 @@
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
 import 'package:car_care/features/expenses/domain/cost_ledger.dart';
 import 'package:car_care/features/expenses/domain/expense.dart';
+import 'package:car_care/features/fuel/domain/charging_record.dart';
 import 'package:car_care/features/fuel/domain/fuel_record.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
 import 'package:car_care/shared/formatting/calendar_date.dart';
@@ -82,9 +83,10 @@ void main() {
       );
     });
 
-    test('exactly the six categories of the PRD', () {
+    test('exactly the seven categories of the PRD', () {
       expect(ExpenseCategory.values.map((c) => c.name), [
         'fuel',
+        'charging',
         'maintenance',
         'insurance',
         'licensing',
@@ -117,6 +119,7 @@ void main() {
           expense('e1', nov, 100000), // same record delivered twice
         ],
         fuel: [fuel('f1', nov, 28000)],
+        charging: const [],
         maintenance: [
           service('m1', nov, 45000),
           service('m2', nov, null), // no cost: not an expense
@@ -137,10 +140,46 @@ void main() {
       expect(s.byCategory.keys, ExpenseCategory.values);
     });
 
+    test('EXP-AC-11, FUEL-AC-20: a charge is counted once, under Charging; '
+        'free charging keeps the month from being empty', () {
+      ChargingRecord charge(String id, int amount) => ChargingRecord(
+        id: id,
+        vehicleId: 'v1',
+        details: ChargingDetails(
+          chargedAt: DateTime(2026, 11, 30, 23, 59),
+          energyKwh: 40,
+          location: ChargingLocation.home,
+          amountAgorot: amount,
+          odometerKm: 1000,
+          batteryBefore: 20,
+          batteryAfter: 80,
+        ),
+      );
+      CostLedger ledger(List<ChargingRecord> charges) => CostLedger.of(
+        expenses: const [],
+        fuel: const [],
+        charging: charges,
+        maintenance: const [],
+      );
+      // The same record delivered twice.
+      final s = ledger([charge('c1', 2561), charge('c1', 2561)])
+          .month(2026, 11);
+      expect(s.entryCount, 1);
+      expect(s.totalAgorot, 2561);
+      expect(s.byCategory[ExpenseCategory.charging], 2561);
+      expect(s.byCategory[ExpenseCategory.fuel], 0);
+
+      final free = ledger([charge('c1', 0)]);
+      expect(free.month(2026, 11).isEmpty, isFalse);
+      expect(free.month(2026, 11).totalAgorot, 0);
+      expect(free.month(2026, 12).isEmpty, isTrue);
+    });
+
     test('an id shared across sources is not merged', () {
       final ledger = CostLedger.of(
         expenses: [expense('x', nov, 1)],
         fuel: [fuel('x', nov, 2)],
+        charging: const [],
         maintenance: [service('x', nov, 3)],
       );
       expect(ledger.month(2026, 11).totalAgorot, 6);
@@ -150,6 +189,7 @@ void main() {
       final ledger = CostLedger.of(
         expenses: [expense('e1', nov, 100), expense('e2', dec, 200)],
         fuel: const [],
+        charging: const [],
         maintenance: const [],
       );
       expect(ledger.month(2026, 11).totalAgorot, 100);
@@ -166,6 +206,7 @@ void main() {
           expense('e3', DateTime(2026, 12, 1), 3),
         ],
         fuel: const [],
+        charging: const [],
         maintenance: const [],
       );
       expect(ledger.entries.map((e) => e.recordId), ['e3', 'e2', 'e1']);

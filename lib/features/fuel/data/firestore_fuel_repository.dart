@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../shared/data/vehicle_record_store.dart';
 import '../../../shared/formatting/calendar_date.dart';
+import '../../vehicles/data/vehicle_firestore_mapper.dart';
+import '../../vehicles/domain/vehicle.dart';
 import '../domain/fuel_record.dart';
 import '../domain/fuel_repository.dart';
 
@@ -63,6 +65,12 @@ class FirestoreFuelRepository implements FuelRepository {
 
   final VehicleRecordStore _store;
 
+  static bool _canRefuel(Map<String, dynamic> vehicle) =>
+      VehicleType.values
+          .asNameMap()[vehicle[VehicleFields.fuelType]]
+          ?.canRefuel ??
+      false;
+
   @override
   Stream<List<FuelRecord>> watchRecords(String ownerId, String vehicleId) =>
       _store.watch(ownerId, vehicleId, FuelMapper.fromMap);
@@ -84,6 +92,7 @@ class FirestoreFuelRepository implements FuelRepository {
     recordId: recordId,
     isNew: isNew,
     fields: FuelMapper.toMap(details),
+    canCreateFor: _canRefuel,
   );
 
   @override

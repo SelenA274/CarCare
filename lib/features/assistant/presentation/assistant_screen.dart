@@ -543,7 +543,10 @@ class _ReplyCard extends StatelessWidget {
     final text = l10n.assistantBasisVehicle(
       basis.vehicleName!,
       l10n.assistantMaintenanceCount(basis.maintenanceCount),
-      l10n.assistantCostCount(basis.costCount),
+      [
+        l10n.assistantCostCount(basis.costCount),
+        if (basis.usesElectricity) l10n.assistantBasisCharging,
+      ].join(' · '),
     );
     final period = basis.period;
     if (period == null) return text;

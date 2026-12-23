@@ -5,9 +5,11 @@
 import 'package:car_care/app/appearance/theme_preference.dart';
 import 'package:car_care/features/auth/domain/auth_repository.dart';
 import 'package:car_care/features/expenses/domain/expense.dart';
+import 'package:car_care/features/fuel/domain/charging_record.dart';
 import 'package:car_care/features/fuel/domain/fuel_record.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
 import 'package:car_care/shared/formatting/calendar_date.dart';
+import 'package:car_care/features/vehicles/domain/vehicle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +20,14 @@ import '../helpers/pump_app.dart';
 
 enum _Screen {
   dashboard,
+  electricDashboard,
+  electricFuelLog,
+  plugInFuelLog,
+  plugInDashboard,
+  plugInChargingTab,
+  chargingForm,
+  chargingFormNoTariff,
+  tariffDialog,
   maintenanceHistory,
   maintenanceForm,
   maintenanceDetails,
@@ -43,6 +53,21 @@ Future<void> _open(
         id: 'v1',
         make: 'Mercedes-Benz',
         model: 'GLE 350 de 4MATIC Coupé',
+        vehicleType: switch (screen) {
+          _Screen.electricDashboard ||
+          _Screen.electricFuelLog ||
+          _Screen.chargingForm ||
+          _Screen.chargingFormNoTariff ||
+          _Screen.tariffDialog => VehicleType.electric,
+          _Screen.plugInFuelLog ||
+          _Screen.plugInDashboard ||
+          _Screen.plugInChargingTab => VehicleType.plugInHybrid,
+          _ => VehicleType.petrol,
+        },
+        powertrain: screen.name.startsWith('plugIn')
+            ? Powertrain.electricDiesel
+            : null,
+        batteryCapacityKwh: screen == _Screen.electricFuelLog ? 999.9 : null,
         createdAt: DateTime(2025),
       ),
     ],
@@ -84,6 +109,29 @@ Future<void> _open(
       ),
     );
   }
+  final charging = FakeChargingRepository();
+  if (screen != _Screen.dashboard && screen != _Screen.fuelLog) {
+    for (final (i, odo) in [(1, 1002000), (2, 1002400), (3, 1002900)]) {
+      charging.seed(
+        'u1',
+        ChargingRecord(
+          id: 'c$i',
+          vehicleId: 'v1',
+          details: ChargingDetails(
+            chargedAt: today.subtract(Duration(days: 5 - i)),
+            energyKwh: 999.99,
+            location: ChargingLocation.values[i - 1],
+            amountAgorot: 99999999,
+            odometerKm: odo,
+            batteryBefore: i,
+            batteryAfter: 100,
+            odometerDecreaseConfirmed:
+                i == 1 && screen == _Screen.plugInChargingTab,
+          ),
+        ),
+      );
+    }
+  }
   final expenses = FakeExpenseRepository();
   for (final c in ExpenseCategory.values) {
     expenses.seed(
@@ -109,6 +157,10 @@ Future<void> _open(
       vehicles: vehicles,
       maintenance: maintenance,
       fuel: fuel,
+      charging: charging,
+      settings: FakeUserSettings(
+        homeTariff: screen == _Screen.chargingForm ? 6402 : null,
+      ),
       expenses: expenses,
     ),
     locale: locale,
@@ -126,8 +178,13 @@ Future<void> _open(
   }
 
   switch (screen) {
-    case _Screen.dashboard:
+    case _Screen.dashboard ||
+        _Screen.electricDashboard ||
+        _Screen.plugInDashboard:
       break;
+    case _Screen.electricFuelLog:
+      await tap('dashboard.vehicleDetails');
+      await tap('vehicleDetails.fuel');
     case _Screen.maintenanceHistory:
       await tap('dashboard.openMaintenance');
     case _Screen.maintenanceForm:
@@ -135,8 +192,29 @@ Future<void> _open(
     case _Screen.maintenanceDetails:
       await tap('dashboard.openMaintenance');
       await tap('maintenance.record.m1');
-    case _Screen.fuelLog:
+    case _Screen.fuelLog || _Screen.plugInFuelLog:
       await tap('dashboard.openFuelLog');
+    case _Screen.plugInChargingTab:
+      await tap('dashboard.openFuelLog');
+      await tap('fuel.tab.charging');
+    case _Screen.chargingForm ||
+        _Screen.chargingFormNoTariff ||
+        _Screen.tariffDialog:
+      await tap('dashboard.addCharging');
+      await tester.enterText(
+        find.byKey(const Key('chargingForm.energy')),
+        '999.99',
+      );
+      await tap('chargingForm.location');
+      final l10n = await l10nFor(locale);
+      await tester.tap(find.text(l10n.chargingLocationHome).last);
+      await tester.pumpAndSettle();
+      // Every error message shown too.
+      await tap('chargingForm.save');
+      if (screen == _Screen.tariffDialog) {
+        await tap('chargingForm.setTariff');
+        await tap('homeTariff.save');
+      }
     case _Screen.fuelForm:
       await tap('dashboard.addFuel');
     case _Screen.expenses:
@@ -185,6 +263,12 @@ void main() {
   group('accessibility guidelines', () {
     for (final screen in [
       _Screen.dashboard,
+      _Screen.electricDashboard,
+      _Screen.electricFuelLog,
+      _Screen.plugInDashboard,
+      _Screen.plugInChargingTab,
+      _Screen.chargingForm,
+      _Screen.chargingFormNoTariff,
       _Screen.maintenanceHistory,
       _Screen.fuelLog,
       _Screen.expenses,

@@ -19,6 +19,7 @@ Vehicle _vehicle(
     make: 'Toyota',
     model: 'Corolla',
     year: 2020,
+    vehicleType: VehicleType.petrol,
     insuranceExpiry: insurance,
     licenseExpiry: license,
   ),

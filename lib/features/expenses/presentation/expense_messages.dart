@@ -8,6 +8,7 @@ import '../domain/expense.dart';
 extension ExpenseMessages on AppLocalizations {
   String expenseCategoryName(ExpenseCategory category) => switch (category) {
     ExpenseCategory.fuel => expenseCategoryFuel,
+    ExpenseCategory.charging => expenseCategoryCharging,
     ExpenseCategory.maintenance => expenseCategoryMaintenance,
     ExpenseCategory.insurance => expenseCategoryInsurance,
     ExpenseCategory.licensing => expenseCategoryLicensing,
@@ -18,6 +19,7 @@ extension ExpenseMessages on AppLocalizations {
   String costSourceLabel(CostSource source) => switch (source) {
     CostSource.expense => expensesSourceManual,
     CostSource.fuel => expensesSourceFuel,
+    CostSource.charging => expensesSourceCharging,
     CostSource.maintenance => expensesSourceMaintenance,
   };
 
@@ -39,6 +41,7 @@ extension ExpenseMessages on AppLocalizations {
 
 IconData expenseCategoryIcon(ExpenseCategory category) => switch (category) {
   ExpenseCategory.fuel => Icons.local_gas_station_outlined,
+  ExpenseCategory.charging => Icons.ev_station_outlined,
   ExpenseCategory.maintenance => Icons.build_circle_outlined,
   ExpenseCategory.insurance => Icons.verified_user_outlined,
   ExpenseCategory.licensing => Icons.badge_outlined,

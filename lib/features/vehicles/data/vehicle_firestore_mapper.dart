@@ -13,7 +13,11 @@ abstract final class VehicleFields {
   static const year = 'year';
   static const licensePlate = 'licensePlate';
   static const odometerKm = 'odometerKm';
+
+  /// The vehicle type (PRD v1.1); the stored name is kept from v1.0.
   static const fuelType = 'fuelType';
+  static const powertrain = 'powertrain';
+  static const batteryCapacityKwh = 'batteryCapacityKwh';
   static const insuranceExpiry = 'insuranceExpiry';
   static const licenseExpiry = 'licenseExpiry';
   static const imagePath = 'imagePath';
@@ -38,12 +42,16 @@ abstract final class VehicleFirestoreMapper {
     VehicleFields.year: details.year,
     VehicleFields.licensePlate: details.licensePlate,
     VehicleFields.odometerKm: details.odometerKm,
-    VehicleFields.fuelType: details.fuelType?.name,
+    VehicleFields.fuelType: details.vehicleType.name,
+    VehicleFields.powertrain: details.powertrain?.name,
+    VehicleFields.batteryCapacityKwh: details.batteryCapacityKwh,
     VehicleFields.insuranceExpiry: formatDate(details.insuranceExpiry),
     VehicleFields.licenseExpiry: formatDate(details.licenseExpiry),
     VehicleFields.imagePath: imagePath,
   };
 
+  /// Throws a [FormatException] without a valid vehicle type. The rules
+  /// never store such a vehicle, and a guessed type would show wrong data.
   static Vehicle fromDocument(String id, Map<String, dynamic> data) => Vehicle(
     id: id,
     ownerId: data[VehicleFields.ownerId] as String? ?? '',
@@ -53,10 +61,18 @@ abstract final class VehicleFirestoreMapper {
       year: (data[VehicleFields.year] as num?)?.toInt() ?? 0,
       licensePlate: data[VehicleFields.licensePlate] as String?,
       odometerKm: (data[VehicleFields.odometerKm] as num?)?.toInt(),
-      fuelType: _enumByName(
-        FuelType.values,
-        data[VehicleFields.fuelType] as String?,
+      vehicleType:
+          _enumByName(
+            VehicleType.values,
+            data[VehicleFields.fuelType] as String?,
+          ) ??
+          (throw const FormatException('Vehicle without a valid type')),
+      powertrain: _enumByName(
+        Powertrain.values,
+        data[VehicleFields.powertrain] as String?,
       ),
+      batteryCapacityKwh: (data[VehicleFields.batteryCapacityKwh] as num?)
+          ?.toDouble(),
       insuranceExpiry: parseDate(
         data[VehicleFields.insuranceExpiry] as String?,
       ),

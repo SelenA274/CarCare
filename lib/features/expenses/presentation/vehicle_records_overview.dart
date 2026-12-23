@@ -7,6 +7,7 @@ import '../../../shared/presentation/record_formats.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/record_widgets.dart';
+import '../../fuel/presentation/energy_form_parts.dart';
 import '../../fuel/presentation/fuel_log_screen.dart';
 import '../../invoices/presentation/invoice_scan_screen.dart';
 import '../../maintenance/presentation/maintenance_flows.dart';
@@ -20,9 +21,10 @@ import 'expense_form_screen.dart';
 import 'expenses_screen.dart';
 
 /// Dashboard (SCR-02) sections for the selected vehicle: quick actions
-/// (refuel, expense, maintenance – one tap each, FUEL-FR-08, EXP-FR-08,
-/// MNT-NFR-06), this month's expenses (EXP-FR-09) and the latest fuel
-/// consumption, with links to the full screens.
+/// (refuel and/or charge, expense, maintenance – one tap each, FUEL-FR-08,
+/// EXP-FR-08, MNT-NFR-06), this month's expenses (EXP-FR-09) and the latest
+/// consumption or energy cost, with links to the full screens. The vehicle
+/// type decides which of them are shown (GAR-FR-13, FUEL-FR-11).
 class DashboardRecordsSection extends StatefulWidget {
   const DashboardRecordsSection({
     super.key,
@@ -68,11 +70,52 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
 
   void _push(Route<void> route) => Navigator.of(context).push(route);
 
+  /// km/L, kWh/100 km or the estimated ₪/100 km, by vehicle type
+  /// (FR-018, FR-040, FR-041), or why there is no value yet.
+  Widget _energyCard(AppLocalizations l10n, Vehicle vehicle) {
+    final type = vehicle.details.vehicleType;
+    if (type.showsEnergyCost) {
+      final cost = _records.energyCost;
+      return _EnergyCard(
+        key: const Key('dashboard.energyCost'),
+        title: '${l10n.energyCostTitle} · ${l10n.energyCostEstimate}',
+        valueKey: const Key('dashboard.energyCostValue'),
+        value: cost == null
+            ? l10n.fuelNotEnoughData
+            : l10n.formatCostPer100Km(cost.agorotPer100Km),
+      );
+    }
+    if (type.showsElectricConsumption) {
+      final capacity = vehicle.details.batteryCapacityKwh;
+      final latest = _records.electricConsumption(capacity).latest;
+      return _EnergyCard(
+        key: const Key('dashboard.electric'),
+        title: l10n.electricConsumptionTitle,
+        valueKey: const Key('dashboard.electricValue'),
+        value: latest != null
+            ? isolated(l10n.formatKwhPer100Km(latest.kwhPer100Km))
+            : capacity == null
+            ? l10n.electricNoCapacityTitle
+            : l10n.fuelNotEnoughData,
+      );
+    }
+    final latest = _records.consumption.latest;
+    return _EnergyCard(
+      key: const Key('dashboard.fuel'),
+      title: l10n.fuelConsumptionTitle,
+      valueKey: const Key('dashboard.fuelValue'),
+      value: latest == null
+          ? l10n.fuelNotEnoughData
+          : isolated(l10n.formatKmPerLiter(latest.kmPerLiter)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final v = widget.vehicle;
+    final type = v.details.vehicleType;
     final ownerId = widget.garage.ownerId;
     final today = CalendarDate.today(widget.now);
     return Column(
@@ -87,10 +130,10 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickAction(
+        _QuickActions(
+          actions: [
+            if (type.canRefuel)
+              _QuickAction(
                 key: const Key('dashboard.addFuel'),
                 icon: Icons.local_gas_station_outlined,
                 label: l10n.fuelAdd,
@@ -101,33 +144,38 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
                   vehicle: v,
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _QuickAction(
-                key: const Key('dashboard.addExpense'),
-                icon: Icons.receipt_long_outlined,
-                label: l10n.expenseAdd,
-                onTap: () => openExpenseForm(
-                  context,
-                  garage: widget.garage,
-                  services: widget.services,
-                  vehicleId: v.id,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _QuickAction(
-                key: const Key('dashboard.addMaintenance'),
-                icon: Icons.build_circle_outlined,
-                label: l10n.dashboardAddMaintenance,
-                onTap: () => openMaintenanceForm(
+            if (type.canCharge)
+              _QuickAction(
+                key: const Key('dashboard.addCharging'),
+                icon: Icons.ev_station_outlined,
+                label: l10n.chargingAdd,
+                onTap: () => openChargingForm(
                   context,
                   services: widget.services,
                   ownerId: ownerId,
                   vehicle: v,
                 ),
+              ),
+            _QuickAction(
+              key: const Key('dashboard.addExpense'),
+              icon: Icons.receipt_long_outlined,
+              label: l10n.expenseAdd,
+              onTap: () => openExpenseForm(
+                context,
+                garage: widget.garage,
+                services: widget.services,
+                vehicleId: v.id,
+              ),
+            ),
+            _QuickAction(
+              key: const Key('dashboard.addMaintenance'),
+              icon: Icons.build_circle_outlined,
+              label: l10n.dashboardAddMaintenance,
+              onTap: () => openMaintenanceForm(
+                context,
+                services: widget.services,
+                ownerId: ownerId,
+                vehicle: v,
               ),
             ),
           ],
@@ -159,7 +207,6 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
               );
             }
             final summary = _records.ledger.month(today.year, today.month);
-            final latest = _records.consumption.latest;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -185,48 +232,12 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                AppCard(
-                  key: const Key('dashboard.fuel'),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: MergeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.speed,
-                              size: 20,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                l10n.fuelConsumptionTitle,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          latest == null
-                              ? l10n.fuelNotEnoughData
-                              : ltr(l10n.formatKmPerLiter(latest.kmPerLiter)),
-                          key: const Key('dashboard.fuelValue'),
-                          style: theme.textTheme.titleLarge,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _energyCard(l10n, v),
                 const SizedBox(height: AppSpacing.sm),
                 AppSecondaryButton(
                   key: const Key('dashboard.openFuelLog'),
-                  label: l10n.fuelLogTitle,
-                  icon: Icons.local_gas_station_outlined,
+                  label: energyLogTitle(l10n, type),
+                  icon: energyLogIcon(type),
                   onPressed: () => _push(
                     FuelLogScreen.route(
                       garage: widget.garage,
@@ -253,6 +264,80 @@ class _DashboardRecordsSectionState extends State<DashboardRecordsSection> {
           },
         ),
       ],
+    );
+  }
+}
+
+/// The quick actions in one row, or in two rows of two when a plug-in
+/// hybrid has four, so the labels stay readable on small screens.
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.actions});
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final perRow = actions.length > 3 ? 2 : actions.length;
+    return Column(
+      children: [
+        for (var start = 0; start < actions.length; start += perRow) ...[
+          if (start > 0) const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              for (var i = start; i < start + perRow; i++) ...[
+                if (i > start) const SizedBox(width: AppSpacing.sm),
+                Expanded(child: actions[i]),
+              ],
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The latest consumption or energy cost, read as one item by screen
+/// readers.
+class _EnergyCard extends StatelessWidget {
+  const _EnergyCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.valueKey,
+  });
+
+  final String title;
+  final String value;
+  final Key valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.speed, size: 20, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(value, key: valueKey, style: theme.textTheme.titleLarge),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -370,8 +455,8 @@ class VehicleRecordsLinks extends StatelessWidget {
             ),
           tile(
             const Key('vehicleDetails.fuel'),
-            Icons.local_gas_station_outlined,
-            l10n.fuelLogTitle,
+            energyLogIcon(vehicle.details.vehicleType),
+            energyLogTitle(l10n, vehicle.details.vehicleType),
             () => push(
               FuelLogScreen.route(
                 garage: garage,

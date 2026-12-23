@@ -18,9 +18,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:car_care/features/account/data/firestore_user_settings_repository.dart';
 import 'package:car_care/features/reminders/data/firestore_reminder_repository.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
+import 'package:car_care/features/fuel/data/firestore_charging_repository.dart';
 import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
 import 'package:car_care/features/maintenance/data/firestore_maintenance_repository.dart';
 import 'package:car_care/shared/files/file_opener.dart';
@@ -120,6 +122,8 @@ void main() {
           maintenance: FirestoreMaintenanceRepository(fileStore: null),
           reminders: FirestoreReminderRepository(),
           fuel: FirestoreFuelRepository(),
+          charging: FirestoreChargingRepository(),
+          settings: FirestoreUserSettingsRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),
         ),

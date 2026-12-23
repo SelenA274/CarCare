@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -7,15 +6,16 @@ import '../../../shared/application/action_runner.dart';
 import '../../../shared/formatting/calendar_date.dart';
 import '../../../shared/formatting/decimal_input.dart';
 import '../../../shared/presentation/data_messages.dart';
-import '../../../shared/presentation/record_formats.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/message_banner.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../../shared/widgets/result_snack_bar.dart';
 import '../../vehicles/application/garage_services.dart';
+import '../../vehicles/domain/vehicle.dart';
 import '../application/fuel_form_controller.dart';
 import '../domain/fuel_record.dart';
 import '../domain/fuel_validators.dart';
+import 'energy_form_parts.dart';
 
 /// SCR-08 refuelling form (FUEL-FR-01 … 03): liters, amount paid, odometer
 /// and "Full tank" (on by default). Edit mode also offers delete.
@@ -27,15 +27,13 @@ class FuelFormScreen extends StatefulWidget {
     super.key,
     required this.services,
     required this.ownerId,
-    required this.vehicleId,
-    required this.vehicleName,
+    required this.vehicle,
     this.record,
   });
 
   final GarageServices services;
   final String ownerId;
-  final String vehicleId;
-  final String vehicleName;
+  final Vehicle vehicle;
   final FuelRecord? record;
 
   /// Completes with `true` after a save, `false` after a deletion, `null`
@@ -43,15 +41,13 @@ class FuelFormScreen extends StatefulWidget {
   static Route<bool> route({
     required GarageServices services,
     required String ownerId,
-    required String vehicleId,
-    required String vehicleName,
+    required Vehicle vehicle,
     FuelRecord? record,
   }) => MaterialPageRoute<bool>(
     builder: (_) => FuelFormScreen(
       services: services,
       ownerId: ownerId,
-      vehicleId: vehicleId,
-      vehicleName: vehicleName,
+      vehicle: vehicle,
       record: record,
     ),
   );
@@ -64,8 +60,9 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final FuelFormController _controller = FuelFormController(
     repository: widget.services.fuel,
+    charging: widget.services.charging,
     ownerId: widget.ownerId,
-    vehicleId: widget.vehicleId,
+    vehicleId: widget.vehicle.id,
     existing: widget.record,
   );
   final ActionRunner _deleting = ActionRunner();
@@ -95,6 +92,8 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
     super.dispose();
   }
 
+  VehicleType get _type => widget.vehicle.details.vehicleType;
+
   bool get _busy => _controller.isSaving || _deleting.isBusy;
 
   Future<void> _save() async {
@@ -111,48 +110,17 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
     var outcome = await _controller.save(details);
     if (outcome is FuelNeedsDecreaseConfirmation) {
       if (!mounted) return;
-      final confirmed = await _confirmDecrease(details, outcome.previous);
+      final confirmed = await confirmOdometerDecrease(
+        context,
+        odometerKm: details.odometerKm,
+        previous: outcome.previous,
+        type: _type,
+        isCharge: false,
+      );
       if (!confirmed || !mounted) return;
       outcome = await _controller.save(details, confirmDecrease: true);
     }
     if (outcome is FuelSaved && mounted) Navigator.of(context).pop(true);
-  }
-
-  Future<bool> _confirmDecrease(
-    FuelDetails details,
-    FuelRecord previous,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const Key('fuel.decreaseDialog'),
-        icon: const Icon(Icons.warning_amber_rounded),
-        title: Text(l10n.fuelDecreaseTitle),
-        content: SingleChildScrollView(
-          child: Text(
-            l10n.fuelDecreaseBody(
-              ltr(l10n.formatKm(details.odometerKm)),
-              ltr(l10n.formatKm(previous.odometerKm)),
-              l10n.formatDate(previous.date),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('fuel.decreaseCorrect'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.fuelDecreaseCorrect),
-          ),
-          FilledButton(
-            key: const Key('fuel.decreaseConfirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.fuelDecreaseConfirm),
-          ),
-        ],
-      ),
-    );
-    return result ?? false;
   }
 
   Future<void> _delete() async {
@@ -162,14 +130,17 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
       context,
       key: const Key('fuel.deleteDialog'),
       title: l10n.fuelDeleteTitle,
-      body: l10n.fuelDeleteBody,
+      body: l10n.energyDeleteBody(
+        'refuel',
+        energyEffect(_type, isCharge: false),
+      ),
       confirmLabel: l10n.recordDeleteConfirm,
     );
     if (!confirmed || !mounted) return;
     final deleted = await _deleting.run(
       () => widget.services.fuel.deleteRecord(
         ownerId: widget.ownerId,
-        vehicleId: widget.vehicleId,
+        vehicleId: widget.vehicle.id,
         recordId: widget.record!.id,
       ),
     );
@@ -224,7 +195,7 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.vehicleName, style: theme.textTheme.titleMedium),
+        Text(widget.vehicle.displayName, style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.recordFormRequiredNote,
@@ -242,16 +213,16 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
           validator: (v) => error(FuelValidators.date(v)),
           onChanged: (d) => setState(() => _date = d),
         ),
-        _field(
-          key: const Key('fuelForm.liters'),
+        EnergyNumberField(
+          fieldKey: const Key('fuelForm.liters'),
           controller: _liters,
           label: '${l10n.fuelLitersLabel} *',
           decimal: true,
           enabled: !busy,
           validator: (v) => error(FuelValidators.liters(v)),
         ),
-        _field(
-          key: const Key('fuelForm.amount'),
+        EnergyNumberField(
+          fieldKey: const Key('fuelForm.amount'),
           controller: _amount,
           label: '${l10n.fuelAmountLabel} *',
           decimal: true,
@@ -259,11 +230,10 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
           enabled: !busy,
           validator: (v) => error(FuelValidators.amount(v)),
         ),
-        _field(
-          key: const Key('fuelForm.odometer'),
+        EnergyNumberField(
+          fieldKey: const Key('fuelForm.odometer'),
           controller: _odometer,
           label: '${l10n.fuelOdometerLabel} *',
-          decimal: false,
           enabled: !busy,
           validator: (v) => error(FuelValidators.odometer(v)),
         ),
@@ -273,7 +243,11 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
           value: _fullTank,
           onChanged: busy ? null : (v) => setState(() => _fullTank = v),
           title: Text(l10n.fuelFullTankLabel),
-          subtitle: Text(l10n.fuelFullTankHint),
+          subtitle: Text(
+            _type.showsFuelConsumption
+                ? l10n.fuelFullTankHint
+                : l10n.fuelFullTankHintPlugIn,
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         if (failure != null) ...[
@@ -324,39 +298,6 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
       ],
     );
   }
-
-  Widget _field({
-    required Key key,
-    required TextEditingController controller,
-    required String label,
-    required bool decimal,
-    required bool enabled,
-    required FormFieldValidator<String> validator,
-    String? prefix,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-    child: TextFormField(
-      key: key,
-      controller: controller,
-      enabled: enabled,
-      textDirection: TextDirection.ltr,
-      keyboardType: decimal
-          ? const TextInputType.numberWithOptions(decimal: true)
-          : TextInputType.number,
-      textInputAction: TextInputAction.next,
-      inputFormatters: [
-        decimal
-            ? FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]'))
-            : FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(
-          decimal ? 12 : FuelValidators.odometerMaxLength,
-        ),
-      ],
-      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-      validator: validator,
-      decoration: InputDecoration(labelText: label, prefixText: prefix),
-    ),
-  );
 }
 
 /// Localized field errors of the refuelling form.

@@ -13,7 +13,16 @@ import '../../helpers/fake_files.dart';
 import '../../helpers/fake_vehicle_repository.dart';
 import '../../helpers/pump_app.dart';
 
-enum _Screen { dashboard, list, archiveTab, form, details, archivedDetails }
+enum _Screen {
+  dashboard,
+  list,
+  archiveTab,
+  form,
+  hybridForm,
+  electricForm,
+  details,
+  archivedDetails,
+}
 
 Future<void> _open(
   WidgetTester tester,
@@ -32,13 +41,16 @@ Future<void> _open(
         model: 'GLE 350 de 4MATIC Coupé',
         licensePlate: '123-45-678',
         odometerKm: 123456789,
-        fuelType: FuelType.electric,
+        vehicleType: VehicleType.electric,
+        batteryCapacityKwh: 999.99,
         insuranceExpiry: DateTime(2027, 12, 31),
         licenseExpiry: DateTime(2027, 9, 30),
       ),
       testVehicle(id: 'b', createdAt: DateTime(2025, 2, 1)),
       testVehicle(
         id: 'c',
+        vehicleType: VehicleType.plugInHybrid,
+        powertrain: Powertrain.electricDiesel,
         status: VehicleStatus.archived,
         createdAt: DateTime(2025, 3, 1),
       ),
@@ -77,6 +89,23 @@ Future<void> _open(
     case _Screen.form:
       await tap(find.byKey(const Key('dashboard.myVehicles')));
       await tap(find.byKey(const Key('garage.add')));
+    case _Screen.hybridForm || _Screen.electricForm:
+      await tap(find.byKey(const Key('dashboard.myVehicles')));
+      await tap(find.byKey(const Key('garage.add')));
+      await tap(find.byKey(const Key('vehicleForm.type')));
+      final type = screen == _Screen.hybridForm
+          ? VehicleType.plugInHybrid
+          : VehicleType.electric;
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is DropdownMenuItem<VehicleType> && w.value == type,
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+      // With the validation messages, the tallest state of the form.
+      await tap(find.byKey(const Key('vehicleForm.save')));
     case _Screen.details:
       await tap(find.byKey(const Key('dashboard.vehicleDetails')));
     case _Screen.archivedDetails:
@@ -91,7 +120,9 @@ Finder _lastElement(_Screen screen) => switch (screen) {
   _Screen.dashboard => find.byKey(const Key('dashboard.vehicleDetails')),
   _Screen.list => find.byKey(const Key('garage.vehicle.b')),
   _Screen.archiveTab => find.byKey(const Key('garage.vehicle.c')),
-  _Screen.form => find.byKey(const Key('vehicleForm.cancel')),
+  _Screen.form ||
+  _Screen.hybridForm ||
+  _Screen.electricForm => find.byKey(const Key('vehicleForm.cancel')),
   _Screen.details => find.byKey(const Key('vehicleDetails.updateOdometer')),
   _Screen.archivedDetails => find.byKey(const Key('vehicleDetails.odometer')),
 };

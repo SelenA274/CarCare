@@ -13,14 +13,29 @@ extension VehicleMessages on AppLocalizations {
     VehicleFieldError.yearInvalid => vehicleYearInvalid,
     VehicleFieldError.odometerInvalid => vehicleOdometerInvalid,
     VehicleFieldError.odometerNegative => vehicleOdometerNegative,
+    VehicleFieldError.vehicleTypeRequired => vehicleTypeRequired,
+    VehicleFieldError.powertrainRequired => vehiclePowertrainRequired,
+    VehicleFieldError.batteryCapacityInvalid => vehicleBatteryInvalid,
+    VehicleFieldError.batteryCapacityNotPositive => vehicleBatteryNotPositive,
+    VehicleFieldError.batteryCapacityTooLarge => vehicleBatteryTooLarge,
   };
 
-  String fuelTypeLabel(FuelType type) => switch (type) {
-    FuelType.petrol => fuelTypePetrol,
-    FuelType.diesel => fuelTypeDiesel,
-    FuelType.hybrid => fuelTypeHybrid,
-    FuelType.electric => fuelTypeElectric,
+  String vehicleTypeName(VehicleType type) => switch (type) {
+    VehicleType.petrol => vehicleTypePetrol,
+    VehicleType.diesel => vehicleTypeDiesel,
+    VehicleType.hybrid => vehicleTypeHybrid,
+    VehicleType.plugInHybrid => vehicleTypePlugInHybrid,
+    VehicleType.electric => vehicleTypeElectric,
   };
+
+  String powertrainName(Powertrain powertrain) => switch (powertrain) {
+    Powertrain.electricPetrol => powertrainElectricPetrol,
+    Powertrain.electricDiesel => powertrainElectricDiesel,
+  };
+
+  /// Battery capacity with unit, e.g. "77.4 kWh".
+  String formatBatteryCapacity(double kwh) =>
+      vehicleBatteryValue(NumberFormat.decimalPattern(localeName).format(kwh));
 
   /// A calendar date in the interface language, e.g. "13 Dec 2026".
   String formatVehicleDate(DateTime date) =>

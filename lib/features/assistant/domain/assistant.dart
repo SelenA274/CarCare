@@ -7,6 +7,7 @@ import '../../expenses/domain/cost_ledger.dart';
 import '../../expenses/domain/expense.dart';
 import '../../maintenance/domain/maintenance_record.dart';
 import '../../vehicles/domain/vehicle.dart';
+import 'assistant_electricity.dart';
 
 /// The AI Assistant and History Analysis (AI-FR-01 … 10, SCR-10).
 ///
@@ -40,9 +41,12 @@ class AssistantExchange {
 }
 
 /// The only vehicle data sent to the AI service (AI-FR-09, NFR-05): make,
-/// model, year, odometer and fuel type, and the records' dates, types,
-/// odometer readings, costs and descriptions. Never the licence plate,
-/// record ids, expense notes, photos or account details.
+/// model, year, odometer, vehicle type and powertrain, and the records'
+/// dates, types, odometer readings, costs and descriptions. A question about
+/// a vehicle that charges also gets its electricity totals
+/// ([AssistantElectricity]). Never the battery capacity, home tariff, single
+/// charges' time, location or battery level, licence plate, record ids,
+/// expense notes, photos or account details.
 @immutable
 class AssistantVehicleData {
   const AssistantVehicleData({
@@ -50,38 +54,63 @@ class AssistantVehicleData {
     required this.maintenance,
     required this.costs,
     required this.totals,
+    this.electricity,
   });
 
   /// [maintenance] and the [ledger]'s costs of [vehicle], newest first and
-  /// limited to [maxMaintenance] and [maxCosts] records. [totals] are
-  /// computed by the app from every cost in the [ledger], so the AI never
-  /// adds amounts up itself.
+  /// limited to [maxMaintenance] and [maxCosts] records, of which at most
+  /// [maxEnergyCosts] are refuels and charges: a vehicle charged every day
+  /// would otherwise push out its insurance or tires. [totals] are computed
+  /// by the app from every cost in the [ledger], so the AI never adds
+  /// amounts up itself.
   factory AssistantVehicleData.of(
     Vehicle vehicle, {
     required List<MaintenanceRecord> maintenance,
     required CostLedger ledger,
+    AssistantElectricity? electricity,
   }) => AssistantVehicleData(
     vehicle: vehicle,
     maintenance: ([...maintenance]..sort(MaintenanceRecord.newestFirst))
         .take(maxMaintenance)
         .map((r) => r.details)
         .toList(),
-    // Maintenance costs are part of the maintenance records already.
-    costs: ledger.entries
-        .where((e) => e.source != CostSource.maintenance)
-        .take(maxCosts)
-        .toList(),
+    costs: _listedCosts(ledger.entries),
     totals: AssistantCostTotals.of(ledger.entries),
+    electricity: electricity,
   );
+
+  static List<CostEntry> _listedCosts(List<CostEntry> newestFirst) {
+    final listed = <CostEntry>[];
+    var energy = 0;
+    for (final e in newestFirst) {
+      if (listed.length == maxCosts) break;
+      switch (e.source) {
+        // Part of the maintenance records already.
+        case CostSource.maintenance:
+          continue;
+        case CostSource.fuel || CostSource.charging:
+          if (energy == maxEnergyCosts) continue;
+          energy++;
+        case CostSource.expense:
+          break;
+      }
+      listed.add(e);
+    }
+    return listed;
+  }
 
   static const int maxMaintenance = 60;
   static const int maxCosts = 120;
+  static const int maxEnergyCosts = 60;
   static const int maxDescription = 200;
 
   final Vehicle vehicle;
   final List<MaintenanceDetails> maintenance;
   final List<CostEntry> costs;
   final AssistantCostTotals totals;
+
+  /// `null` without charges, or for a vehicle that does not charge.
+  final AssistantElectricity? electricity;
 
   int get recordCount => maintenance.length + costs.length;
   bool get hasMaintenance => maintenance.isNotEmpty;
@@ -97,8 +126,11 @@ class AssistantVehicleData {
     return (dates.first, dates.last);
   }
 
-  /// The data as compact JSON for the request.
-  String toJson({required DateTime today}) {
+  /// The data as compact JSON for the request. [withElectricity] adds the
+  /// electricity totals: for questions only. The history analysis works on
+  /// maintenance and expense records (master PRD, AI component), where
+  /// charging appears as a cost.
+  String toJson({required DateTime today, bool withElectricity = false}) {
     final d = vehicle.details;
     return jsonEncode({
       'today': CalendarDate.format(today),
@@ -107,7 +139,8 @@ class AssistantVehicleData {
         'model': d.model,
         'year': d.year,
         'odometerKm': ?d.odometerKm,
-        'fuelType': ?d.fuelType?.name,
+        'vehicleType': d.vehicleType.name,
+        'powertrain': ?d.powertrain?.name,
       },
       'maintenance': [
         for (final m in maintenance)
@@ -129,12 +162,14 @@ class AssistantVehicleData {
           },
       ],
       'totals': totals.toJson(),
+      if (withElectricity) 'electricity': ?electricity?.toJson(),
     });
   }
 }
 
 /// Cost totals of a vehicle, computed by the app in whole agorot from every
-/// cost in its ledger (expenses, refuels and maintenance costs), so answers
+/// cost in its ledger (expenses, refuels, charges and maintenance costs), so
+/// answers
 /// about sums never depend on the AI's arithmetic.
 @immutable
 class AssistantCostTotals {
@@ -172,7 +207,8 @@ class AssistantCostTotals {
   Map<String, Object> toJson() => {
     'note':
         'Computed by the app from every cost of this vehicle (maintenance '
-        'costs, refuels and other expenses), including records not listed '
+        'costs, refuels, charging and other expenses), including records not '
+        'listed '
         'above. Use these values for any sum; never add amounts yourself.',
     'allTime': _all.toJson(),
     'byYear': [

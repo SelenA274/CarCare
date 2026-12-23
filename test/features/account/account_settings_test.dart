@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
 import '../../helpers/pump_app.dart';
 
@@ -30,6 +31,7 @@ void main() {
   late FakeAuthRepository auth;
   late FakeVehicleRepository vehicles;
   late _FakeUserRecord record;
+  late FakeUserSettings settings;
   late AppLocalizations he;
 
   setUpAll(() async => he = await l10nFor(const Locale('he')));
@@ -44,6 +46,7 @@ void main() {
       ],
     );
     record = _FakeUserRecord();
+    settings = FakeUserSettings();
   });
 
   AccountDeletionController controller() => AccountDeletionController(
@@ -144,6 +147,7 @@ void main() {
       garageServices: fakeGarageServices(
         vehicles: vehicles,
         userRecord: record,
+        settings: settings,
       ),
     );
     await tester.tap(find.byKey(const Key('account.button')));
@@ -151,6 +155,52 @@ void main() {
     await tester.tap(find.byKey(const Key('account.settings')));
     await tester.pumpAndSettle();
   }
+
+  group('FR-039 home electricity tariff', () {
+    Future<void> tap(WidgetTester tester, String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('set, change and remove it', (tester) async {
+      await openSettings(tester);
+      expect(find.text(he.homeTariffNotSet), findsOneWidget);
+      await tap(tester, 'accountSettings.tariff');
+      expect(find.byKey(const Key('homeTariff.remove')), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('homeTariff.price')),
+        '0.6402',
+      );
+      await tap(tester, 'homeTariff.save');
+      expect(settings.homeTariff, 6402);
+      expect(find.text(he.homeTariffSaved), findsOneWidget);
+      expect(find.textContaining('0.6402'), findsOneWidget);
+
+      await tap(tester, 'accountSettings.tariff');
+      expect(find.widgetWithText(TextFormField, '0.6402'), findsOneWidget);
+      await tap(tester, 'homeTariff.cancel');
+      expect(settings.saveCalls, 1);
+
+      await tap(tester, 'accountSettings.tariff');
+      await tap(tester, 'homeTariff.remove');
+      expect(settings.homeTariff, isNull);
+      expect(find.text(he.homeTariffNotSet), findsOneWidget);
+    });
+
+    testWidgets('a failed load is said and can be repeated', (tester) async {
+      settings
+        ..homeTariff = 6402
+        ..fetchFailure = DataFailure.network;
+      await openSettings(tester);
+      expect(find.text(he.homeTariffLoadFailed), findsOneWidget);
+      settings.fetchFailure = null;
+      await tap(tester, 'accountSettings.tariff');
+      expect(find.byKey(const Key('homeTariff.dialog')), findsNothing);
+      expect(find.textContaining('0.6402'), findsOneWidget);
+    });
+  });
 
   group('FR-004 account settings screen', () {
     testWidgets('shows the email and saves a new display name', (tester) async {

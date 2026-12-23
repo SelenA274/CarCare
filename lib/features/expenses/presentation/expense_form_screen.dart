@@ -47,7 +47,7 @@ Future<void> openExpenseForm(
 }
 
 /// SCR-07 expense form (EXP-FR-01 … 03): positive amount in ₪, date, one of
-/// the six categories and the vehicle. Edit mode also offers delete.
+/// the seven categories and the vehicle. Edit mode also offers delete.
 ///
 /// Refuels and maintenance costs reach the monthly summary automatically;
 /// choosing those categories shows a note, so they are not entered twice
@@ -315,13 +315,17 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
             ],
           ),
         ),
-        if (_category == ExpenseCategory.fuel ||
-            _category == ExpenseCategory.maintenance) ...[
+        // Costs that other logs add to the summary by themselves.
+        if (switch (_category) {
+              ExpenseCategory.fuel => l10n.expenseAutoFuelNote,
+              ExpenseCategory.charging => l10n.expenseAutoChargingNote,
+              ExpenseCategory.maintenance => l10n.expenseAutoMaintenanceNote,
+              _ => null,
+            }
+            case final note?) ...[
           MessageBanner.info(
             key: const Key('expenseForm.autoNote'),
-            message: _category == ExpenseCategory.fuel
-                ? l10n.expenseAutoFuelNote
-                : l10n.expenseAutoMaintenanceNote,
+            message: note,
             icon: Icons.info_outline,
           ),
           const SizedBox(height: AppSpacing.lg),

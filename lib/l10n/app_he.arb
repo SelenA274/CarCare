@@ -353,10 +353,6 @@
   "@vehicleOdometerLabel": {
     "description": "Odometer reading in km (optional)."
   },
-  "vehicleFuelTypeLabel": "סוג דלק",
-  "@vehicleFuelTypeLabel": {
-    "description": "Fuel type (optional)."
-  },
   "vehicleInsuranceExpiryLabel": "תוקף ביטוח",
   "@vehicleInsuranceExpiryLabel": {
     "description": "Insurance expiry date (optional)."
@@ -382,21 +378,74 @@
       }
     }
   },
-  "fuelTypePetrol": "בנזין",
-  "@fuelTypePetrol": {
-    "description": "Fuel type."
+  "vehicleTypeLabel": "סוג רכב",
+  "@vehicleTypeLabel": {
+    "description": "Vehicle type, a required choice (GAR-FR-13)."
   },
-  "fuelTypeDiesel": "דיזל",
-  "@fuelTypeDiesel": {
-    "description": "Fuel type."
+  "vehicleTypePetrol": "בנזין",
+  "@vehicleTypePetrol": {
+    "description": "Vehicle type."
   },
-  "fuelTypeHybrid": "היברידי",
-  "@fuelTypeHybrid": {
-    "description": "Fuel type."
+  "vehicleTypeDiesel": "דיזל",
+  "@vehicleTypeDiesel": {
+    "description": "Vehicle type."
   },
-  "fuelTypeElectric": "חשמלי",
-  "@fuelTypeElectric": {
-    "description": "Fuel type."
+  "vehicleTypeHybrid": "היברידי",
+  "@vehicleTypeHybrid": {
+    "description": "Vehicle type."
+  },
+  "vehicleTypePlugInHybrid": "היברידי נטען",
+  "@vehicleTypePlugInHybrid": {
+    "description": "Vehicle type: plug-in hybrid."
+  },
+  "vehicleTypeElectric": "חשמלי",
+  "@vehicleTypeElectric": {
+    "description": "Vehicle type."
+  },
+  "vehiclePowertrainLabel": "שילוב הנעה",
+  "@vehiclePowertrainLabel": {
+    "description": "Powertrain of a hybrid or plug-in hybrid, a required choice (GAR-FR-13)."
+  },
+  "powertrainElectricPetrol": "חשמל + בנזין",
+  "@powertrainElectricPetrol": {
+    "description": "Powertrain."
+  },
+  "powertrainElectricDiesel": "חשמל + דיזל",
+  "@powertrainElectricDiesel": {
+    "description": "Powertrain."
+  },
+  "vehicleBatteryLabel": "קיבולת סוללה (קוט״ש)",
+  "@vehicleBatteryLabel": {
+    "description": "Battery capacity in kWh of an electric vehicle (optional)."
+  },
+  "vehicleBatteryValue": "{value} קוט״ש",
+  "@vehicleBatteryValue": {
+    "description": "Battery capacity with unit. {value} is already formatted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleTypeRequired": "יש לבחור סוג רכב",
+  "@vehicleTypeRequired": {
+    "description": "Validation: vehicle type missing (GAR-AC-03)."
+  },
+  "vehiclePowertrainRequired": "יש לבחור שילוב הנעה",
+  "@vehiclePowertrainRequired": {
+    "description": "Validation: powertrain missing (GAR-AC-14)."
+  },
+  "vehicleBatteryInvalid": "יש להזין מספר, למשל 60 או 77.4",
+  "@vehicleBatteryInvalid": {
+    "description": "Validation: not a number with up to two decimals."
+  },
+  "vehicleBatteryNotPositive": "קיבולת הסוללה חייבת להיות גדולה מאפס",
+  "@vehicleBatteryNotPositive": {
+    "description": "Validation: battery capacity is zero or negative."
+  },
+  "vehicleBatteryTooLarge": "יש להזין עד 1,000 קוט״ש",
+  "@vehicleBatteryTooLarge": {
+    "description": "Validation: battery capacity above the technical limit."
   },
   "vehicleMakeRequired": "יש להזין יצרן",
   "@vehicleMakeRequired": {
@@ -1098,10 +1147,6 @@
   "@fuelDeleteTitle": {
     "description": "Dialog"
   },
-  "fuelDeleteBody": "התדלוק יימחק לצמיתות. הצריכה וסיכום ההוצאות יחושבו מחדש.",
-  "@fuelDeleteBody": {
-    "description": "Dialog"
-  },
   "fuelConsumptionTitle": "צריכת דלק",
   "@fuelConsumptionTitle": {
     "description": "Section"
@@ -1138,7 +1183,7 @@
   "@fuelTrendBetter": {
     "description": "Trend"
   },
-  "fuelTrendWorse": "ירידה",
+  "fuelTrendWorse": "הרעה",
   "@fuelTrendWorse": {
     "description": "Trend"
   },
@@ -1299,7 +1344,7 @@
   "@expensesNoData": {
     "description": "Empty month"
   },
-  "expensesNoDataBody": "לא נרשמו לרכב הזה הוצאות, תדלוקים או עלויות תחזוקה בחודש הזה.",
+  "expensesNoDataBody": "לא נרשמו לרכב הזה הוצאות, תדלוקים, טעינות או עלויות תחזוקה בחודש הזה.",
   "@expensesNoDataBody": {
     "description": "Empty month"
   },
@@ -1360,7 +1405,7 @@
       }
     }
   },
-  "expensesIncludesNote": "כולל אוטומטית תדלוקים ועלויות תחזוקה.",
+  "expensesIncludesNote": "כולל אוטומטית תדלוקים, טעינות ועלויות תחזוקה.",
   "@expensesIncludesNote": {
     "description": "Note"
   },
@@ -2204,12 +2249,393 @@
   "accountDangerSection": "מחיקת חשבון",
   "accountDeleteButton": "מחיקת החשבון",
   "accountDeleteTitle": "למחוק את החשבון לצמיתות?",
-  "accountDeleteBody": "החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.",
+  "accountDeleteBody": "החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, הטעינות, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.",
   "accountDeletePasswordLabel": "סיסמה",
   "accountDeleteConfirm": "מחיקה לצמיתות",
   "accountDeleteCancel": "ביטול",
   "accountDeleteWrongPassword": "הסיסמה שגויה. דבר לא נמחק.",
   "accountDeleteNetwork": "אין חיבור. החשבון לא נמחק, אך ייתכן שחלק מהנתונים כבר נמחקו. כדאי לבדוק את החיבור ולנסות שוב.",
   "accountDeleteFailed": "לא ניתן היה למחוק את החשבון. ייתכן שחלק מהנתונים כבר נמחקו. כדאי לנסות שוב מאוחר יותר.",
-  "accountDeleted": "החשבון וכל הנתונים שלו נמחקו."
+  "accountDeleted": "החשבון וכל הנתונים שלו נמחקו.",
+  "kwhPer100KmValue": "{value} קוט״ש/100 ק״מ",
+  "@kwhPer100KmValue": {
+    "description": "Electricity consumption with unit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "costPer100KmValue": "{value} ל-100 ק״מ",
+  "@costPer100KmValue": {
+    "description": "Energy cost per 100 km",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "tariffValue": "{value} לקוט״ש",
+  "@tariffValue": {
+    "description": "Electricity price with unit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataErrorVehicleType": "הרשומה לא מתאימה לסוג הרכב. ייתכן שסוג הרכב שונה במכשיר אחר.",
+  "@dataErrorVehicleType": {
+    "description": "Data failure: a new refuel or charge that the vehicle type does not allow"
+  },
+  "chargingLogTitle": "יומן טעינות",
+  "@chargingLogTitle": {
+    "description": "SCR-08 title for an electric vehicle"
+  },
+  "fuelAndChargingLogTitle": "יומן תדלוקים וטעינות",
+  "@fuelAndChargingLogTitle": {
+    "description": "SCR-08 title for a plug-in hybrid"
+  },
+  "chargingAdd": "הוספת טעינה",
+  "@chargingAdd": {
+    "description": "Add a charge"
+  },
+  "chargingFormEditTitle": "עריכת טעינה",
+  "@chargingFormEditTitle": {
+    "description": "Charging form title (edit)"
+  },
+  "chargingTimeLabel": "שעה",
+  "@chargingTimeLabel": {
+    "description": "Charging form field"
+  },
+  "chargingEnergyLabel": "אנרגיה שנטענה (קוט״ש)",
+  "@chargingEnergyLabel": {
+    "description": "Charging form field"
+  },
+  "chargingLocationLabel": "מקום הטעינה",
+  "@chargingLocationLabel": {
+    "description": "Charging form field"
+  },
+  "chargingLocationHome": "בית",
+  "@chargingLocationHome": {
+    "description": "Charging location"
+  },
+  "chargingLocationPublic": "עמדה ציבורית",
+  "@chargingLocationPublic": {
+    "description": "Charging location"
+  },
+  "chargingLocationOther": "אחר",
+  "@chargingLocationOther": {
+    "description": "Charging location"
+  },
+  "chargingOdometerLabel": "קילומטראז׳ בעת הטעינה (ק״מ)",
+  "@chargingOdometerLabel": {
+    "description": "Charging form field"
+  },
+  "chargingBatteryBeforeLabel": "סוללה לפני הטעינה (%)",
+  "@chargingBatteryBeforeLabel": {
+    "description": "Charging form field"
+  },
+  "chargingBatteryAfterLabel": "סוללה אחרי הטעינה (%)",
+  "@chargingBatteryAfterLabel": {
+    "description": "Charging form field"
+  },
+  "chargingAmountHint": "בטעינה חינם יש להזין 0",
+  "@chargingAmountHint": {
+    "description": "Hint of the amount field"
+  },
+  "chargingTimeInFuture": "השעה לא יכולה להיות בעתיד",
+  "@chargingTimeInFuture": {
+    "description": "Charging form error"
+  },
+  "chargingEnergyRequired": "יש להזין את האנרגיה שנטענה",
+  "@chargingEnergyRequired": {
+    "description": "Charging form error"
+  },
+  "chargingEnergyInvalid": "יש להזין מספר, למשל 40 או 40.5",
+  "@chargingEnergyInvalid": {
+    "description": "Charging form error"
+  },
+  "chargingEnergyNotPositive": "האנרגיה חייבת להיות גדולה מאפס",
+  "@chargingEnergyNotPositive": {
+    "description": "Charging form error (FUEL-FR-13)"
+  },
+  "chargingEnergyTooLarge": "יש להזין עד 1,000 קוט״ש",
+  "@chargingEnergyTooLarge": {
+    "description": "Charging form error"
+  },
+  "chargingLocationRequired": "יש לבחור את מקום הטעינה",
+  "@chargingLocationRequired": {
+    "description": "Charging form error"
+  },
+  "chargingAmountRequired": "יש להזין את הסכום ששולם, או 0 לטעינה חינם",
+  "@chargingAmountRequired": {
+    "description": "Charging form error"
+  },
+  "chargingAmountNegative": "הסכום לא יכול להיות שלילי",
+  "@chargingAmountNegative": {
+    "description": "Charging form error (FUEL-FR-16)"
+  },
+  "chargingBatteryRequired": "יש להזין את אחוז הסוללה",
+  "@chargingBatteryRequired": {
+    "description": "Charging form error"
+  },
+  "chargingBatteryInvalid": "יש להזין מספר שלם מ-0 עד 100",
+  "@chargingBatteryInvalid": {
+    "description": "Charging form error (FUEL-FR-13)"
+  },
+  "chargingBatteryNotHigher": "האחוז אחרי הטעינה חייב להיות גבוה מהאחוז לפניה",
+  "@chargingBatteryNotHigher": {
+    "description": "Charging form error (FUEL-FR-13)"
+  },
+  "chargingCostTitle": "עלות הטעינה",
+  "@chargingCostTitle": {
+    "description": "Calculated cost of a home charge"
+  },
+  "chargingCostPending": "העלות תחושב אחרי הזנת האנרגיה.",
+  "@chargingCostPending": {
+    "description": "No energy entered yet"
+  },
+  "chargingCostFormula": "{energy} × {tariff}",
+  "@chargingCostFormula": {
+    "description": "How the home cost is calculated",
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      },
+      "tariff": {
+        "type": "String"
+      }
+    }
+  },
+  "chargingRecordTariffNote": "לפי התעריף שנשמר עם הטעינה הזו.",
+  "@chargingRecordTariffNote": {
+    "description": "Editing a home charge keeps its original tariff (FUEL-AC-21)"
+  },
+  "chargingNoTariff": "לא הוגדר תעריף חשמל ביתי. אפשר להגדיר אותו פעם אחת כדי שעלות הטעינות בבית תחושב, או להזין סכום לטעינה הזו.",
+  "@chargingNoTariff": {
+    "description": "Home charge without a tariff (FUEL-FR-15)"
+  },
+  "chargingTariffNeeded": "יש להגדיר תעריף או להזין סכום",
+  "@chargingTariffNeeded": {
+    "description": "Charging form error (FUEL-FR-15)"
+  },
+  "chargingTariffLoading": "טוען את תעריף החשמל",
+  "@chargingTariffLoading": {
+    "description": "Screen-reader label"
+  },
+  "chargingTariffLoadFailed": "לא ניתן לטעון את תעריף החשמל הביתי. אפשר לנסות שוב או להזין סכום.",
+  "@chargingTariffLoadFailed": {
+    "description": "The tariff could not be read"
+  },
+  "chargingSetTariff": "הגדרת תעריף",
+  "@chargingSetTariff": {
+    "description": "Opens the tariff dialog from the charging form"
+  },
+  "chargingEnterAmount": "הזנת סכום",
+  "@chargingEnterAmount": {
+    "description": "Enter the cost of a home charge by hand"
+  },
+  "chargingSaved": "הטעינה נשמרה",
+  "@chargingSaved": {
+    "description": "Result message"
+  },
+  "chargingDeleted": "הטעינה נמחקה",
+  "@chargingDeleted": {
+    "description": "Result message"
+  },
+  "chargingDeleteTitle": "למחוק את הטעינה?",
+  "@chargingDeleteTitle": {
+    "description": "Delete dialog title"
+  },
+  "energyDeleteBody": "{kind, select, refuel{התדלוק יימחק} other{הטעינה תימחק}} לצמיתות. {effect, select, consumption{הצריכה וסיכום ההוצאות יחושבו מחדש.} cost{העלות ל-100 ק״מ וסיכום ההוצאות יחושבו מחדש.} other{סיכום ההוצאות יחושב מחדש.}}",
+  "@energyDeleteBody": {
+    "description": "Delete dialog of a refuel or charge",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "effect": {
+        "type": "String"
+      }
+    }
+  },
+  "energyDecreaseTitle": "נמוך מהרשומה הקודמת",
+  "@energyDecreaseTitle": {
+    "description": "Odometer lower than the previous refuel or charge"
+  },
+  "energyDecreaseBody": "הקילומטראז׳ שהוזן ({odometer}) נמוך מזה של {previousKind, select, refuel{התדלוק הקודם} other{הטעינה הקודמת}} ({previous} ב-{date}). אפשר לתקן אותו, או לאשר שהוא נכון. {effect, select, consumption{רשומה שאושרה כך לא תשמש לחישוב הצריכה.} cost{אם הוא יאושר, העלות ל-100 ק״מ תחושב מהרשומה הזו והלאה.} other{}}",
+  "@energyDecreaseBody": {
+    "description": "FUEL-FR-14, FR-19",
+    "placeholders": {
+      "odometer": {
+        "type": "String"
+      },
+      "previousKind": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "effect": {
+        "type": "String"
+      }
+    }
+  },
+  "chargingHistoryTitle": "טעינות",
+  "@chargingHistoryTitle": {
+    "description": "List and tab title"
+  },
+  "chargingEmptyTitle": "אין עדיין טעינות",
+  "@chargingEmptyTitle": {
+    "description": "Empty state"
+  },
+  "chargingEmptyBody": "כדאי לרשום כל טעינה כדי לעקוב אחרי צריכת החשמל והעלויות.",
+  "@chargingEmptyBody": {
+    "description": "Empty state, electric vehicle"
+  },
+  "chargingEmptyArchivedBody": "לא נרשמו טעינות לרכב הזה.",
+  "@chargingEmptyArchivedBody": {
+    "description": "Empty state, archived vehicle"
+  },
+  "energyEmptyBody": "כדאי לרשום כל תדלוק וכל טעינה כדי לראות את עלות האנרגיה ל-100 ק״מ.",
+  "@energyEmptyBody": {
+    "description": "Empty state, plug-in hybrid"
+  },
+  "chargingBatteryRange": "סוללה מ-{before}% ל-{after}%",
+  "@chargingBatteryRange": {
+    "description": "Battery level before and after a charge",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "electricConsumptionTitle": "צריכת חשמל",
+  "@electricConsumptionTitle": {
+    "description": "Card title"
+  },
+  "electricNotEnoughDataBody": "הצריכה מחושבת בין שתי טעינות עוקבות, לפי אחוזי הסוללה והקילומטראז׳.",
+  "@electricNotEnoughDataBody": {
+    "description": "FUEL-FR-18"
+  },
+  "electricNoCapacityTitle": "חסרה קיבולת הסוללה",
+  "@electricNoCapacityTitle": {
+    "description": "FUEL-FR-18"
+  },
+  "electricNoCapacityBody": "כדי לחשב את צריכת החשמל, יש להוסיף את קיבולת הסוללה לפרטי הרכב.",
+  "@electricNoCapacityBody": {
+    "description": "FUEL-FR-18"
+  },
+  "electricAddCapacity": "הוספת קיבולת סוללה",
+  "@electricAddCapacity": {
+    "description": "Opens the vehicle form"
+  },
+  "energyCostTitle": "עלות אנרגיה",
+  "@energyCostTitle": {
+    "description": "Card title, plug-in hybrid"
+  },
+  "energyCostEstimate": "הערכה",
+  "@energyCostEstimate": {
+    "description": "The energy cost is an estimate (FUEL-FR-19)"
+  },
+  "energyCostNote": "מחושב מהתדלוקים והטעינות יחד. ברכב פלאג-אין אי אפשר לחשב צריכת דלק וצריכת חשמל בנפרד.",
+  "@energyCostNote": {
+    "description": "FUEL-FR-19"
+  },
+  "energyCostNotEnoughBody": "העלות ל-100 ק״מ מחושבת משני תדלוקים או טעינות לפחות, בקילומטראז׳ שונה.",
+  "@energyCostNotEnoughBody": {
+    "description": "FUEL-FR-19"
+  },
+  "energyRangeStart": "חישוב העלות מתחיל כאן: קילומטראז׳ נמוך מהקודם",
+  "@energyRangeStart": {
+    "description": "A confirmed lower odometer starts a new range"
+  },
+  "expenseCategoryCharging": "טעינה",
+  "@expenseCategoryCharging": {
+    "description": "Expense category"
+  },
+  "expensesSourceCharging": "יומן טעינות",
+  "@expensesSourceCharging": {
+    "description": "Cost source"
+  },
+  "expenseAutoChargingNote": "טעינות מיומן הטעינות נכללות בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות טעינה שלא נרשמו שם, כדי שלא ייספרו פעמיים.",
+  "@expenseAutoChargingNote": {
+    "description": "Avoids double counting (EXP-FR-07)"
+  },
+  "fuelFullTankHintPlugIn": "יש לכבות בתדלוק חלקי.",
+  "@fuelFullTankHintPlugIn": {
+    "description": "Plug-in hybrid: no fuel consumption"
+  },
+  "homeTariffLabel": "תעריף חשמל ביתי",
+  "@homeTariffLabel": {
+    "description": "SCR-13 row and dialog title"
+  },
+  "homeTariffNotSet": "לא הוגדר. משמש לחישוב עלות הטעינה בבית.",
+  "@homeTariffNotSet": {
+    "description": "SCR-13"
+  },
+  "homeTariffLoadFailed": "לא ניתן לטעון את התעריף. אפשר ללחוץ כדי לנסות שוב.",
+  "@homeTariffLoadFailed": {
+    "description": "SCR-13"
+  },
+  "homeTariffFieldLabel": "מחיר לקוט״ש (₪)",
+  "@homeTariffFieldLabel": {
+    "description": "Tariff dialog field"
+  },
+  "homeTariffHint": "כפי שמופיע בחשבון החשמל. טעינות שכבר נרשמו שומרות על העלות שלהן.",
+  "@homeTariffHint": {
+    "description": "Tariff dialog (FUEL-AC-21)"
+  },
+  "homeTariffRequired": "יש להזין את המחיר לקוט״ש",
+  "@homeTariffRequired": {
+    "description": "Tariff error"
+  },
+  "homeTariffInvalid": "יש להזין מחיר, למשל 0.64",
+  "@homeTariffInvalid": {
+    "description": "Tariff error"
+  },
+  "homeTariffTooManyDecimals": "אפשר לכל היותר 4 ספרות אחרי הנקודה",
+  "@homeTariffTooManyDecimals": {
+    "description": "Tariff error"
+  },
+  "homeTariffNotPositive": "המחיר חייב להיות גדול מאפס",
+  "@homeTariffNotPositive": {
+    "description": "Tariff error"
+  },
+  "homeTariffTooLarge": "יש להזין מחיר של עד 10 ₪",
+  "@homeTariffTooLarge": {
+    "description": "Tariff error"
+  },
+  "homeTariffRemove": "הסרת התעריף",
+  "@homeTariffRemove": {
+    "description": "Tariff dialog"
+  },
+  "homeTariffSaved": "התעריף נשמר",
+  "@homeTariffSaved": {
+    "description": "Result message"
+  },
+  "homeTariffRemoved": "התעריף הוסר",
+  "@homeTariffRemoved": {
+    "description": "Result message"
+  },
+  "homeTariffSaveFailed": "התעריף לא נשמר. {reason}",
+  "@homeTariffSaveFailed": {
+    "description": "Tariff dialog failure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantBasisCharging": "סיכום טעינות",
+  "@assistantBasisCharging": {
+    "description": "The answer also used the electricity totals"
+  }
 }

@@ -17,12 +17,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:car_care/features/account/data/firestore_user_settings_repository.dart';
 import 'package:car_care/features/reminders/data/firestore_reminder_repository.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
 import 'package:car_care/features/expenses/domain/expense.dart';
 import 'package:car_care/features/expenses/presentation/expense_messages.dart';
+import 'package:car_care/features/fuel/data/firestore_charging_repository.dart';
 import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
 import 'package:car_care/features/maintenance/data/firestore_maintenance_repository.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
@@ -145,6 +147,8 @@ void main() {
           maintenance: FirestoreMaintenanceRepository(fileStore: null),
           reminders: FirestoreReminderRepository(),
           fuel: FirestoreFuelRepository(),
+          charging: FirestoreChargingRepository(),
+          settings: FirestoreUserSettingsRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),
         ),
@@ -170,6 +174,7 @@ void main() {
         make: 'Toyota',
         model: 'Corolla',
         year: 2020,
+        vehicleType: VehicleType.petrol,
       ),
     );
     final vehicleDoc = FirebaseFirestore.instance.doc(
@@ -322,6 +327,100 @@ void main() {
     'updatedAt': FieldValue.serverTimestamp(),
   };
 
+  testWidgets('charging: from the home tariff to the monthly summary', (
+    tester,
+  ) async {
+    final uid = await signUpFresh('charging.owner@example.com');
+    await FirestoreVehicleRepository(fileStore: null).saveNewVehicle(
+      ownerId: uid,
+      vehicleId: 'ev',
+      details: const VehicleDetails(
+        make: 'Hyundai',
+        model: 'Ioniq 5',
+        year: 2024,
+        vehicleType: VehicleType.electric,
+        batteryCapacityKwh: 60,
+      ),
+    );
+    final user = FirebaseFirestore.instance.doc('users/$uid');
+    final vehicleDoc = user.collection('vehicles').doc('ev');
+    final today = CalendarDate.today();
+
+    await startApp(tester);
+    await _waitFor(tester, find.byKey(const Key('dashboard.addCharging')));
+    expect(find.byKey(const Key('dashboard.addFuel')), findsNothing);
+
+    // ---- Home charging without a tariff: set it from the form.
+    await _tap(tester, find.byKey(const Key('dashboard.addCharging')));
+    await _enter(tester, 'chargingForm.energy', '40');
+    await _choose(tester, 'chargingForm.location', l10n.chargingLocationHome);
+    await _enter(tester, 'chargingForm.odometer', '10000');
+    await _enter(tester, 'chargingForm.batteryBefore', '13');
+    await _enter(tester, 'chargingForm.batteryAfter', '80');
+    await _waitFor(tester, find.byKey(const Key('chargingForm.setTariff')));
+    await _tap(tester, find.byKey(const Key('chargingForm.setTariff')));
+    await _enter(tester, 'homeTariff.price', '0.6402');
+    await _tap(tester, find.byKey(const Key('homeTariff.save')));
+    await _waitFor(tester, find.byKey(const Key('chargingForm.homeCostValue')));
+    expect((await user.get()).data()!['homeTariffPerKwh'], 6402);
+    await _tap(tester, find.byKey(const Key('chargingForm.save')));
+    await _waitFor(tester, find.byKey(const Key('dashboard.addCharging')));
+    await _dismissSnackBars(tester);
+
+    final first = (await vehicleDoc.collection('charging').get()).docs.single;
+    expect(first.data()['amountAgorot'], 2561);
+    expect(first.data()['tariffPerKwh'], 6402);
+    expect(first.data()['date'], CalendarDate.format(today));
+    expect(first.data()['time'], matches(RegExp(r'^\d\d:\d\d$')));
+
+    // ---- Free public charging, 200 km later: 15 kWh/100 km (AC-12).
+    await _tap(tester, find.byKey(const Key('dashboard.addCharging')));
+    await _enter(tester, 'chargingForm.energy', '30');
+    await _choose(tester, 'chargingForm.location', l10n.chargingLocationPublic);
+    await _enter(tester, 'chargingForm.amount', '0');
+    await _enter(tester, 'chargingForm.odometer', '10200');
+    await _enter(tester, 'chargingForm.batteryBefore', '30');
+    await _enter(tester, 'chargingForm.batteryAfter', '80');
+    await _tap(tester, find.byKey(const Key('chargingForm.save')));
+    await _waitFor(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('dashboard.electric')),
+        matching: find.textContaining('15.0'),
+      ),
+    );
+    await _dismissSnackBars(tester);
+
+    // ---- Counted once, as Charging; nothing copied to the expenses.
+    final total = find.descendant(
+      of: find.byKey(const Key('dashboard.monthExpenses')),
+      matching: find.byKey(const Key('expenses.total')),
+    );
+    await _waitFor(tester, total);
+    expect(tester.widget<Text>(total).data, contains('25.61'));
+    expect((await vehicleDoc.collection('expenses').get()).docs, isEmpty);
+
+    // ---- A changed tariff leaves the saved cost (AC-21).
+    await FirestoreUserSettingsRepository().saveHomeTariff(uid, 9000);
+    expect((await first.reference.get()).data()!['amountAgorot'], 2561);
+
+    // ---- Deleting one charge, then the vehicle with the other one.
+    await _tap(tester, find.byKey(const Key('dashboard.openFuelLog')));
+    await _tap(tester, find.byKey(Key('charging.record.${first.id}')));
+    await _tap(tester, find.byKey(const Key('chargingForm.delete')));
+    await _tap(tester, find.byKey(const Key('confirm.ok')));
+    await _settle(tester);
+    expect((await vehicleDoc.collection('charging').get()).docs, hasLength(1));
+    await FirestoreVehicleRepository(fileStore: null)
+        .deleteVehicle(ownerId: uid, vehicleId: 'ev');
+    expect((await vehicleDoc.collection('charging').get()).docs, isEmpty);
+    expect((await user.get()).data()!['homeTariffPerKwh'], 9000);
+
+    // ---- Removing the tariff.
+    await FirestoreUserSettingsRepository().saveHomeTariff(uid, null);
+    expect(await FirestoreUserSettingsRepository().fetchHomeTariff(uid), null);
+  });
+
   testWidgets('permanent deletion removes more than 400 records per '
       'collection with the real deletion code and rules', (tester) async {
     final uid = await signUpFresh('bulk.owner@example.com');
@@ -329,7 +428,13 @@ void main() {
     await vehicles.saveNewVehicle(
       ownerId: uid,
       vehicleId: 'bulk',
-      details: const VehicleDetails(make: 'Toyota', model: 'Yaris', year: 2019),
+      details: const VehicleDetails(
+        make: 'Toyota',
+        model: 'Yaris',
+        year: 2019,
+        vehicleType: VehicleType.plugInHybrid,
+        powertrain: Powertrain.electricPetrol,
+      ),
     );
     final vehicle = FirebaseFirestore.instance.doc('users/$uid/vehicles/bulk');
     const perCollection = 450; // more than one 400-document batch
@@ -360,6 +465,21 @@ void main() {
           'amountAgorot': 28000,
           'odometerKm': 52000,
           'fullTank': true,
+          'odometerDecreaseConfirmed': false,
+        },
+      ),
+      (
+        'charging',
+        {
+          'date': '2026-11-02',
+          'time': '08:15',
+          'energyKwh': 40.0,
+          'location': 'publicStation',
+          'amountAgorot': 6000,
+          'tariffPerKwh': null,
+          'odometerKm': 52000,
+          'batteryBefore': 20,
+          'batteryAfter': 80,
           'odometerDecreaseConfirmed': false,
         },
       ),
@@ -400,7 +520,7 @@ void main() {
       }
       await batch.commit();
     }
-    for (final c in ['maintenance', 'fuel', 'expenses']) {
+    for (final c in ['maintenance', 'fuel', 'charging', 'expenses']) {
       expect((await vehicle.collection(c).count().get()).count, perCollection);
     }
 
@@ -408,7 +528,13 @@ void main() {
     await vehicles.archiveVehicle(ownerId: uid, vehicleId: 'bulk');
     await vehicles.deleteVehicle(ownerId: uid, vehicleId: 'bulk');
 
-    for (final c in ['maintenance', 'reminders', 'fuel', 'expenses']) {
+    for (final c in [
+      'maintenance',
+      'reminders',
+      'fuel',
+      'charging',
+      'expenses',
+    ]) {
       expect((await vehicle.collection(c).count().get()).count, 0, reason: c);
     }
     expect((await vehicle.get()).exists, isFalse);
@@ -421,7 +547,12 @@ void main() {
     await vehicles.saveNewVehicle(
       ownerId: uid,
       vehicleId: 'car',
-      details: const VehicleDetails(make: 'Kia', model: 'Picanto', year: 2021),
+      details: const VehicleDetails(
+        make: 'Kia',
+        model: 'Picanto',
+        year: 2021,
+        vehicleType: VehicleType.petrol,
+      ),
     );
     final maintenance = FirestoreMaintenanceRepository(fileStore: null);
     final reminderRepo = FirestoreReminderRepository();

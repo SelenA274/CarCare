@@ -4,15 +4,18 @@ import '../../../app/appearance/language_button.dart';
 import '../../../app/appearance/language_preference.dart';
 import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/presentation/record_formats.dart';
 import '../../auth/application/sign_out_controller.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/auth_messages.dart';
 import '../../reminders/application/reminder_notifier.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../application/account_deletion.dart';
+import 'home_tariff_dialog.dart';
 
 /// SCR-13 account settings (PRD FR-004, FR-005): profile with the display
-/// name, language, notification permission, sign-out and account deletion.
+/// name, language, notification permission, home electricity tariff (FR-039),
+/// sign-out and account deletion.
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({
     super.key,
@@ -49,10 +52,56 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   bool _savingName = false;
   NotificationPermission? _permission;
 
+  bool _tariffLoading = true;
+  bool _tariffFailed = false;
+  int? _tariff;
+
   @override
   void initState() {
     super.initState();
     _loadPermission();
+    _loadTariff();
+  }
+
+  Future<void> _loadTariff() async {
+    setState(() {
+      _tariffLoading = true;
+      _tariffFailed = false;
+    });
+    int? tariff;
+    var failed = false;
+    try {
+      tariff = await widget.services.settings.fetchHomeTariff(widget.ownerId);
+    } catch (_) {
+      failed = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _tariffLoading = false;
+      _tariffFailed = failed;
+      _tariff = tariff;
+    });
+  }
+
+  Future<void> _editTariff() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final change = await showHomeTariffDialog(
+      context,
+      settings: widget.services.settings,
+      ownerId: widget.ownerId,
+      current: _tariff,
+    );
+    if (change == null || !mounted) return;
+    setState(() => _tariff = change.tariff);
+    messenger.showSnackBar(
+      SnackBar(
+        key: const Key('accountSettings.tariffResult'),
+        content: Text(
+          change.tariff == null ? l10n.homeTariffRemoved : l10n.homeTariffSaved,
+        ),
+      ),
+    );
   }
 
   Future<void> _loadPermission() async {
@@ -291,6 +340,32 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           child: Text(l10n.accountNotificationsOpenSettings),
                         )
                       : null,
+                ),
+                // Home electricity tariff (FUEL-FR-15, W-13).
+                ListTile(
+                  key: const Key('accountSettings.tariff'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.bolt_outlined),
+                  title: Text(l10n.homeTariffLabel),
+                  subtitle: Text(
+                    _tariffLoading
+                        ? '…'
+                        : _tariffFailed
+                        ? l10n.homeTariffLoadFailed
+                        : _tariff == null
+                        ? l10n.homeTariffNotSet
+                        : l10n.formatTariff(_tariff!),
+                  ),
+                  trailing: _tariffLoading
+                      ? null
+                      : Icon(
+                          _tariffFailed ? Icons.refresh : Icons.edit_outlined,
+                        ),
+                  onTap: busy || _tariffLoading
+                      ? null
+                      : _tariffFailed
+                      ? _loadTariff
+                      : _editTariff,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 OutlinedButton.icon(
