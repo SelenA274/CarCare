@@ -4,7 +4,7 @@
 > The official requirements are in `CarCare_PRD_ServiceReminders_v1.0`; this draft
 > uses the same ID prefix with **different meanings**. It differs from the
 > official PRD, for example: mileage-based and repeating reminders, a "due soon" state, and no notifications.
-> What was built: [../f6-service-reminders.md](../f6-service-reminders.md).
+> What was built: [features/REM-service-reminders.md](../../features/REM-service-reminders.md).
 
 | | |
 |---|---|

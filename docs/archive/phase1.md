@@ -4,8 +4,8 @@
 > record. Several statements are no longer current: sign-out, language
 > selection, Firestore data and AI now exist; the reset dialog is now a screen;
 > KI-1 and KI-2 are fixed; `firestore.rules` no longer denies everything.
-> Current documents: [account-and-settings.md](account-and-settings.md),
-> [architecture.md](architecture.md), [README.md](README.md).
+> Current documents: [architecture/account-and-settings.md](../architecture/account-and-settings.md),
+> [architecture/architecture.md](../architecture/architecture.md), [README.md](../README.md).
 
 Source of truth: **CarCare PRD v1.1 (final)**. This document records what
 Phase 1 implements, how each requirement is traced and verified, the
@@ -122,7 +122,7 @@ Reset links open Firebase's hosted action page
 **Manual verification (12/12/2026):** I opened the page with an invalid
 `oobCode` and `lang=he`. Firebase uses the same "expired / already used" page
 for invalid codes.
-Screenshot: [evidence/d4-hosted-reset-invalid-link.jpg](evidence/d4-hosted-reset-invalid-link.jpg)
+Screenshot: [evidence/d4-hosted-reset-invalid-link.jpg](../evidence/d4-hosted-reset-invalid-link.jpg)
 
 The page showed:
 > **Try resetting your password again** – Your request to reset your password
@@ -236,7 +236,7 @@ flutter run --dart-define=USE_AUTH_EMULATOR=true --dart-define=CARCARE_LOCALE=en
 | NFR-17: he/en, RTL/LTR, no hardcoded strings | ARB files, generated `AppLocalizations` | `test/l10n/localization_test.dart` (matching keys, direction, label side, both languages) | ✅ |
 | §12: Hebrew default and fallback | `defaultLocale`, `resolveLocale` | Localization test (unsupported `fr` → Hebrew) | ✅ |
 | §12: iOS readiness | `CFBundleLocalizations` he/en in `Info.plist` | Static check only; no macOS available | ⚠️ not built |
-| W-01 layout | `auth_screen.dart` | Widget test; screenshot on Android ([evidence/scr01-android-he.png](evidence/scr01-android-he.png)); small-phone overflow probe (320×568 dp, he/en, text scale 1×, 1.3×, 2×) | ✅ with known issues KI-1 and KI-2 (§9) |
+| W-01 layout | `auth_screen.dart` | Widget test; screenshot on Android ([evidence/scr01-android-he.png](../evidence/scr01-android-he.png)); small-phone overflow probe (320×568 dp, he/en, text scale 1×, 1.3×, 2×) | ✅ with known issues KI-1 and KI-2 (§9) |
 
 ---
 

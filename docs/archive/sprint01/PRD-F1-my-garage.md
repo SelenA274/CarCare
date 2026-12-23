@@ -4,7 +4,7 @@
 > The official requirements are in `CarCare_PRD_MyGarage_v1.1`; this draft
 > uses the same ID prefix with **different meanings**. It differs from the
 > official PRD, for example: a required licence plate, a nickname and a colour, a limit of 10 vehicles, no photos, no archive, and offline use.
-> What was built: [../f1-my-garage.md](../f1-my-garage.md).
+> What was built: [features/GAR-my-garage.md](../../features/GAR-my-garage.md).
 
 | | |
 |---|---|

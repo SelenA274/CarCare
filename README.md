@@ -44,7 +44,7 @@ email and password, and all their data is private to their account:
 
 There is one shared environment, the Firebase project `carcare-f449a`. Local
 Firebase emulators and an AI simulator are available for development. See
-[docs/environments.md](docs/environments.md).
+[docs/architecture/environments.md](docs/architecture/environments.md).
 
 ## Goals and main capabilities
 
@@ -53,7 +53,7 @@ Firebase emulators and an AI simulator are available for development. See
 | Keep vehicle information organized | A garage of vehicles with photos, odometer, vehicle type (petrol, diesel, hybrid, plug-in hybrid or electric) and insurance and licence expiry dates; vehicles can be archived or deleted |
 | Track maintenance history | Maintenance records with attachments (JPG/PNG/PDF) and a suggested next service |
 | Understand running costs | A fuel and charging log with fuel or electricity consumption, plus expenses with monthly summaries that count each cost once |
-| Never miss a service or renewal | Date- and mileage-based reminders with local notifications |
+| Never miss a service or renewal | Date-based reminders for insurance, vehicle licence and the next service, with local notifications |
 | Reduce manual data entry | AI invoice scanning: the user reviews every value before a record is created |
 | Get guidance | An AI assistant that can take the vehicle's history into account, clearly labelled as guidance and not a professional diagnosis |
 
@@ -61,24 +61,30 @@ Firebase emulators and an AI simulator are available for development. See
 
 Legend: ✅ implemented · 🟡 implemented, with acceptance items still open · ⏳ planned (not implemented)
 
+Each official feature has its own document under [docs/features/](docs/features/); the IDs are the requirement prefixes of the official PRDs. Overview and status legend: [docs/README.md](docs/README.md).
+
 | Feature | Status | What exists | Documentation |
 |---|---|---|---|
-| Authentication | ✅ | Registration, sign-in, password reset and sign-out with email and password. Errors are mapped to clear, localized messages, and sign-in errors do not reveal whether an account exists | [docs/phase1.md](docs/phase1.md) |
-| Account settings | ✅ | Email, display name, language, notification permission status, home electricity tariff, sign-out, and account deletion confirmed with the password (see [known limitations](#current-status-and-known-limitations)) | (no separate document) |
-| My Garage (F1) | ✅ | Mandatory vehicle type, powertrain for hybrids and optional battery capacity; the type decides whether refuelling, charging or both are offered. Add, edit, archive (read-only, no restore) and permanently delete vehicles; Active and Archive tabs; vehicle photo from the camera or gallery; dashboard vehicle selection | [docs/f1-my-garage.md](docs/f1-my-garage.md) |
-| Maintenance log | ✅ | Maintenance records with an optional attachment, history, details and a next-service suggestion | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
-| Fuel & charging log | ✅ | By vehicle type: refuels with consumption from full tank to full tank; charges with date and time, cost by home tariff or amount paid, and kWh/100 km; one estimated energy cost per 100 km for a plug-in hybrid; trends | same |
-| Expenses | ✅ | Expenses in seven categories, a monthly summary and a date-range filter. Maintenance, fuel and charging costs are included without being copied, so each is counted once | same |
-| Service reminders (F6) | ✅ | Date and mileage reminders with overdue, due-soon and upcoming status; a dashboard card; local notifications at 09:00 the day before and on the due date, exact when Android allows it | [docs/f6-service-reminders.md](docs/f6-service-reminders.md) |
-| Invoice scanning (F7) | 🟡 | Photo, gallery or PDF; a one-time privacy consent; Gemini extracts the date, type, description and cost; the user reviews and confirms; the maintenance record links to the original invoice. 10 of 11 acceptance criteria passed. Accuracy on **real printed invoices** (INV-AC-09) has not been tested yet | [docs/f7-invoice-scanning.md](docs/f7-invoice-scanning.md) |
-| AI assistant (F8) | 🟡 | Questions with optional vehicle context, and analysis of a vehicle's history. Cost totals are calculated by the app, not by the model. Conversations are kept in memory only. The real model is verified by one synthetic request; real answers have not been evaluated yet | [docs/f8-ai-assistant.md](docs/f8-ai-assistant.md) |
-| Design system | ✅ | Design tokens, Light, Dark and System theme (remembered), and the Heebo and Inter fonts bundled with the app | [docs/sprint01/README.md](docs/sprint01/README.md) |
+| Authentication | ✅ | Registration, sign-in, password reset and sign-out with email and password. Errors are mapped to clear, localized messages, and sign-in errors do not reveal whether an account exists | [docs/architecture/account-and-settings.md](docs/architecture/account-and-settings.md) |
+| Account settings | ✅ | Email, display name, language, notification permission status, home electricity tariff, sign-out, and account deletion confirmed with the password (see [known limitations](#current-status-and-known-limitations)) | [docs/architecture/account-and-settings.md](docs/architecture/account-and-settings.md) |
+| My Garage (GAR) | ✅ | Mandatory vehicle type, powertrain for hybrids and optional battery capacity; the type decides whether refuelling, charging or both are offered. Add, edit, archive (read-only, no restore) and permanently delete vehicles; Active and Archive tabs; vehicle photo from the camera or gallery; dashboard vehicle selection | [docs/features/GAR-my-garage.md](docs/features/GAR-my-garage.md) |
+| Maintenance log (MNT) | ✅ | Maintenance records with an optional attachment, history, details and a next-service suggestion | [docs/features/MNT-maintenance-log.md](docs/features/MNT-maintenance-log.md) |
+| Fuel & charging log (FUEL) | ✅ | By vehicle type: refuels with consumption from full tank to full tank; charges with date and time, cost by home tariff or amount paid, and kWh/100 km; one estimated energy cost per 100 km for a plug-in hybrid; trends | [docs/features/FUEL-fuel-and-charging.md](docs/features/FUEL-fuel-and-charging.md) |
+| Expenses (EXP) | ✅ | Expenses in seven categories, a monthly summary and a date-range filter. Maintenance, fuel and charging costs are included without being copied, so each is counted once | [docs/features/EXP-expenses.md](docs/features/EXP-expenses.md) |
+| Service reminders (REM) | ✅ | Date-based reminders (insurance, vehicle licence, next service) with upcoming, overdue, completed and off states; a dashboard card; local notifications at 09:00 the day before and on the due date, exact when Android allows it | [docs/features/REM-service-reminders.md](docs/features/REM-service-reminders.md) |
+| Invoice scanning (INV) | 🟡 | Photo, gallery or PDF; a one-time privacy consent; Gemini extracts the date, type, description and cost; the user reviews and confirms; the maintenance record links to the original invoice. 10 of 11 acceptance criteria passed. Accuracy on **real printed invoices** (INV-AC-09) has not been tested yet | [docs/features/INV-invoice-scanning.md](docs/features/INV-invoice-scanning.md) |
+| AI assistant (AI) | 🟡 | Questions with optional vehicle context, and analysis of a vehicle's history. Cost totals are calculated by the app, not by the model. Conversations are kept in memory only. The real model is verified by one synthetic request; real answers have not been evaluated yet | [docs/features/AI-ai-assistant.md](docs/features/AI-ai-assistant.md) |
+| Design system | ✅ | Design tokens, Light, Dark and System theme (remembered), and the Heebo and Inter fonts bundled with the app | [docs/archive/sprint01/README.md](docs/archive/sprint01/README.md) (historical) |
 | Google / Apple sign-in | ⏳ | Not implemented | |
 | Invoice list screen | ⏳ | Not implemented; rejected invoices are not visible in the app | |
 
-The product requirement documents in [docs/sprint01/](docs/sprint01/) are
-**planning documents**. The implementation notes linked above record what was
-actually built and verified.
+The official PRDs are kept by the team outside this repository and are the
+source of truth ([docs/README.md](docs/README.md#official-prds)). The feature
+documents linked above record what was actually built and verified, the status
+of every requirement, and the differences from the PRDs
+([docs/prd-status.md](docs/prd-status.md)). The drafts in
+[docs/archive/sprint01/](docs/archive/sprint01/) are historical planning
+documents, superseded by the official PRDs.
 
 ## Architecture
 
@@ -261,11 +267,13 @@ lib/
     auth/                   Sign-in, registration, password reset, sign-out
     account/                Account settings and account deletion
     dashboard/              Main screen
-    vehicles/               My Garage (F1)
-    maintenance/  fuel/  expenses/
-    reminders/              Service reminders and notifications (F6)
-    invoices/               Invoice scanning (F7)
-    assistant/              AI assistant (F8)
+    vehicles/               My Garage (GAR)
+    maintenance/            Maintenance log (MNT)
+    fuel/                   Fuel and charging log (FUEL)
+    expenses/               Expenses and monthly summary (EXP), dashboard record section
+    reminders/              Service reminders and notifications (REM)
+    invoices/               Invoice scanning (INV)
+    assistant/              AI assistant (AI)
   shared/                   AI layer, file storage, data errors, formatting, shared widgets
   l10n/                     ARB files and generated localizations
 supabase/                   Edge Function carcare-files, storage and quota SQL
@@ -274,7 +282,7 @@ test_emulator/              Firestore rules tests (Firestore Emulator)
 test_contract/              Dart client against the real Edge Function handler
 integration_test/           Device tests (emulators) and opt-in real-Gemini tests
 tool/                       Embeds the synthetic invoice fixtures for device tests
-docs/                       Implementation notes, PRDs and evidence
+docs/                       Feature documents, architecture, PRD status, archive and evidence
 ```
 
 ## Testing and quality assurance
@@ -298,8 +306,10 @@ firebase emulators:exec --config firebase.isolated.json --project demo-carcare-i
   --only firestore "flutter test test_emulator"
 
 # Device integration tests. They install the app and uninstall it afterwards.
+# Run one *_flow_test.dart file at a time: the integration_test folder also
+# holds opt-in gemini_*_test.dart files that contact the real Gemini service.
 firebase emulators:exec --config firebase.isolated.json --project carcare-f449a \
-  --only auth,firestore "flutter test integration_test -d <android-emulator-id>"
+  --only auth,firestore "flutter test integration_test/vehicles_flow_test.dart -d <android-emulator-id>"
 
 # Edge Function
 node --test "supabase/functions/carcare-files/tests/*.test.ts"
@@ -318,7 +328,7 @@ Latest local run (22/12/2026):
 
 Earlier device and real-model results, with their dates, are recorded in the
 feature documents, for example
-[docs/f7-invoice-scanning.md §5](docs/f7-invoice-scanning.md). No code-coverage
+[docs/features/INV-invoice-scanning.md §5](docs/features/INV-invoice-scanning.md#5-tests). No code-coverage
 figure is recorded.
 
 ## Getting started
@@ -386,31 +396,33 @@ flutter run --dart-define-from-file=config/dev.local.json
 ```
 
 The file format, the available switches and the Supabase deployment steps are
-described in [docs/environments.md](docs/environments.md) and
-[docs/f1-my-garage.md §5](docs/f1-my-garage.md).
+described in
+[docs/architecture/environments.md](docs/architecture/environments.md#supabase-file-storage-setup).
 
 ## Team
 
 Each team member owns a set of features, defined by that feature's product
 requirements document (PRD). The PRD files are kept outside this repository.
-The implementation notes linked below record what was built and verified.
+The feature documents linked below record what was built and verified. (The
+PRD title pages show a different division; the division below was decided on
+22/12/2026, see [docs/prd-status.md](docs/prd-status.md#4-conflicts-that-need-a-decision), C-01.)
 
 ### Selen Amasha (4 features)
 
-| Feature | PRD | Implementation notes |
-|---|---|---|
-| My Garage: vehicle management (המוסך שלי – ניהול כלי רכב) | `CarCare_PRD_MyGarage_v1.1.docx` | [docs/f1-my-garage.md](docs/f1-my-garage.md) |
-| Maintenance log (יומן טיפולים ותחזוקה) | `CarCare_PRD_MaintenanceLog_v1.0.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
-| Fuel log and consumption (יומן תדלוקים וצריכת דלק) | `CarCare_PRD_FuelLog_v1.1.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
-| Expenses and monthly summary (הוצאות וסיכום חודשי) | `CarCare_PRD_Expenses_v1.1.docx` | [docs/records-maintenance-fuel-expenses.md](docs/records-maintenance-fuel-expenses.md) |
+| ID | Feature | PRD | Documentation |
+|---|---|---|---|
+| GAR | My Garage: vehicle management (המוסך שלי – ניהול כלי רכב) | `CarCare_PRD_MyGarage_v1.1.docx` | [docs/features/GAR-my-garage.md](docs/features/GAR-my-garage.md) |
+| MNT | Maintenance log (יומן טיפולים ותחזוקה) | `CarCare_PRD_MaintenanceLog_v1.0.docx` | [docs/features/MNT-maintenance-log.md](docs/features/MNT-maintenance-log.md) |
+| EXP | Expenses and monthly summary (הוצאות וסיכום חודשי) | `CarCare_PRD_Expenses_v1.1.docx` | [docs/features/EXP-expenses.md](docs/features/EXP-expenses.md) |
+| FUEL | Fuel and charging log (יומן תדלוקים, טעינות וצריכה) | `CarCare_PRD_FuelLog_v1.1.docx` | [docs/features/FUEL-fuel-and-charging.md](docs/features/FUEL-fuel-and-charging.md) |
 
 ### Lana Safadi (3 features)
 
-| Feature | PRD | Implementation notes |
-|---|---|---|
-| Service reminders and notifications (תזכורות שירות והתראות) | `CarCare_PRD_ServiceReminders_v1.0.docx` | [docs/f6-service-reminders.md](docs/f6-service-reminders.md) |
-| AI assistant and history analysis (עוזר AI וניתוח היסטוריה) | `CarCare_PRD_AIAssistant_v1.0.docx` | [docs/f8-ai-assistant.md](docs/f8-ai-assistant.md) |
-| Invoice scanning (סריקת חשבונית) | `CarCare_PRD_InvoiceScan_v1.0.docx` | [docs/f7-invoice-scanning.md](docs/f7-invoice-scanning.md) |
+| ID | Feature | PRD | Documentation |
+|---|---|---|---|
+| REM | Service reminders and notifications (תזכורות שירות והתראות) | `CarCare_PRD_ServiceReminders_v1.0.docx` | [docs/features/REM-service-reminders.md](docs/features/REM-service-reminders.md) |
+| INV | Invoice scanning (סריקת חשבונית) | `CarCare_PRD_InvoiceScan_v1.0.docx` | [docs/features/INV-invoice-scanning.md](docs/features/INV-invoice-scanning.md) |
+| AI | AI assistant and history analysis (עוזר AI וניתוח היסטוריה) | `CarCare_PRD_AIAssistant_v1.0.docx` | [docs/features/AI-ai-assistant.md](docs/features/AI-ai-assistant.md) |
 
 ## Current status and known limitations
 
