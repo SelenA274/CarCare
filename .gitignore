@@ -49,3 +49,6 @@ app.*.map.json
 
 # Local-only run settings (App Check debug token etc.): never committed.
 /config/*.local.json
+
+# Graphify local code graph (generated)
+graphify-out/
