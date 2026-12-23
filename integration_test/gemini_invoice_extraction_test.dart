@@ -6,8 +6,8 @@
 // the free-tier quota. It reads and writes NO Firestore or Supabase data.
 //
 // The fixtures are synthetic (fictional data). They are NOT real printed
-// invoices and do not count towards INV-AC-09 (docs/f7-invoice-scanning.md
-// §5.2).
+// invoices and do not count towards INV-AC-09
+// (docs/features/INV-invoice-scanning.md §5.2).
 //
 //   dart run tool/embed_invoice_fixtures.dart
 //   flutter test integration_test/gemini_invoice_extraction_test.dart \

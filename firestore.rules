@@ -432,14 +432,15 @@ service cloud.firestore {
 
     function isValidFuel(data) {
       return data.keys().hasAll([
-          'ownerId', 'vehicleId', 'date', 'liters', 'amountAgorot',
+          'ownerId', 'vehicleId', 'date', 'time', 'liters', 'amountAgorot',
           'odometerKm', 'fullTank', 'odometerDecreaseConfirmed',
           'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
-          'ownerId', 'vehicleId', 'date', 'liters', 'amountAgorot',
+          'ownerId', 'vehicleId', 'date', 'time', 'liters', 'amountAgorot',
           'odometerKm', 'fullTank', 'odometerDecreaseConfirmed',
           'createdAt', 'updatedAt'])
         && isPastOrTodayDate(data.date)
+        && isClockTime(data.time)
         && data.liters is number && data.liters > 0 && data.liters <= 1000
         && data.amountAgorot is int
         && data.amountAgorot > 0 && data.amountAgorot <= 100000000
@@ -447,6 +448,12 @@ service cloud.firestore {
         && data.odometerKm >= 0 && data.odometerKm <= 2000000
         && data.fullTank is bool
         && data.odometerDecreaseConfirmed is bool;
+    }
+
+    // Local time of day of a refuel or charge, `HH:MM` (FUEL §9.1).
+    function isClockTime(value) {
+      return value is string
+        && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
     }
 
     function isValidCharging(data) {
@@ -461,8 +468,7 @@ service cloud.firestore {
           'batteryAfter', 'odometerDecreaseConfirmed', 'createdAt',
           'updatedAt'])
         && isPastOrTodayDate(data.date)
-        && data.time is string
-        && data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && isClockTime(data.time)
         && data.energyKwh is number
         && data.energyKwh > 0 && data.energyKwh <= 1000
         && data.location in ['home', 'publicStation', 'other']

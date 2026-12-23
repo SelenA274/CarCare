@@ -27,11 +27,9 @@ abstract final class ChargingFields {
 /// every record date: a charge stays on the day and in the month the user
 /// chose, whatever time zone the device is in later.
 abstract final class ChargingMapper {
-  static final RegExp _time = RegExp(r'^([01][0-9]|2[0-3]):([0-5][0-9])$');
-
   static Map<String, Object?> toMap(ChargingDetails d) => {
     ChargingFields.date: CalendarDate.format(d.chargedAt),
-    ChargingFields.time: _formatTime(d.chargedAt),
+    ChargingFields.time: CalendarDate.formatTime(d.chargedAt),
     ChargingFields.energyKwh: d.energyKwh,
     ChargingFields.location: d.location.name,
     ChargingFields.amountAgorot: d.amountAgorot,
@@ -42,15 +40,12 @@ abstract final class ChargingMapper {
     ChargingFields.odometerDecreaseConfirmed: d.odometerDecreaseConfirmed,
   };
 
-  static String _formatTime(DateTime t) =>
-      '${t.hour.toString().padLeft(2, '0')}:'
-      '${t.minute.toString().padLeft(2, '0')}';
-
   /// `null` when the document is not a valid charge.
   static ChargingRecord? fromMap(String id, Map<String, dynamic> data) {
-    final date = CalendarDate.parse(data[ChargingFields.date]);
-    final time = data[ChargingFields.time];
-    final match = time is String ? _time.firstMatch(time) : null;
+    final chargedAt = CalendarDate.parseDateTime(
+      data[ChargingFields.date],
+      data[ChargingFields.time],
+    );
     final energy = data[ChargingFields.energyKwh];
     final location = ChargingLocation.values
         .asNameMap()[data[ChargingFields.location]];
@@ -59,8 +54,7 @@ abstract final class ChargingMapper {
     final odometer = data[ChargingFields.odometerKm];
     final before = data[ChargingFields.batteryBefore];
     final after = data[ChargingFields.batteryAfter];
-    if (date == null ||
-        match == null ||
+    if (chargedAt == null ||
         energy is! num ||
         location == null ||
         amount is! num ||
@@ -74,13 +68,7 @@ abstract final class ChargingMapper {
       id: id,
       vehicleId: vehicleId is String ? vehicleId : '',
       details: ChargingDetails(
-        chargedAt: DateTime(
-          date.year,
-          date.month,
-          date.day,
-          int.parse(match.group(1)!),
-          int.parse(match.group(2)!),
-        ),
+        chargedAt: chargedAt,
         energyKwh: energy.toDouble(),
         location: location,
         amountAgorot: amount.toInt(),

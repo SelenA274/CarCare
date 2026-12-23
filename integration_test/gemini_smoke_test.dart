@@ -5,7 +5,7 @@
 // against the free-tier quota. It reads and writes no Firestore data.
 //
 // Needs the App Check debug token registered in the Firebase console and
-// kept in the git-ignored config/dev.local.json (docs/environments.md):
+// kept in the git-ignored config/dev.local.json (docs/architecture/environments.md):
 //   flutter test integration_test/gemini_smoke_test.dart -d <android-emulator-id> \
 //     --dart-define-from-file=config/dev.local.json
 //

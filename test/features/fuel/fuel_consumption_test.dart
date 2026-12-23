@@ -20,7 +20,7 @@ FuelRecord refuel(
   id: id,
   vehicleId: 'v1',
   details: FuelDetails(
-    date: DateTime(2026, 11, day),
+    refueledAt: DateTime(2026, 11, day),
     liters: liters,
     amountAgorot: amount,
     odometerKm: odometer,
@@ -181,14 +181,37 @@ void main() {
       expect(FuelValidators.date(DateTime(2026, 12, 14), now: now), isNull);
     });
 
+    test('time: today not later than now; another day is checked by date', () {
+      final now = DateTime(2026, 12, 14, 10, 30);
+      expect(FuelValidators.time(null, now: now), isNull);
+      expect(
+        FuelValidators.time(DateTime(2026, 12, 14, 10, 30), now: now),
+        isNull,
+      );
+      expect(
+        FuelValidators.time(DateTime(2026, 12, 14, 10, 31), now: now),
+        FuelFieldError.timeInFuture,
+      );
+      expect(
+        FuelValidators.time(DateTime(2026, 12, 13, 23, 59), now: now),
+        isNull,
+      );
+      expect(
+        FuelValidators.time(DateTime(2026, 12, 15, 1), now: now),
+        isNull,
+        reason: 'reported as dateInFuture',
+      );
+    });
+
     test('buildDetails parses exact values', () {
       final d = FuelValidators.buildDetails(
-        date: DateTime(2026, 11, 2, 18, 30),
+        refueledAt: DateTime(2026, 11, 2, 18, 30, 45),
         liters: '40,25',
         amount: '281.75',
         odometer: ' 52000 ',
         fullTank: false,
       );
+      expect(d.refueledAt, DateTime(2026, 11, 2, 18, 30), reason: 'to minute');
       expect(d.date, DateTime(2026, 11, 2));
       expect(d.liters, 40.25);
       expect(d.amountAgorot, 28175);
@@ -202,9 +225,28 @@ void main() {
     final r = refuel('a', 3, 10000, 40.5, full: false, confirmedDecrease: true);
     final map = {...FuelMapper.toMap(r.details), 'vehicleId': 'v1'};
     expect(map['date'], '2026-11-03');
+    expect(map['time'], '00:00');
     final back = FuelMapper.fromMap('a', map)!;
     expect(back.details, r.details);
     expect(back.vehicleId, 'v1');
     expect(FuelMapper.fromMap('x', {'date': 'bad'}), isNull);
+
+    final timed = FuelDetails(
+      refueledAt: DateTime(2026, 11, 3, 7, 5),
+      liters: 30,
+      amountAgorot: 20000,
+      odometerKm: 10000,
+    );
+    final timedMap = FuelMapper.toMap(timed);
+    expect(timedMap['time'], '07:05');
+    expect(FuelMapper.fromMap('t', timedMap)!.details, timed);
+    // The time is required; no date-only fallback.
+    for (final time in [null, '', '7:05', '24:00', '12:60', 705]) {
+      expect(
+        FuelMapper.fromMap('t', {...timedMap, 'time': time}),
+        isNull,
+        reason: '$time',
+      );
+    }
   });
 }

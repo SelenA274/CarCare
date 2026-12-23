@@ -100,7 +100,7 @@ Future<void> _open(
         id: 'f$i',
         vehicleId: 'v1',
         details: FuelDetails(
-          date: today.subtract(Duration(days: 10 - i)),
+          refueledAt: today.subtract(Duration(days: 10 - i)),
           liters: 999.99,
           amountAgorot: 99999999,
           odometerKm: odo,

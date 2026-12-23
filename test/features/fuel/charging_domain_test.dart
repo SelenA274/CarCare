@@ -45,13 +45,15 @@ FuelRecord refuel(
   String id,
   int day,
   int odometer, {
+  int hour = 8,
+  int minute = 0,
   int amount = 20000,
   bool confirmedDecrease = false,
 }) => FuelRecord(
   id: id,
   vehicleId: 'v1',
   details: FuelDetails(
-    date: DateTime(2026, 11, day),
+    refueledAt: DateTime(2026, 11, day, hour, minute),
     liters: 30,
     amountAgorot: amount,
     odometerKm: odometer,
@@ -248,14 +250,14 @@ void main() {
   });
 
   group('OdometerHistory (FUEL-FR-03/14)', () {
-    final refuels = [refuel('f1', 1, 10000), refuel('f2', 5, 10300)];
+    final refuels = [refuel('f1', 1, 10000), refuel('f2', 5, 10300, hour: 12)];
     final charges = [
       charge('c1', nov(3), 10200),
       charge('c2', nov(5, 7), 10250),
       charge('c3', nov(5, 20), 10400),
     ];
 
-    test('merges by date; on one day by time, refuels by odometer', () {
+    test('merges by date and time, refuels and charges together', () {
       expect(OdometerHistory.merge(refuels, charges).map((e) => e.id), [
         'f1',
         'c1',
@@ -263,6 +265,32 @@ void main() {
         'f2',
         'c3',
       ]);
+    });
+
+    test('several refuels on one day are ordered by their time', () {
+      final day = [
+        refuel('late', 5, 100, hour: 18),
+        refuel('early', 5, 300, hour: 6),
+        refuel('noon', 5, 200, hour: 12),
+      ];
+      expect(OdometerHistory.merge(day, const []).map((e) => e.id), [
+        'early',
+        'noon',
+        'late',
+      ], reason: 'by time, not by odometer');
+      final sorted = [...day]..sort(FuelRecord.chronological);
+      expect(sorted.map((r) => r.id), ['early', 'noon', 'late']);
+    });
+
+    test('in the same minute: by odometer, a refuel before a charge with the '
+        'same one', () {
+      expect(
+        OdometerHistory.merge(
+          [refuel('f', 5, 200, hour: 9), refuel('g', 5, 100, hour: 9)],
+          [charge('c', nov(5, 9), 200)],
+        ).map((e) => e.id),
+        ['g', 'f', 'c'],
+      );
     });
 
     test('the merged order does not depend on the input order, also with a '
@@ -294,22 +322,30 @@ void main() {
       expect(at(nov(4), 10200), isNull);
       expect(at(nov(5, 12), 10249)!.id, 'c2');
       expect(at(nov(5, 6), 10249), isNull, reason: 'before c2');
+      expect(at(nov(5, 13), 10299)!.id, 'f2', reason: 'refuel at 12:00');
       expect(at(DateTime(2026, 10, 1), 1), isNull, reason: 'nothing before');
     });
 
-    test('a refuel is compared with refuels and charges of earlier days', () {
-      OdometerEntry? on(int day, int km) => OdometerHistory.decreaseAtRefuel(
-        refuels,
-        charges,
-        date: DateTime(2026, 11, day),
-        odometerKm: km,
-      );
-      expect(on(4, 10100)!.id, 'c1');
-      expect(on(6, 10399)!.id, 'c3');
-      expect(on(6, 10400), isNull);
-      // A refuel has no time: the same day's order is unknown.
-      expect(on(5, 10210), isNull);
-      expect(on(1, 5), isNull);
+    test('a refuel is compared with the latest refuel or charge before it, '
+        'earlier the same day too', () {
+      OdometerEntry? at(DateTime time, int km) =>
+          OdometerHistory.decreaseAtRefuel(
+            refuels,
+            charges,
+            refueledAt: time,
+            odometerKm: km,
+          );
+      expect(at(nov(4), 10100)!.id, 'c1');
+      expect(at(nov(6), 10399)!.id, 'c3');
+      expect(at(nov(6), 10400), isNull);
+      // Same day: only the records before the refuel's time count.
+      expect(at(nov(5, 8), 10210)!.id, 'c2', reason: 'after c2 at 07:00');
+      expect(at(nov(5, 6), 10210), isNull, reason: 'before c2');
+      expect(at(nov(5, 21), 10399)!.id, 'c3');
+      expect(at(nov(5, 13), 10299)!.id, 'f2', reason: 'refuel at 12:00');
+      // A record in the same minute has no known order.
+      expect(at(nov(5, 12), 10299), isNull, reason: 'f2 is at 12:00 too');
+      expect(at(nov(1), 5), isNull);
     });
   });
 

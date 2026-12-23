@@ -10,6 +10,7 @@ import '../domain/fuel_repository.dart';
 /// Firestore field names of a refuel.
 abstract final class FuelFields {
   static const date = 'date';
+  static const time = 'time';
   static const liters = 'liters';
   static const amountAgorot = 'amountAgorot';
   static const odometerKm = 'odometerKm';
@@ -18,9 +19,13 @@ abstract final class FuelFields {
 }
 
 /// Converts refuels to and from Firestore maps. Pure, unit-tested.
+///
+/// The local date and time are stored as text (`YYYY-MM-DD`, `HH:MM`), like
+/// a charge.
 abstract final class FuelMapper {
   static Map<String, Object?> toMap(FuelDetails d) => {
-    FuelFields.date: CalendarDate.format(d.date),
+    FuelFields.date: CalendarDate.format(d.refueledAt),
+    FuelFields.time: CalendarDate.formatTime(d.refueledAt),
     FuelFields.liters: d.liters,
     FuelFields.amountAgorot: d.amountAgorot,
     FuelFields.odometerKm: d.odometerKm,
@@ -30,11 +35,17 @@ abstract final class FuelMapper {
 
   /// `null` when the document is not a valid refuel.
   static FuelRecord? fromMap(String id, Map<String, dynamic> data) {
-    final date = CalendarDate.parse(data[FuelFields.date]);
+    final refueledAt = CalendarDate.parseDateTime(
+      data[FuelFields.date],
+      data[FuelFields.time],
+    );
     final liters = data[FuelFields.liters];
     final amount = data[FuelFields.amountAgorot];
     final odometer = data[FuelFields.odometerKm];
-    if (date == null || liters is! num || amount is! num || odometer is! num) {
+    if (refueledAt == null ||
+        liters is! num ||
+        amount is! num ||
+        odometer is! num) {
       return null;
     }
     final vehicleId = data[VehicleRecordStore.vehicleIdField];
@@ -42,7 +53,7 @@ abstract final class FuelMapper {
       id: id,
       vehicleId: vehicleId is String ? vehicleId : '',
       details: FuelDetails(
-        date: date,
+        refueledAt: refueledAt,
         liters: liters.toDouble(),
         amountAgorot: amount.toInt(),
         odometerKm: odometer.toInt(),

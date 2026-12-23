@@ -1849,7 +1849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chargingFormEditTitle => 'Edit charging';
 
   @override
-  String get chargingTimeLabel => 'Time';
+  String get recordTimeLabel => 'Time';
 
   @override
   String get chargingEnergyLabel => 'Energy charged (kWh)';
@@ -1879,7 +1879,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chargingAmountHint => 'Enter 0 for free charging';
 
   @override
-  String get chargingTimeInFuture => 'The time can\'t be in the future';
+  String get recordTimeInFuture => 'The time can\'t be in the future';
 
   @override
   String get chargingEnergyRequired => 'Enter the energy charged';

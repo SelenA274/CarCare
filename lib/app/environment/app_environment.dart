@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 
 import '../../shared/files/supabase_file_store.dart';
 
-/// The app's single environment, in one place (docs/environments.md).
+/// The app's single environment, in one place (docs/architecture/environments.md).
 /// Values are public client identifiers only; secrets never appear here.
 class EnvironmentConfig {
   const EnvironmentConfig({

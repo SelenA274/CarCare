@@ -91,7 +91,7 @@ class FuelFormController extends ChangeNotifier {
       final previous = OdometerHistory.decreaseAtRefuel(
         _history.refuels.where((r) => r.id != recordId),
         _history.charges,
-        date: details.date,
+        refueledAt: details.refueledAt,
         odometerKm: details.odometerKm,
       );
       if (previous != null && !confirmDecrease) {

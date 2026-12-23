@@ -7,6 +7,9 @@ enum FuelFieldError {
   dateRequired,
   dateInFuture,
 
+  /// Today, but later than now.
+  timeInFuture,
+
   /// Outside the supported calendar range (CalendarDate.minYear …).
   dateInvalid,
   litersRequired,
@@ -45,6 +48,14 @@ abstract final class FuelValidators {
       return FuelFieldError.dateInFuture;
     }
     return null;
+  }
+
+  /// The time of day of [value]; a later day is reported by [date].
+  static FuelFieldError? time(DateTime? value, {DateTime? now}) {
+    if (value == null || date(value, now: now) != null) return null;
+    return value.isAfter(now ?? DateTime.now())
+        ? FuelFieldError.timeInFuture
+        : null;
   }
 
   static FuelFieldError? liters(String? value) => switch (_parseLiters(
@@ -91,13 +102,13 @@ abstract final class FuelValidators {
 
   /// Builds the details from validated form values.
   static FuelDetails buildDetails({
-    required DateTime date,
+    required DateTime refueledAt,
     required String liters,
     required String amount,
     required String odometer,
     required bool fullTank,
   }) => FuelDetails(
-    date: CalendarDate.dateOnly(date),
+    refueledAt: CalendarDate.toMinute(refueledAt),
     liters: _parseLiters(liters).value! / 100,
     amountAgorot: Money.parse(amount).value!,
     odometerKm: int.parse(odometer.trim()),

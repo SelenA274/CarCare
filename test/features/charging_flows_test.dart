@@ -89,7 +89,7 @@ class _Harness {
           id: id,
           vehicleId: 'v1',
           details: FuelDetails(
-            date: CalendarDate.dateOnly(date),
+            refueledAt: CalendarDate.dateOnly(date),
             liters: 30,
             amountAgorot: amount,
             odometerKm: odometer,

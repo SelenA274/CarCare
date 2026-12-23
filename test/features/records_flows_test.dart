@@ -390,7 +390,7 @@ void main() {
             id: id,
             vehicleId: 'v1',
             details: FuelDetails(
-              date: today.subtract(Duration(days: days)),
+              refueledAt: today.subtract(Duration(days: days)),
               liters: 30,
               amountAgorot: 20000,
               odometerKm: odometer,
@@ -404,6 +404,54 @@ void main() {
       await _tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
       await _tap(tester, find.byKey(const Key('vehicleDetails.fuel')));
     }
+
+    testWidgets('FUEL §9.1: a refuel has a required time, shown in the list '
+        'and kept when edited', (tester) async {
+      final h = _Harness();
+      final at = today
+          .subtract(const Duration(days: 1))
+          .add(const Duration(hours: 7, minutes: 5));
+      h.fuel.seed(
+        'u1',
+        FuelRecord(
+          id: 'f1',
+          vehicleId: 'v1',
+          details: FuelDetails(
+            refueledAt: at,
+            liters: 30,
+            amountAgorot: 20000,
+            odometerKm: 10000,
+          ),
+        ),
+      );
+      await h.start(tester);
+
+      // A new refuel offers the time field (default: now).
+      await _tap(tester, find.byKey(const Key('dashboard.addFuel')));
+      expect(find.byKey(const Key('fuelForm.time')), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('fuelForm.cancel')));
+
+      await openLogFromDetails(tester);
+      final tile = find.byKey(const Key('fuel.record.f1'));
+      expect(
+        find.descendant(of: tile, matching: find.textContaining('07:05')),
+        findsOneWidget,
+      );
+
+      await _tap(tester, tile);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('fuelForm.time')),
+          matching: find.text('07:05'),
+        ),
+        findsOneWidget,
+      );
+      await _enter(tester, 'fuelForm.liters', '31');
+      await _tap(tester, find.byKey(const Key('fuelForm.save')));
+      final saved = h.fuel.records('u1', 'v1').single.details;
+      expect(saved.refueledAt, at);
+      expect(saved.liters, 31);
+    });
 
     for (final (type, powertrain) in [
       (VehicleType.petrol, null),
@@ -499,7 +547,7 @@ void main() {
           id: 'f0',
           vehicleId: 'v1',
           details: FuelDetails(
-            date: today.subtract(const Duration(days: 3)),
+            refueledAt: today.subtract(const Duration(days: 3)),
             liters: 40,
             amountAgorot: 28000,
             odometerKm: 10000,
@@ -537,7 +585,7 @@ void main() {
           id: 'f1',
           vehicleId: 'v1',
           details: FuelDetails(
-            date: today,
+            refueledAt: today,
             liters: 40,
             amountAgorot: 30000,
             odometerKm: 10000,

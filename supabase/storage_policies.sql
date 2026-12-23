@@ -1,7 +1,8 @@
 -- CarCare – Supabase Storage bucket for app files.
 --
--- NOT APPLIED. Review, then run once in the Supabase SQL editor of the
--- CarCare Supabase project. See docs/f1-my-garage.md.
+-- Applied to the CarCare Supabase project. Run once in its SQL editor when
+-- setting the project up again. See docs/architecture/environments.md
+-- ("Supabase file storage setup") and docs/architecture/architecture.md §8.
 --
 -- Access model:
 --   * The app never talks to Supabase Storage directly. Every upload,

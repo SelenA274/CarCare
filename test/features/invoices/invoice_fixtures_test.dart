@@ -1,5 +1,5 @@
-// The synthetic invoices of test/fixtures/invoices (F7 QA, docs/
-// f7-invoice-scanning.md §5.2): they pass the app's own file checks, and
+// The synthetic invoices of test/fixtures/invoices (INV QA,
+// docs/features/INV-invoice-scanning.md §5.2): they pass the app's own file checks, and
 // the answer a correct reading gives ("model" in expected.json) becomes
 // exactly what the review screen must show ("app"). No AI is called here;
 // the real model is measured by integration_test/

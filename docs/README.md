@@ -143,17 +143,19 @@ Account requirements (FR-001 – FR-005) exist only in the main PRD.
 ## Tests
 
 Run on 22/12/2026 on Windows with Flutter 3.47.9, Node 24.15.0, Firebase CLI
-15.38.1 and Java 21, from the repository root. Not re-run for the
-documentation reorganization of 23/12/2026, which changed no code.
+15.38.1 and Java 21, from the repository root. Static analysis, unit and
+widget, Firestore rules and the device test `records_flow_test.dart` were run
+again on 23/12/2026 for the refuel time (D-11); the other suites were not, as
+that change does not touch them.
 
 | Suite | Command | Result |
 |---|---|---|
 | Static analysis | `flutter analyze` | No issues |
-| Unit and widget | `flutter test` | 1,093 passed |
-| Firestore rules | `firebase emulators:exec --config firebase.isolated.json --project demo-carcare-isolated --only firestore "flutter test test_emulator"` | 99 passed |
+| Unit and widget | `flutter test` | 1,097 passed (23/12/2026) |
+| Firestore rules | `firebase emulators:exec --config firebase.isolated.json --project demo-carcare-isolated --only firestore "flutter test test_emulator"` | 99 passed (23/12/2026) |
 | Edge Function | `node --test "supabase/functions/carcare-files/tests/*.test.ts"` | 85 passed |
 | File service contract | see below | 8 passed |
-| Device integration | see below | 16 passed on a Pixel 8 Android emulator with local Firebase emulators: vehicles 5, records 4, invoice scanning 1, sign-in 6 |
+| Device integration | see below | 16 passed on a Pixel 8 Android emulator with local Firebase emulators: vehicles 5, records 4, invoice scanning 1, sign-in 6 (22/12/2026); records 4 passed again on 23/12/2026 |
 | Real Gemini (opt-in) | [INV §5](features/INV-invoice-scanning.md#5-tests) | **Not run** (last run 15/12/2026) |
 
 File service contract (Bash; the first command keeps running in its own

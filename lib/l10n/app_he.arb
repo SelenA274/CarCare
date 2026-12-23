@@ -2304,9 +2304,9 @@
   "@chargingFormEditTitle": {
     "description": "Charging form title (edit)"
   },
-  "chargingTimeLabel": "שעה",
-  "@chargingTimeLabel": {
-    "description": "Charging form field"
+  "recordTimeLabel": "שעה",
+  "@recordTimeLabel": {
+    "description": "Refuel and charging form field"
   },
   "chargingEnergyLabel": "אנרגיה שנטענה (קוט״ש)",
   "@chargingEnergyLabel": {
@@ -2344,9 +2344,9 @@
   "@chargingAmountHint": {
     "description": "Hint of the amount field"
   },
-  "chargingTimeInFuture": "השעה לא יכולה להיות בעתיד",
-  "@chargingTimeInFuture": {
-    "description": "Charging form error"
+  "recordTimeInFuture": "השעה לא יכולה להיות בעתיד",
+  "@recordTimeInFuture": {
+    "description": "Refuel and charging form error"
   },
   "chargingEnergyRequired": "יש להזין את האנרגיה שנטענה",
   "@chargingEnergyRequired": {

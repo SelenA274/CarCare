@@ -43,7 +43,7 @@ import 'shared/files/file_store.dart';
 import 'shared/files/supabase_file_store.dart';
 
 // One shared environment: Firebase project carcare-f449a (`flutter run`).
-// See docs/environments.md. All project identifiers are in
+// See docs/architecture/environments.md. All project identifiers are in
 // lib/app/environment/environments.dart.
 //
 // Optional development-only switches (debug builds only; a release build

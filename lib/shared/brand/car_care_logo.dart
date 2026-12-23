@@ -16,7 +16,7 @@ enum LogoVariant {
 
 /// CarCare brand symbol: a minimal, aerodynamic coupe in side profile with
 /// speed lines. Drawn in code (no image assets), so it stays sharp at every
-/// size. The same geometry is exported as SVG in docs/brand/.
+/// size.
 ///
 /// Logos are never mirrored, including in the RTL (Hebrew) interface.
 class CarSymbol extends StatelessWidget {

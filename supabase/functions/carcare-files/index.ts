@@ -1,6 +1,8 @@
-// Supabase Edge Function entry point (Deno). NOT DEPLOYED.
+// Supabase Edge Function entry point (Deno). Deployed to the CarCare
+// Supabase project.
 //
-// Required configuration (see docs/f1-my-garage.md):
+// Required configuration (see docs/architecture/environments.md, "Supabase
+// file storage setup", and docs/architecture/architecture.md §8):
 //   * FIREBASE_PROJECT_ID   secret, "carcare-f449a"
 //   * SUPABASE_URL and the server key, provided by Supabase to every Edge
 //     Function: SUPABASE_SECRET_KEYS (current) or SUPABASE_SERVICE_ROLE_KEY

@@ -6,7 +6,10 @@ v1.1 changes of the same day, since committed as `5fb13f9`). Re-checked on
 **23/12/2026** against commit `3125fcd` while the documentation was
 reorganized: every PRD was read again, requirement IDs were compared, file
 paths and key values in the documents were compared with the code, and §3 D-11,
-D-12 and §5 were added. Tests were not re-run on 23/12/2026.
+D-12 and §5 were added. Later on **23/12/2026** (branch
+`fix/prd-discrepancies`) D-11 was implemented, D-12 was reviewed against main
+PRD V1.2 and REM v1.0, and the references of §5 were corrected; the tests were
+re-run ([README.md](README.md#tests)).
 
 Sources (Hebrew `.docx`, kept outside the repository): main PRD **V1.2**;
 My Garage, Fuel & Charging Log and Expenses **v1.1**; Maintenance Log, Service
@@ -77,8 +80,8 @@ a vehicle without a type is treated as invalid; see
 | D-08 | The Reminder entity lists the ids of scheduled notifications (optional in the REM PRD) | Not stored; the ids are calculated from the reminder | Prevents duplicates without stored ids |
 | D-09 | The consent answer is stored (yes/no) and "not shown again" (INV-FR-08) | After "yes" the notice is not shown again. After "no" it is shown at the next scan | Decision D2 in [INV §7](features/INV-invoice-scanning.md#7-decisions); needs confirmation |
 | D-10 | Vehicle photo "by NFR-16": JPG, PNG or PDF (GAR §9.1) | JPG and PNG only | A PDF cannot be shown as a photo |
-| D-11 | The FuelRecord entity has a required **refuel time** ("זמן תדלוק"; main PRD §11, FUEL §9.1) | A refuel stores a **date only** (`YYYY-MM-DD`); a charge stores a date and a local time (`HH:MM`) | Found on 23/12/2026. Several refuels on one day cannot be ordered by time; a refuel is compared only with earlier days for the lower-odometer check ([FUEL §3.3](features/FUEL-fuel-and-charging.md#33-lower-odometer)). Whether "time" means a date or a time of day is not stated in the PRD |
-| D-12 | Reminder states **active / completed / cancelled / past (overdue)** (main PRD §11, figure 3) | Stored states **active / completed / cancelled**; "past (overdue)" is calculated when read, not stored. `cancelled` means turned off by the user and can be turned on again (REM-FR-01); a reminder whose source date is removed is deleted, not cancelled | Found on 23/12/2026 ([REM §3.1](features/REM-service-reminders.md#31-reminders)). The earlier REM document called the stored value `disabled`; the code and `firestore.rules` use `cancelled` (corrected 23/12/2026) |
+| D-11 | The FuelRecord entity has a required **refuel time** ("זמן תדלוק"; main PRD §11, FUEL §9.1) | **Resolved 23/12/2026.** A refuel stores a date and a local time (`date` `YYYY-MM-DD`, `time` `HH:MM`), like a charge ("זמן טעינה"). The form asks for both, the list shows both, and refuels and charges are ordered by date and time; the lower-odometer check compares earlier records of the same day too ([FUEL §3.3](features/FUEL-fuel-and-charging.md#33-lower-odometer)). The rules require `time`. No migration: there was no refuel data | Read as a time of day because the PRD lists "זמן תדלוק" and "זמן טעינה" side by side and the charge already had one. Rules not deployed (§6) |
+| D-12 | Reminder states **active / completed / cancelled / past (overdue)** (main PRD §11, figure 3; REM §9.1) | Stored states **active / completed / cancelled**; "past (overdue)" is calculated when read from the due date, not stored. `cancelled` means turned off by the user and can be turned on again (REM-FR-01); a reminder whose source date is removed is deleted, not cancelled | **Reviewed 23/12/2026: no change needed.** Every behaviour the PRDs require of the overdue state is met: shown as "Overdue" in the list and on the dashboard, no new notification, and a reminder created with a past date is overdue at once (FR-035, REM-FR-07, REM-AC-05, US-06 AC5). A stored state would need a server job to change it when the date passes (none on the Spark plan, D-05) or would go stale on the device. The data model is the PRD's proposed model, not a storage requirement ([REM §3.1](features/REM-service-reminders.md#31-reminders)) |
 
 Additions that the PRDs do not mention: a total limit of 100 MB of files per
 user, an optional note on an expense, at most 10 AI requests per minute from
@@ -94,23 +97,29 @@ one app, and exact-alarm permission for reminders.
 | C-04 | **Implementation status in the PRDs.** All seven feature PRDs, including v1.1 of 22/12/2026, say the feature is planned and not implemented as of 13/12/2026. | Feature PRDs §1 | PRD owners |
 | C-05 | **Source version.** The MNT, REM, INV and AI PRDs are based on main PRD V1.1, not V1.2. The MNT PRD does not mention charging; the AI PRD does not say whether charging data is analysed. Decided 22/12/2026: the assistant gets charging costs, and electricity totals with questions only ([AI §7](features/AI-ai-assistant.md#7-decisions), D10). | Feature PRDs §1 | PRD owners |
 
-## 5. Statements outside `docs/` that need correcting
+## 5. Statements outside `docs/` that needed correcting
 
-Not corrected: these files are code, tests or configuration, which the
-documentation work does not change. Each needs a separate, approved change.
+Corrected on 23/12/2026 (branch `fix/prd-discrepancies`), comments only:
 
-| File | Statement | Fact |
+| File | Was | Now |
 |---|---|---|
-| `lib/features/reminders/data/local_reminder_notifier.dart` | Refers to `docs/f6-g5-notification-testing.md` | [REM §5.2](features/REM-service-reminders.md#52-g5-notification-test-14122026) |
-| `lib/shared/brand/car_care_logo.dart` | Refers to `docs/brand/` | The folder does not exist |
-| `supabase/storage_policies.sql` | "NOT APPLIED" | Applied ([environments.md](architecture/environments.md#supabase-file-storage-setup)) |
-| `firestore.rules`, code comments | "F2", "F3", "F6" for features | See the legacy numbers in [README.md](README.md#legacy-numbers) |
-| `lib/main.dart`, `lib/app/environment/app_environment.dart`, `lib/app/environment/environments.dart` (line 3), `android/app/build.gradle.kts`, `.vscode/launch.json`, `test/app/environment_test.dart`, `integration_test/gemini_smoke_test.dart` | Refer to `docs/environments.md` | Moved on 23/12/2026 to [architecture/environments.md](architecture/environments.md) |
-| `lib/app/environment/environments.dart` (line 31) | "See docs/f7-invoice-scanning.md §6" | [features/INV-invoice-scanning.md §6](features/INV-invoice-scanning.md#6-setup-and-operations) |
-| `lib/shared/data/vehicle_record_store.dart` | "F1 (docs/f1-my-garage.md §2)" | The saving rules are in [architecture.md §6](architecture/architecture.md#6-saving-data) |
-| `supabase/file_quota.sql`, `supabase/storage_policies.sql`, `supabase/functions/carcare-files/index.ts` | Refer to `docs/f1-my-garage.md` | [architecture.md §8](architecture/architecture.md#8-files) and [environments.md](architecture/environments.md#supabase-file-storage-setup) |
-| `integration_test/auth_flow_test.dart` | Refers to `docs/phase1.md` | Moved to [archive/phase1.md](archive/phase1.md); current: [account-and-settings.md](architecture/account-and-settings.md) |
-| `integration_test/gemini_invoice_extraction_test.dart`, `test/features/invoices/invoice_fixtures_test.dart`, `test/shared/ai_test.dart`, `test/fixtures/invoices/expected.json`, `integration_test/fixtures/invoice_fixtures.g.dart` (generated from `expected.json`) | Refer to `docs/f7-invoice-scanning.md` (§5.2) | [features/INV-invoice-scanning.md §5.2](features/INV-invoice-scanning.md#52-inv-acceptance-test-campaign-15122026) |
+| `lib/features/reminders/data/local_reminder_notifier.dart` | `docs/f6-g5-notification-testing.md` | `docs/features/REM-service-reminders.md` §5.2 |
+| `lib/shared/brand/car_care_logo.dart` | "exported as SVG in docs/brand/" | Sentence removed: the folder never existed |
+| `supabase/storage_policies.sql`, `supabase/file_quota.sql` | "NOT APPLIED", `docs/f1-my-garage.md` | Applied; `architecture/environments.md` and `architecture/architecture.md` §8 |
+| `supabase/functions/carcare-files/index.ts` | "NOT DEPLOYED", `docs/f1-my-garage.md` | Deployed; same documents |
+| `lib/main.dart`, `lib/app/environment/app_environment.dart`, `lib/app/environment/environments.dart`, `android/app/build.gradle.kts`, `.vscode/launch.json`, `test/app/environment_test.dart`, `integration_test/gemini_smoke_test.dart` | `docs/environments.md` | `docs/architecture/environments.md` |
+| `lib/app/environment/environments.dart` | `docs/f7-invoice-scanning.md` §6 | `docs/features/INV-invoice-scanning.md` §6 |
+| `lib/shared/data/vehicle_record_store.dart` | "F1 (docs/f1-my-garage.md §2)" | "GAR (docs/architecture/architecture.md §6)" |
+| `integration_test/auth_flow_test.dart` | `docs/phase1.md` | `docs/architecture/account-and-settings.md`, history in `docs/archive/phase1.md` |
+| `integration_test/gemini_invoice_extraction_test.dart`, `test/features/invoices/invoice_fixtures_test.dart`, `test/shared/ai_test.dart`, `test/fixtures/invoices/expected.json`, `integration_test/fixtures/invoice_fixtures.g.dart` | `docs/f7-invoice-scanning.md` §5.2 (and "F7") | `docs/features/INV-invoice-scanning.md` §5.2 ("INV") |
+
+`file_quota.sql` and `index.ts` were not in the first list; they had the same
+stale status.
+
+Still open: the legacy numbers "F1", "F2", "F6" … remain in other code
+comments, test names and `firestore.rules` (about 30 places), and in the
+binary invoice fixtures and the bug ID `BUG-F7-01`. They are not paths; see
+[README.md](README.md#legacy-numbers).
 
 ## 6. Open verification
 
@@ -124,7 +133,7 @@ documentation work does not change. Each needs a separate, approved change.
 | TalkBack walkthrough | NFR-07 | No record; automated accessibility checks pass |
 | Device integration tests on a physical phone | – | Passed on an Android emulator on 22/12/2026 (16 tests); not run on a physical phone |
 | Account deletion against the real Firebase and Supabase projects | FR-005 | Not run. The device test passed with local Firebase emulators on 22/12/2026 |
-| Which version of `firestore.rules` is live | NFR-03 | Not checked in this review. The file changed on 16/12/2026 (the owner may delete `users/{uid}`) and on 22/12/2026 (vehicle type, charging, home tariff); no deployment after either change is recorded. Without the first, account deletion fails. Without the second, **no vehicle, charge or tariff can be saved with the current app** |
+| Which version of `firestore.rules` is live | NFR-03 | Not checked in this review. The file changed on 16/12/2026 (the owner may delete `users/{uid}`) and on 22/12/2026 (vehicle type, charging, home tariff); no deployment after either change is recorded. Without the first, account deletion fails. Without the second, **no vehicle, charge or tariff can be saved with the current app**. The change of 23/12/2026 (refuel `time`, D-11) must be deployed too, or **no refuel can be saved** |
 | 10 MB files, quota and cleanup on the real Supabase project | NFR-16 | Not done, see [environments.md](architecture/environments.md#supabase-file-storage-setup) step 6 |
 | App Check rejection by the real server (TC-23) | – | Blocked, see [INV §5.2.7](features/INV-invoice-scanning.md#527-blocked-not-yet-run-and-the-inputs-they-need) |
 | Release build with Play Integrity | – | Not set up; AI does not work in release builds |

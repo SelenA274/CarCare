@@ -17,8 +17,8 @@ import '../domain/fuel_record.dart';
 import '../domain/fuel_validators.dart';
 import 'energy_form_parts.dart';
 
-/// SCR-08 refuelling form (FUEL-FR-01 … 03): liters, amount paid, odometer
-/// and "Full tank" (on by default). Edit mode also offers delete.
+/// SCR-08 refuelling form (FUEL-FR-01 … 03): date and time, liters, amount
+/// paid, odometer and "Full tank" (on by default). Edit mode also offers delete.
 ///
 /// Closes only after the server confirmed the save or deletion; a failure
 /// keeps every value for retry (FUEL-FR-10).
@@ -69,6 +69,9 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
 
   late final FuelDetails? _initial = widget.record?.details;
   late DateTime? _date = _initial?.date ?? CalendarDate.today();
+  late TimeOfDay _time = TimeOfDay.fromDateTime(
+    _initial?.refueledAt ?? DateTime.now(),
+  );
   late final _liters = TextEditingController(
     text: _initial == null
         ? null
@@ -96,12 +99,19 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
 
   bool get _busy => _controller.isSaving || _deleting.isBusy;
 
+  DateTime? get _refueledAt {
+    final d = _date;
+    return d == null
+        ? null
+        : DateTime(d.year, d.month, d.day, _time.hour, _time.minute);
+  }
+
   Future<void> _save() async {
     if (_busy) return;
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final details = FuelValidators.buildDetails(
-      date: _date!,
+      refueledAt: _refueledAt!,
       liters: _liters.text,
       amount: _amount.text,
       odometer: _odometer.text,
@@ -213,6 +223,14 @@ class _FuelFormScreenState extends State<FuelFormScreen> {
           validator: (v) => error(FuelValidators.date(v)),
           onChanged: (d) => setState(() => _date = d),
         ),
+        RecordTimeField(
+          fieldKey: 'fuelForm.time',
+          label: '${l10n.recordTimeLabel} *',
+          value: _time,
+          enabled: !busy,
+          validator: (_) => error(FuelValidators.time(_refueledAt)),
+          onChanged: (t) => setState(() => _time = t),
+        ),
         EnergyNumberField(
           fieldKey: const Key('fuelForm.liters'),
           controller: _liters,
@@ -306,6 +324,7 @@ extension FuelMessages on AppLocalizations {
     FuelFieldError.dateRequired => recordDateRequired,
     FuelFieldError.dateInFuture => recordDateInFuture,
     FuelFieldError.dateInvalid => recordDateInvalid,
+    FuelFieldError.timeInFuture => recordTimeInFuture,
     FuelFieldError.litersRequired => fuelLitersRequired,
     FuelFieldError.litersInvalid => fuelLitersInvalid,
     FuelFieldError.litersTooManyDecimals => recordAmountTooManyDecimals,
