@@ -1,5 +1,6 @@
 // Widget tests of SCR-02, SCR-03, SCR-04 and SCR-05 with in-memory fakes.
-// Traceability: GAR-AC-01 … GAR-AC-08, GAR-AC-10, GAR-AC-12 (AC-04 only
+// Traceability: GAR-AC-01 … GAR-AC-08, GAR-AC-10, GAR-AC-12, GAR-AC-14 and
+// GAR-AC-15 (type change; the records are in records_flows_test) (AC-04 only
 // for the parts F1 owns; AC-09/AC-11 are covered by the emulator tests).
 import 'dart:async';
 
@@ -68,6 +69,15 @@ void main() {
     await tester.ensureVisible(field);
     await tester.enterText(field, text);
   }
+
+  /// Chooses [item] in the dropdown vehicleForm.[key].
+  Future<void> choose(WidgetTester tester, String key, String item) async {
+    await tap(tester, find.byKey(Key('vehicleForm.$key')));
+    await tester.tap(find.text(item).last);
+    await tester.pumpAndSettle();
+  }
+
+  Finder formField(String key) => find.byKey(Key('vehicleForm.$key'));
 
   Future<void> openAddForm(WidgetTester tester) async {
     await tap(tester, find.byKey(const Key('dashboard.addVehicle')));
@@ -161,6 +171,7 @@ void main() {
       expect(find.text('${he.vehicleMakeLabel} *'), findsOneWidget);
       expect(find.text('${he.vehicleModelLabel} *'), findsOneWidget);
       expect(find.text('${he.vehicleYearLabel} *'), findsOneWidget);
+      expect(find.text('${he.vehicleTypeLabel} *'), findsOneWidget);
       expect(find.text('${he.vehicleLicensePlateLabel} *'), findsNothing);
     });
 
@@ -173,6 +184,7 @@ void main() {
       expect(find.text(he.vehicleMakeRequired), findsOneWidget);
       expect(find.text(he.vehicleModelRequired), findsOneWidget);
       expect(find.text(he.vehicleYearRequired), findsOneWidget);
+      expect(find.text(he.vehicleTypeRequired), findsOneWidget);
       expect(vehicles.createCalls, 0);
       expect(find.byType(VehicleFormScreen), findsOneWidget);
     });
@@ -185,10 +197,176 @@ void main() {
       await fill(tester, 'make', 'Toyota');
       await fill(tester, 'model', 'Corolla');
       await fill(tester, 'year', '2020');
+      await choose(tester, 'type', he.vehicleTypePetrol);
       await fill(tester, 'odometer', '-5');
       await tap(tester, find.byKey(const Key('vehicleForm.save')));
 
       expect(find.text(he.vehicleOdometerNegative), findsOneWidget);
+      expect(vehicles.createCalls, 0);
+    });
+
+    testWidgets('GAR-FR-13: exactly five types, without "not specified"', (
+      tester,
+    ) async {
+      await start(tester);
+      await openAddForm(tester);
+      await tap(tester, formField('type'));
+      final items = tester
+          .widgetList<DropdownMenuItem<VehicleType>>(
+            find.byType(DropdownMenuItem<VehicleType>),
+          )
+          .map((i) => i.value)
+          .toSet();
+      expect(items, VehicleType.values.toSet());
+      for (final name in [
+        he.vehicleTypePetrol,
+        he.vehicleTypeDiesel,
+        he.vehicleTypeHybrid,
+        he.vehicleTypePlugInHybrid,
+        he.vehicleTypeElectric,
+      ]) {
+        expect(find.text(name), findsWidgets, reason: name);
+      }
+    });
+
+    testWidgets('GAR-FR-13: the type decides which extra field is asked for', (
+      tester,
+    ) async {
+      await start(tester);
+      await openAddForm(tester);
+      expect(formField('powertrain'), findsNothing);
+      expect(formField('battery'), findsNothing);
+      for (final (name, powertrain, battery) in [
+        (he.vehicleTypePetrol, false, false),
+        (he.vehicleTypeDiesel, false, false),
+        (he.vehicleTypeHybrid, true, false),
+        (he.vehicleTypePlugInHybrid, true, false),
+        (he.vehicleTypeElectric, false, true),
+      ]) {
+        await choose(tester, 'type', name);
+        expect(
+          formField('powertrain'),
+          powertrain ? findsOneWidget : findsNothing,
+          reason: name,
+        );
+        expect(
+          formField('battery'),
+          battery ? findsOneWidget : findsNothing,
+          reason: name,
+        );
+      }
+    });
+
+    testWidgets('AC-14: both hybrid types are saved only with a powertrain', (
+      tester,
+    ) async {
+      for (final (type, name) in [
+        (VehicleType.hybrid, he.vehicleTypeHybrid),
+        (VehicleType.plugInHybrid, he.vehicleTypePlugInHybrid),
+      ]) {
+        vehicles = FakeVehicleRepository();
+        await start(tester);
+        await openAddForm(tester);
+        await fill(tester, 'make', 'Toyota');
+        await fill(tester, 'model', 'Prius');
+        await fill(tester, 'year', '2023');
+        await choose(tester, 'type', name);
+        expect(find.text('${he.vehiclePowertrainLabel} *'), findsOneWidget);
+        await tap(tester, formField('save'));
+        expect(find.text(he.vehiclePowertrainRequired), findsOneWidget);
+        expect(vehicles.createCalls, 0);
+
+        await choose(tester, 'powertrain', he.powertrainElectricDiesel);
+        await tap(tester, formField('save'));
+        final saved = vehicles.all.single.details;
+        expect(saved.vehicleType, type);
+        expect(saved.powertrain, Powertrain.electricDiesel);
+        expect(find.text(he.powertrainElectricDiesel), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('battery capacity of an electric vehicle: optional, but a '
+        'given value must be valid', (tester) async {
+      await start(tester);
+      await openAddForm(tester);
+      await fill(tester, 'make', 'Kia');
+      await fill(tester, 'model', 'EV6');
+      await fill(tester, 'year', '2024');
+      await choose(tester, 'type', he.vehicleTypeElectric);
+      for (final (text, message) in [
+        ('0', he.vehicleBatteryNotPositive),
+        ('-5', he.vehicleBatteryNotPositive),
+        ('7..4', he.vehicleBatteryInvalid),
+        ('1001', he.vehicleBatteryTooLarge),
+      ]) {
+        await fill(tester, 'battery', text);
+        await tap(tester, formField('save'));
+        expect(find.text(message), findsOneWidget, reason: text);
+      }
+      expect(vehicles.createCalls, 0);
+
+      await fill(tester, 'battery', '77.4');
+      await tap(tester, formField('save'));
+      expect(vehicles.all.single.details.batteryCapacityKwh, 77.4);
+      expect(find.text(he.formatBatteryCapacity(77.4)), findsOneWidget);
+    });
+
+    testWidgets('an electric vehicle can be saved without a battery '
+        'capacity', (tester) async {
+      await start(tester);
+      await openAddForm(tester);
+      await fill(tester, 'make', 'Kia');
+      await fill(tester, 'model', 'EV6');
+      await fill(tester, 'year', '2024');
+      await choose(tester, 'type', he.vehicleTypeElectric);
+      await tap(tester, formField('save'));
+      expect(vehicles.all.single.details.batteryCapacityKwh, isNull);
+
+      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('vehicleDetails.battery')),
+          matching: find.text(he.vehicleNotSpecified),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('changing the type keeps typed values in the open form, and '
+        'saves only those that apply', (tester) async {
+      vehicles = FakeVehicleRepository(
+        initial: [
+          testVehicle(
+            vehicleType: VehicleType.electric,
+            batteryCapacityKwh: 60,
+          ),
+        ],
+      );
+      await start(tester);
+      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await tap(tester, find.byKey(const Key('vehicleDetails.menu')));
+      await tap(tester, find.byKey(const Key('vehicleMenu.edit')));
+      expect(
+        find.descendant(of: formField('battery'), matching: find.text('60')),
+        findsOneWidget,
+      );
+      await choose(tester, 'type', he.vehicleTypePetrol);
+      expect(formField('battery'), findsNothing);
+      await choose(tester, 'type', he.vehicleTypeElectric);
+      expect(
+        find.descendant(of: formField('battery'), matching: find.text('60')),
+        findsOneWidget,
+      );
+      await choose(tester, 'type', he.vehicleTypeHybrid);
+      await choose(tester, 'powertrain', he.powertrainElectricPetrol);
+      await tap(tester, formField('save'));
+
+      final saved = vehicles.all.single.details;
+      expect(saved.vehicleType, VehicleType.hybrid);
+      expect(saved.powertrain, Powertrain.electricPetrol);
+      expect(saved.batteryCapacityKwh, isNull);
       expect(vehicles.createCalls, 0);
     });
 
@@ -215,13 +393,14 @@ void main() {
       expect(tester.testTextInput.isVisible, isFalse);
     });
 
-    testWidgets('AC-02: make, model and year are enough; the vehicle appears '
-        'on the dashboard only after it was saved', (tester) async {
+    testWidgets('AC-02: make, model, year and type are enough; the vehicle '
+        'appears on the dashboard only after it was saved', (tester) async {
       await start(tester);
       await openAddForm(tester);
       await fill(tester, 'make', 'Toyota');
       await fill(tester, 'model', 'Corolla');
       await fill(tester, 'year', '2020');
+      await choose(tester, 'type', he.vehicleTypePetrol);
       await tap(tester, find.byKey(const Key('vehicleForm.save')));
 
       expect(find.byType(VehicleFormScreen), findsNothing);
@@ -230,6 +409,7 @@ void main() {
       final saved = vehicles.all.single;
       expect(saved.ownerId, 'u1');
       expect(saved.details.licensePlate, isNull);
+      expect(saved.details.vehicleType, VehicleType.petrol);
     });
 
     testWidgets('AC-10: a network failure is shown as not saved, keeps the '
@@ -240,6 +420,7 @@ void main() {
       await fill(tester, 'make', 'Toyota');
       await fill(tester, 'model', 'Corolla');
       await fill(tester, 'year', '2020');
+      await choose(tester, 'type', he.vehicleTypePetrol);
       await fill(tester, 'plate', '12-345-67');
       await tap(tester, find.byKey(const Key('vehicleForm.save')));
 
@@ -268,6 +449,7 @@ void main() {
       await fill(tester, 'make', 'Toyota');
       await fill(tester, 'model', 'Corolla');
       await fill(tester, 'year', '2020');
+      await choose(tester, 'type', he.vehicleTypePetrol);
       final save = find.byKey(const Key('vehicleForm.save'));
       await tester.ensureVisible(save);
       await tester.tap(save);
@@ -306,6 +488,7 @@ void main() {
       await fill(tester, 'make', 'Toyota');
       await fill(tester, 'model', 'Corolla');
       await fill(tester, 'year', '2020');
+      await choose(tester, 'type', he.vehicleTypePetrol);
       await tap(tester, find.byKey(const Key('vehicleForm.save')));
       expect(
         find.text(he.vehicleImageUploadFailed(he.dataErrorNetwork)),
@@ -346,6 +529,7 @@ void main() {
       await fill(tester, 'make', 'Toyota');
       await fill(tester, 'model', 'Corolla');
       await fill(tester, 'year', '2020');
+      await choose(tester, 'type', he.vehicleTypePetrol);
       await tap(tester, find.byKey(const Key('vehicleForm.save')));
       expect(vehicles.all, hasLength(1));
     });
@@ -485,7 +669,9 @@ void main() {
         find.text(he.formatVehicleDate(DateTime(2027, 3, 1))),
         findsOneWidget,
       );
-      expect(find.text(he.fuelTypePetrol), findsOneWidget);
+      expect(find.text(he.vehicleTypePetrol), findsOneWidget);
+      expect(find.byKey(const Key('vehicleDetails.powertrain')), findsNothing);
+      expect(find.byKey(const Key('vehicleDetails.battery')), findsNothing);
     });
 
     testWidgets('manual mileage update rejects negatives and saves '

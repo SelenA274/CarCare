@@ -278,9 +278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleOdometerLabel => 'Mileage (km)';
 
   @override
-  String get vehicleFuelTypeLabel => 'Fuel type';
-
-  @override
   String get vehicleInsuranceExpiryLabel => 'Insurance expiry';
 
   @override
@@ -298,16 +295,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fuelTypePetrol => 'Petrol';
+  String get vehicleTypeLabel => 'Vehicle type';
 
   @override
-  String get fuelTypeDiesel => 'Diesel';
+  String get vehicleTypePetrol => 'Petrol';
 
   @override
-  String get fuelTypeHybrid => 'Hybrid';
+  String get vehicleTypeDiesel => 'Diesel';
 
   @override
-  String get fuelTypeElectric => 'Electric';
+  String get vehicleTypeHybrid => 'Hybrid';
+
+  @override
+  String get vehicleTypePlugInHybrid => 'Plug-in hybrid';
+
+  @override
+  String get vehicleTypeElectric => 'Electric';
+
+  @override
+  String get vehiclePowertrainLabel => 'Powertrain';
+
+  @override
+  String get powertrainElectricPetrol => 'Electric + petrol';
+
+  @override
+  String get powertrainElectricDiesel => 'Electric + diesel';
+
+  @override
+  String get vehicleBatteryLabel => 'Battery capacity (kWh)';
+
+  @override
+  String vehicleBatteryValue(String value) {
+    return '$value kWh';
+  }
+
+  @override
+  String get vehicleTypeRequired => 'Choose the vehicle type';
+
+  @override
+  String get vehiclePowertrainRequired => 'Choose the powertrain';
+
+  @override
+  String get vehicleBatteryInvalid => 'Enter a number such as 60 or 77.4';
+
+  @override
+  String get vehicleBatteryNotPositive =>
+      'Battery capacity must be more than 0';
+
+  @override
+  String get vehicleBatteryTooLarge => 'Enter up to 1,000 kWh';
 
   @override
   String get vehicleMakeRequired => 'Enter the make';
@@ -826,10 +862,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelDeleteTitle => 'Delete this refuel?';
 
   @override
-  String get fuelDeleteBody =>
-      'The refuel will be deleted permanently. Consumption and the expense summary will be recalculated.';
-
-  @override
   String get fuelConsumptionTitle => 'Fuel consumption';
 
   @override
@@ -984,7 +1016,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesNoDataBody =>
-      'No expenses, refuels or maintenance costs were recorded for this vehicle in this month.';
+      'No expenses, refuels, charging or maintenance costs were recorded for this vehicle in this month.';
 
   @override
   String get expensesListTitle => 'Expenses list';
@@ -1025,7 +1057,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesIncludesNote =>
-      'Includes refuels and maintenance costs automatically.';
+      'Includes refuels, charging and maintenance costs automatically.';
 
   @override
   String get dashboardQuickActions => 'Quick actions';
@@ -1759,7 +1791,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'Your account and all its data will be deleted immediately and permanently: every vehicle (active and archived) with its maintenance records, refuels, expenses, reminders, invoices, images and files, and your settings. This cannot be undone. Backups are deleted according to the cloud provider\'s policy.\n\nEnter your password to confirm.';
+      'Your account and all its data will be deleted immediately and permanently: every vehicle (active and archived) with its maintenance records, refuels, charging, expenses, reminders, invoices, images and files, and your settings. This cannot be undone. Backups are deleted according to the cloud provider\'s policy.\n\nEnter your password to confirm.';
 
   @override
   String get accountDeletePasswordLabel => 'Password';
@@ -1784,4 +1816,303 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleted => 'Your account and all its data were deleted.';
+
+  @override
+  String kwhPer100KmValue(String value) {
+    return '$value kWh/100 km';
+  }
+
+  @override
+  String costPer100KmValue(String value) {
+    return '$value per 100 km';
+  }
+
+  @override
+  String tariffValue(String value) {
+    return '$value per kWh';
+  }
+
+  @override
+  String get dataErrorVehicleType =>
+      'This record doesn\'t fit the vehicle\'s type. The type may have been changed on another device.';
+
+  @override
+  String get chargingLogTitle => 'Charging log';
+
+  @override
+  String get fuelAndChargingLogTitle => 'Fuel & charging log';
+
+  @override
+  String get chargingAdd => 'Add charging';
+
+  @override
+  String get chargingFormEditTitle => 'Edit charging';
+
+  @override
+  String get chargingTimeLabel => 'Time';
+
+  @override
+  String get chargingEnergyLabel => 'Energy charged (kWh)';
+
+  @override
+  String get chargingLocationLabel => 'Charging location';
+
+  @override
+  String get chargingLocationHome => 'Home';
+
+  @override
+  String get chargingLocationPublic => 'Public station';
+
+  @override
+  String get chargingLocationOther => 'Other';
+
+  @override
+  String get chargingOdometerLabel => 'Odometer at charging (km)';
+
+  @override
+  String get chargingBatteryBeforeLabel => 'Battery before charging (%)';
+
+  @override
+  String get chargingBatteryAfterLabel => 'Battery after charging (%)';
+
+  @override
+  String get chargingAmountHint => 'Enter 0 for free charging';
+
+  @override
+  String get chargingTimeInFuture => 'The time can\'t be in the future';
+
+  @override
+  String get chargingEnergyRequired => 'Enter the energy charged';
+
+  @override
+  String get chargingEnergyInvalid => 'Enter a number such as 40 or 40.5';
+
+  @override
+  String get chargingEnergyNotPositive => 'Energy must be more than 0';
+
+  @override
+  String get chargingEnergyTooLarge => 'Enter up to 1,000 kWh';
+
+  @override
+  String get chargingLocationRequired => 'Choose where you charged';
+
+  @override
+  String get chargingAmountRequired =>
+      'Enter the amount paid, or 0 for free charging';
+
+  @override
+  String get chargingAmountNegative => 'The amount can\'t be negative';
+
+  @override
+  String get chargingBatteryRequired => 'Enter the battery level';
+
+  @override
+  String get chargingBatteryInvalid => 'Enter a whole number from 0 to 100';
+
+  @override
+  String get chargingBatteryNotHigher => 'Must be higher than before charging';
+
+  @override
+  String get chargingCostTitle => 'Charging cost';
+
+  @override
+  String get chargingCostPending =>
+      'The cost is calculated once you enter the energy.';
+
+  @override
+  String chargingCostFormula(String energy, String tariff) {
+    return '$energy × $tariff';
+  }
+
+  @override
+  String get chargingRecordTariffNote =>
+      'Uses the tariff saved with this charging.';
+
+  @override
+  String get chargingNoTariff =>
+      'No home electricity tariff is set. Set it once to have home charging costs calculated, or enter the amount for this charging.';
+
+  @override
+  String get chargingTariffNeeded => 'Set a tariff or enter the amount';
+
+  @override
+  String get chargingTariffLoading => 'Loading the electricity tariff';
+
+  @override
+  String get chargingTariffLoadFailed =>
+      'Couldn\'t load your home electricity tariff. Try again or enter the amount.';
+
+  @override
+  String get chargingSetTariff => 'Set tariff';
+
+  @override
+  String get chargingEnterAmount => 'Enter amount';
+
+  @override
+  String get chargingSaved => 'Charging saved';
+
+  @override
+  String get chargingDeleted => 'Charging deleted';
+
+  @override
+  String get chargingDeleteTitle => 'Delete this charging?';
+
+  @override
+  String energyDeleteBody(String kind, String effect) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'refuel': 'The refuel',
+      'other': 'The charging',
+    });
+    String _temp1 = intl.Intl.selectLogic(effect, {
+      'consumption': 'Consumption and the expense summary',
+      'cost': 'The cost per 100 km and the expense summary',
+      'other': 'The expense summary',
+    });
+    return '$_temp0 will be deleted permanently. $_temp1 will be recalculated.';
+  }
+
+  @override
+  String get energyDecreaseTitle => 'Lower than the previous record';
+
+  @override
+  String energyDecreaseBody(
+    String odometer,
+    String previousKind,
+    String previous,
+    String date,
+    String effect,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(previousKind, {
+      'refuel': 'refuel',
+      'other': 'charging',
+    });
+    String _temp1 = intl.Intl.selectLogic(effect, {
+      'consumption': 'A record confirmed this way won\'t be used to calculate consumption.',
+      'cost': 'If you confirm it, the cost per 100 km is calculated from this record on.',
+      'other': '',
+    });
+    return 'The odometer you entered ($odometer) is lower than at the previous $_temp0 ($previous on $date). Correct it, or confirm that it is right. $_temp1';
+  }
+
+  @override
+  String get chargingHistoryTitle => 'Charging';
+
+  @override
+  String get chargingEmptyTitle => 'No charging yet';
+
+  @override
+  String get chargingEmptyBody =>
+      'Record each charge to track electricity consumption and costs.';
+
+  @override
+  String get chargingEmptyArchivedBody =>
+      'No charging was recorded for this vehicle.';
+
+  @override
+  String get energyEmptyBody =>
+      'Record each refuel and charge to see the energy cost per 100 km.';
+
+  @override
+  String chargingBatteryRange(String before, String after) {
+    return 'Battery $before% to $after%';
+  }
+
+  @override
+  String get electricConsumptionTitle => 'Electricity consumption';
+
+  @override
+  String get electricNotEnoughDataBody =>
+      'Consumption is calculated between two consecutive charges, from the battery level and the odometer.';
+
+  @override
+  String get electricNoCapacityTitle => 'Battery capacity is missing';
+
+  @override
+  String get electricNoCapacityBody =>
+      'To calculate electricity consumption, add the battery capacity to the vehicle\'s details.';
+
+  @override
+  String get electricAddCapacity => 'Add battery capacity';
+
+  @override
+  String get energyCostTitle => 'Energy cost';
+
+  @override
+  String get energyCostEstimate => 'Estimate';
+
+  @override
+  String get energyCostNote =>
+      'Calculated from refuels and charges together. A plug-in hybrid\'s fuel and electricity consumption can\'t be calculated separately.';
+
+  @override
+  String get energyCostNotEnoughBody =>
+      'The cost per 100 km is calculated from at least two refuels or charges at different odometer readings.';
+
+  @override
+  String get energyRangeStart =>
+      'Cost calculation starts here: odometer lower than before';
+
+  @override
+  String get expenseCategoryCharging => 'Charging';
+
+  @override
+  String get expensesSourceCharging => 'Charging log';
+
+  @override
+  String get expenseAutoChargingNote =>
+      'Charging from the Charging log is added to the summary automatically. Use this form only for charging costs that aren\'t recorded there, so nothing is counted twice.';
+
+  @override
+  String get fuelFullTankHintPlugIn => 'Turn off for a partial refuel.';
+
+  @override
+  String get homeTariffLabel => 'Home electricity tariff';
+
+  @override
+  String get homeTariffNotSet =>
+      'Not set. Used to calculate the cost of home charging.';
+
+  @override
+  String get homeTariffLoadFailed =>
+      'Couldn\'t load the tariff. Tap to try again.';
+
+  @override
+  String get homeTariffFieldLabel => 'Price per kWh (₪)';
+
+  @override
+  String get homeTariffHint =>
+      'As shown on your electricity bill. Charging already recorded keeps its cost.';
+
+  @override
+  String get homeTariffRequired => 'Enter the price per kWh';
+
+  @override
+  String get homeTariffInvalid => 'Enter a price such as 0.64';
+
+  @override
+  String get homeTariffTooManyDecimals =>
+      'Use at most 4 digits after the decimal point';
+
+  @override
+  String get homeTariffNotPositive => 'The price must be more than 0';
+
+  @override
+  String get homeTariffTooLarge => 'Enter a price up to ₪10';
+
+  @override
+  String get homeTariffRemove => 'Remove tariff';
+
+  @override
+  String get homeTariffSaved => 'Tariff saved';
+
+  @override
+  String get homeTariffRemoved => 'Tariff removed';
+
+  @override
+  String homeTariffSaveFailed(String reason) {
+    return 'The tariff wasn\'t saved. $reason';
+  }
+
+  @override
+  String get assistantBasisCharging => 'charging summary';
 }

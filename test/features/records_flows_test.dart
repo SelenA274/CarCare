@@ -13,6 +13,7 @@ import 'package:car_care/l10n/app_localizations.dart';
 import 'package:car_care/shared/data/data_failure.dart';
 import 'package:car_care/shared/files/attachment.dart';
 import 'package:car_care/shared/formatting/calendar_date.dart';
+import 'package:car_care/features/vehicles/domain/vehicle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,10 +26,20 @@ import '../helpers/pump_app.dart';
 const _en = Locale('en');
 
 class _Harness {
+  _Harness({VehicleType type = VehicleType.petrol, Powertrain? powertrain})
+    : vehicles = FakeVehicleRepository(
+        initial: [
+          testVehicle(
+            id: 'v1',
+            vehicleType: type,
+            powertrain: powertrain,
+            createdAt: DateTime(2025),
+          ),
+        ],
+      );
+
   final auth = FakeAuthRepository(initialUser: const AuthUser(uid: 'u1'));
-  final vehicles = FakeVehicleRepository(
-    initial: [testVehicle(id: 'v1', createdAt: DateTime(2025))],
-  );
+  final FakeVehicleRepository vehicles;
   final reminders = FakeReminderRepository();
   late final maintenance = FakeMaintenanceRepository(reminders: reminders);
   final fuel = FakeFuelRepository();
@@ -369,6 +380,113 @@ void main() {
       await _tap(tester, find.byKey(const Key('dashboard.openFuelLog')));
       expect(find.byKey(const Key('fuel.consumption')), findsOneWidget);
       expect(find.byKey(const Key('fuel.trendNotEnough')), findsOneWidget);
+    });
+
+    void seedRefuels(_Harness h) {
+      for (final (id, days, odometer) in [('f1', 5, 10000), ('f2', 2, 10450)]) {
+        h.fuel.seed(
+          'u1',
+          FuelRecord(
+            id: id,
+            vehicleId: 'v1',
+            details: FuelDetails(
+              date: today.subtract(Duration(days: days)),
+              liters: 30,
+              amountAgorot: 20000,
+              odometerKm: odometer,
+            ),
+          ),
+        );
+      }
+    }
+
+    Future<void> openLogFromDetails(WidgetTester tester) async {
+      await _tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await _tap(tester, find.byKey(const Key('vehicleDetails.fuel')));
+    }
+
+    for (final (type, powertrain) in [
+      (VehicleType.petrol, null),
+      (VehicleType.diesel, null),
+      (VehicleType.hybrid, Powertrain.electricPetrol),
+    ]) {
+      testWidgets('GAR-AC-13: ${type.name} has refuels and km per litre', (
+        tester,
+      ) async {
+        final h = _Harness(type: type, powertrain: powertrain);
+        seedRefuels(h);
+        await h.start(tester);
+        expect(find.byKey(const Key('dashboard.addFuel')), findsOneWidget);
+        expect(find.byKey(const Key('dashboard.fuel')), findsOneWidget);
+        await openLogFromDetails(tester);
+        expect(find.byKey(const Key('fuel.add')), findsOneWidget);
+        expect(find.byKey(const Key('fuel.consumption')), findsOneWidget);
+        expect(find.byKey(const Key('fuel.trend')), findsOneWidget);
+        expect(find.byKey(const Key('fuel.result.f2')), findsOneWidget);
+      });
+    }
+
+    testWidgets('GAR-AC-13, FR-018: a plug-in hybrid has refuels but no km '
+        'per litre', (tester) async {
+      final h = _Harness(
+        type: VehicleType.plugInHybrid,
+        powertrain: Powertrain.electricPetrol,
+      );
+      seedRefuels(h);
+      await h.start(tester);
+      expect(find.byKey(const Key('dashboard.addFuel')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard.openFuelLog')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard.fuel')), findsNothing);
+      await openLogFromDetails(tester);
+      expect(find.byKey(const Key('fuel.add')), findsOneWidget);
+      expect(find.byKey(const Key('fuel.record.f2')), findsOneWidget);
+      expect(find.byKey(const Key('fuel.consumption')), findsNothing);
+      expect(find.byKey(const Key('fuel.trend')), findsNothing);
+      expect(find.byKey(const Key('fuel.result.f2')), findsNothing);
+    });
+
+    testWidgets('GAR-AC-13: an electric vehicle gets no refuels', (
+      tester,
+    ) async {
+      final h = _Harness(type: VehicleType.electric);
+      await h.start(tester);
+      expect(find.byKey(const Key('dashboard.addFuel')), findsNothing);
+      expect(find.byKey(const Key('dashboard.fuel')), findsNothing);
+      expect(find.byKey(const Key('dashboard.addExpense')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard.addMaintenance')), findsOneWidget);
+      await openLogFromDetails(tester);
+      expect(find.byKey(const Key('fuel.empty')), findsNothing);
+      expect(find.byKey(const Key('charging.empty')), findsOneWidget);
+      expect(find.byKey(const Key('fuel.add')), findsNothing);
+      expect(find.byKey(const Key('fuel.emptyAdd')), findsNothing);
+      expect(find.byKey(const Key('fuel.consumption')), findsNothing);
+    });
+
+    testWidgets('GAR-AC-15: changing the type to electric keeps the refuels, '
+        'their costs and editing them', (tester) async {
+      final h = _Harness();
+      seedRefuels(h);
+      await h.start(tester);
+      await _tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await _tap(tester, find.byKey(const Key('vehicleDetails.menu')));
+      await _tap(tester, find.byKey(const Key('vehicleMenu.edit')));
+      await _choose(tester, 'vehicleForm.type', h.l10n.vehicleTypeElectric);
+      await _tap(tester, find.byKey(const Key('vehicleForm.save')));
+      expect(h.vehicles.byId('v1')!.details.vehicleType, VehicleType.electric);
+      expect(h.fuel.records('u1', 'v1'), hasLength(2));
+
+      await _dismissSnackBars(tester);
+      await _tap(tester, find.byKey(const Key('vehicleDetails.fuel')));
+      expect(find.byKey(const Key('fuel.add')), findsNothing);
+      expect(find.byKey(const Key('fuel.consumption')), findsNothing);
+      expect(find.byKey(const Key('fuel.result.f2')), findsNothing);
+      await _tap(tester, find.byKey(const Key('fuel.record.f2')));
+      await _enter(tester, 'fuelForm.liters', '31');
+      await _tap(tester, find.byKey(const Key('fuelForm.save')));
+      expect(
+        h.fuel.records('u1', 'v1').map((r) => r.details.liters),
+        containsAll([30, 31]),
+      );
     });
 
     testWidgets('a lower odometer must be corrected or confirmed', (

@@ -16,10 +16,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:car_care/features/account/data/firestore_user_settings_repository.dart';
 import 'package:car_care/features/reminders/data/firestore_reminder_repository.dart';
 import 'package:car_care/app/app.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
+import 'package:car_care/features/fuel/data/firestore_charging_repository.dart';
 import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
 import 'package:car_care/features/invoices/application/invoice_scan_controller.dart';
 import 'package:car_care/features/invoices/data/ai_invoice_extractor.dart';
@@ -110,6 +112,7 @@ void main() {
         make: 'Hyundai',
         model: 'Tucson',
         year: 2021,
+        vehicleType: VehicleType.petrol,
       ),
     );
 
@@ -139,6 +142,8 @@ void main() {
           maintenance: FirestoreMaintenanceRepository(fileStore: files),
           reminders: FirestoreReminderRepository(),
           fuel: FirestoreFuelRepository(),
+          charging: FirestoreChargingRepository(),
+          settings: FirestoreUserSettingsRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),
           invoices: invoiceRepository,

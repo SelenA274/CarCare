@@ -7,6 +7,7 @@ import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../domain/assistant.dart';
+import '../domain/assistant_electricity.dart';
 
 /// What an answer or analysis is based on, worked out by the app (not by
 /// the AI service), so the screen can always say it (AI-FR-06, NFR-13).
@@ -16,10 +17,14 @@ class AssistantBasis {
     : vehicleName = null,
       maintenanceCount = 0,
       costCount = 0,
+      usesElectricity = false,
       period = null;
 
-  AssistantBasis.of(AssistantVehicleData data)
-    : vehicleName = '${data.vehicle.displayName} ${data.vehicle.details.year}',
+  /// [usesElectricity]: the electricity totals were sent too, when the
+  /// vehicle has them (questions only).
+  AssistantBasis.of(AssistantVehicleData data, {bool usesElectricity = false})
+    : usesElectricity = usesElectricity && data.electricity != null,
+      vehicleName = '${data.vehicle.displayName} ${data.vehicle.details.year}',
       maintenanceCount = data.maintenance.length,
       costCount = data.costs.length,
       period = data.period;
@@ -28,6 +33,7 @@ class AssistantBasis {
   final String? vehicleName;
   final int maintenanceCount;
   final int costCount;
+  final bool usesElectricity;
   final (DateTime, DateTime)? period;
 
   bool get isGeneral => vehicleName == null;
@@ -158,6 +164,11 @@ class AssistantController extends ChangeNotifier {
       v,
       maintenance: records.maintenance.items,
       ledger: records.ledger,
+      electricity: AssistantElectricity.of(
+        v,
+        refuels: records.fuel.items,
+        charges: records.charging.items,
+      ),
     );
   }
 
@@ -169,7 +180,7 @@ class AssistantController extends ChangeNotifier {
     final data = _vehicleData();
     final basis = data == null
         ? const AssistantBasis.general()
-        : AssistantBasis.of(data);
+        : AssistantBasis.of(data, usesElectricity: true);
     _messages.add(AssistantQuestion(text));
     await _start(() async {
       final answer = await _assistant.ask(

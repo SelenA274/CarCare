@@ -14,7 +14,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_files.dart';
 import '../../helpers/fake_vehicle_repository.dart';
 
-const _details = VehicleDetails(make: 'Mazda', model: '3', year: 2019);
+const _details = VehicleDetails(
+  make: 'Mazda',
+  model: '3',
+  year: 2019,
+  vehicleType: VehicleType.plugInHybrid,
+  powertrain: Powertrain.electricPetrol,
+);
 
 void main() {
   late FakeVehicleRepository repository;

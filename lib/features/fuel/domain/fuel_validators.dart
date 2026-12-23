@@ -103,30 +103,4 @@ abstract final class FuelValidators {
     odometerKm: int.parse(odometer.trim()),
     fullTank: fullTank,
   );
-
-  /// The latest refuel on an earlier date when [odometerKm] is lower than
-  /// its odometer, otherwise `null`. A lower reading requires a correction
-  /// or an explicit confirmation (FUEL-FR-03). [others] are the vehicle's
-  /// other refuels (without the one being edited).
-  static FuelRecord? decreaseAgainst(
-    Iterable<FuelRecord> others, {
-    required DateTime date,
-    required int odometerKm,
-  }) {
-    // Same-day refuels with a higher odometer are "later" by the
-    // chronological order, so compare with every refuel on an earlier
-    // date, and take the latest of them.
-    FuelRecord? latestEarlier;
-    for (final r in others) {
-      if (!r.date.isBefore(date)) continue;
-      if (latestEarlier == null ||
-          FuelRecord.chronological(latestEarlier, r) < 0) {
-        latestEarlier = r;
-      }
-    }
-    if (latestEarlier != null && odometerKm < latestEarlier.odometerKm) {
-      return latestEarlier;
-    }
-    return null;
-  }
 }

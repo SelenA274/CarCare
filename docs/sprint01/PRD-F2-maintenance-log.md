@@ -1,5 +1,11 @@
 # PRD – F2: Maintenance Log
 
+> **Historical planning draft (13/12/2026), superseded.** Kept unchanged below.
+> The official requirements are in `CarCare_PRD_MaintenanceLog_v1.0`; this draft
+> uses the same ID prefix with **different meanings**. It differs from the
+> official PRD, for example: other service types, a garage name, automatic odometer updates, no file attachments, and offline use.
+> What was built: [../records-maintenance-fuel-expenses.md](../records-maintenance-fuel-expenses.md).
+
 | | |
 |---|---|
 | Product | CarCare – Smart Vehicle Management |

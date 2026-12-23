@@ -10,10 +10,14 @@ import 'package:car_care/features/assistant/application/assistant_controller.dar
 import 'package:car_care/features/assistant/data/ai_car_assistant.dart';
 import 'package:car_care/features/assistant/data/simulated_assistant.dart';
 import 'package:car_care/features/assistant/domain/assistant.dart';
+import 'package:car_care/features/assistant/domain/assistant_electricity.dart';
 import 'package:car_care/features/expenses/domain/cost_ledger.dart';
 import 'package:car_care/features/expenses/domain/expense.dart';
+import 'package:car_care/features/fuel/domain/charging_record.dart';
+import 'package:car_care/features/fuel/domain/fuel_record.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
 import 'package:car_care/features/vehicles/application/garage_controller.dart';
+import 'package:car_care/features/vehicles/domain/vehicle.dart';
 import 'package:car_care/shared/ai/ai_service.dart';
 import 'package:car_care/shared/ai/guarded_ai_service.dart';
 import 'package:car_care/shared/ai/simulated_ai_service.dart';
@@ -77,6 +81,7 @@ void main() {
         ledger: CostLedger.of(
           expenses: expenses,
           fuel: const [],
+          charging: const [],
           maintenance: records,
         ),
       );
@@ -89,7 +94,7 @@ void main() {
         'model': 'Corolla',
         'year': 2020,
         'odometerKm': 54000,
-        'fuelType': 'petrol',
+        'vehicleType': 'petrol',
       });
       final maintenance = map['maintenance'] as List;
       expect(maintenance, hasLength(2));
@@ -115,6 +120,203 @@ void main() {
       expect(data.period, (DateTime(2026, 6, 1), DateTime(2026, 9, 1)));
     });
 
+    test('sends the vehicle type and powertrain, not the battery capacity', () {
+      Map<String, dynamic> vehicleJson(Vehicle vehicle) {
+        final json = AssistantVehicleData.of(
+          vehicle,
+          maintenance: const [],
+          ledger: CostLedger.of(
+            expenses: const [],
+            fuel: const [],
+            charging: const [],
+            maintenance: const [],
+          ),
+        ).toJson(today: _today);
+        return (jsonDecode(json) as Map<String, dynamic>)['vehicle']
+            as Map<String, dynamic>;
+      }
+
+      final hybrid = vehicleJson(
+        testVehicle(
+          vehicleType: VehicleType.plugInHybrid,
+          powertrain: Powertrain.electricDiesel,
+        ),
+      );
+      expect(hybrid['vehicleType'], 'plugInHybrid');
+      expect(hybrid['powertrain'], 'electricDiesel');
+
+      final electric = vehicleJson(
+        testVehicle(
+          vehicleType: VehicleType.electric,
+          batteryCapacityKwh: 77.4,
+        ),
+      );
+      expect(electric.keys, {
+        'make',
+        'model',
+        'year',
+        'odometerKm',
+        'vehicleType',
+      });
+    });
+
+    group('electricity totals (questions only)', () {
+      ChargingRecord charge(String id, DateTime at, int km, {int amount = 0}) =>
+          ChargingRecord(
+            id: id,
+            vehicleId: 'v1',
+            details: ChargingDetails(
+              chargedAt: at,
+              energyKwh: 40.1,
+              location: ChargingLocation.home,
+              amountAgorot: amount,
+              tariffPerKwh: 6402,
+              odometerKm: km,
+              batteryBefore: 31,
+              batteryAfter: 81,
+            ),
+          );
+      final charges = [
+        charge('c1', DateTime(2026, 10, 30, 7, 45), 10000, amount: 2567),
+        charge('c2', DateTime(2026, 11, 2, 19, 5), 10200, amount: 2567),
+        charge('c3', DateTime(2026, 11, 9, 6, 15), 10400, amount: 2567),
+      ];
+
+      AssistantVehicleData dataOf(
+        Vehicle vehicle, {
+        List<ChargingRecord>? records,
+        List<FuelRecord> refuels = const [],
+      }) => AssistantVehicleData.of(
+        vehicle,
+        maintenance: const [],
+        ledger: CostLedger.of(
+          expenses: const [],
+          fuel: refuels,
+          charging: records ?? charges,
+          maintenance: const [],
+        ),
+        electricity: AssistantElectricity.of(
+          vehicle,
+          refuels: refuels,
+          charges: records ?? charges,
+        ),
+      );
+      final electric = testVehicle(
+        vehicleType: VehicleType.electric,
+        batteryCapacityKwh: 61.7,
+      );
+
+      test('an electric vehicle: exact totals and kWh/100 km', () {
+        final json = dataOf(electric)
+            .toJson(today: _today, withElectricity: true);
+        final map = jsonDecode(json) as Map<String, dynamic>;
+        final e = map['electricity'] as Map<String, dynamic>;
+        expect(e.keys, {
+          'note',
+          'chargeCount',
+          'totalKwh',
+          'byMonth',
+          'latestKwhPer100Km',
+          'averageKwhPer100Km',
+        });
+        expect(e['chargeCount'], 3);
+        expect(e['totalKwh'], 120.3);
+        expect(e['byMonth'], [
+          {'month': '2026-11', 'kwh': 80.2},
+          {'month': '2026-10', 'kwh': 40.1},
+        ]);
+        expect(e['latestKwhPer100Km'], 15.4); // 50% x 61.7 / 200 km
+        // Charging costs are listed and in the totals, once.
+        expect((map['otherCosts'] as List).first, {
+          'date': '2026-11-09',
+          'category': 'charging',
+          'amountILS': 25.67,
+        });
+        final all = (map['totals'] as Map)['allTime'] as Map;
+        expect(all['totalILS'], 77.01);
+        expect(all['byCategoryILS'], {'charging': 77.01});
+      });
+
+      test('data minimisation: no capacity, tariff, time, place or battery '
+          'level', () {
+        final json = dataOf(electric)
+            .toJson(today: _today, withElectricity: true);
+        for (final hidden in [
+          '61.7',
+          '6402',
+          '0.64',
+          'tariff',
+          'apacity',
+          'home',
+          'ocation',
+          '07:45',
+          '19:05',
+          'battery',
+          'c1',
+        ]) {
+          expect(json, isNot(contains(hidden)), reason: hidden);
+        }
+      });
+
+      test('the history analysis gets charging as costs only', () {
+        final map = jsonDecode(dataOf(electric).toJson(today: _today)) as Map;
+        expect(map.containsKey('electricity'), isFalse);
+        expect(map['otherCosts'], hasLength(3));
+      });
+
+      test('a plug-in hybrid gets the estimated cost, not a consumption', () {
+        final e = dataOf(
+          testVehicle(
+            vehicleType: VehicleType.plugInHybrid,
+            powertrain: Powertrain.electricPetrol,
+          ),
+        ).electricity!.toJson();
+        expect(e.containsKey('latestKwhPer100Km'), isFalse);
+        // 2 x 25.67 over 400 km.
+        expect(e['estimatedFuelAndElectricityCostPer100KmILS'], 12.84);
+      });
+
+      test('nothing for a vehicle without charges, or that no longer '
+          'charges', () {
+        expect(dataOf(electric, records: const []).electricity, isNull);
+        expect(dataOf(testVehicle()).electricity, isNull);
+        final json = dataOf(testVehicle())
+            .toJson(today: _today, withElectricity: true);
+        expect((jsonDecode(json) as Map).containsKey('electricity'), isFalse);
+      });
+
+      test('daily charging does not push out the other costs', () {
+        final data = AssistantVehicleData.of(
+          electric,
+          maintenance: const [],
+          ledger: CostLedger.of(
+            expenses: [
+              for (var i = 0; i < 80; i++)
+                Expense(
+                  id: 'e$i',
+                  vehicleId: 'v1',
+                  details: ExpenseDetails(
+                    amountAgorot: 100,
+                    date: DateTime(2025, 1, 1 + i),
+                    category: ExpenseCategory.other,
+                  ),
+                ),
+            ],
+            fuel: const [],
+            charging: [
+              for (var i = 0; i < 200; i++)
+                charge('c$i', DateTime(2026, 1, 1 + i), 1000 + i, amount: 100),
+            ],
+            maintenance: const [],
+          ),
+        );
+        int of(CostSource s) => data.costs.where((c) => c.source == s).length;
+        expect(of(CostSource.charging), AssistantVehicleData.maxEnergyCosts);
+        expect(of(CostSource.expense), 60);
+        expect(data.costs, hasLength(AssistantVehicleData.maxCosts));
+      });
+    });
+
     test('limits the records and clips long descriptions', () {
       final records = [
         for (var i = 0; i < 80; i++)
@@ -130,6 +332,7 @@ void main() {
         ledger: CostLedger.of(
           expenses: const [],
           fuel: const [],
+          charging: const [],
           maintenance: const [],
         ),
       );
@@ -156,6 +359,7 @@ void main() {
         ledger: CostLedger.of(
           expenses: expenses,
           fuel: const [],
+          charging: const [],
           maintenance: records,
         ),
       );
@@ -252,6 +456,7 @@ void main() {
         ledger: CostLedger.of(
           expenses: const [],
           fuel: const [],
+          charging: const [],
           maintenance: records,
         ),
       );
@@ -383,6 +588,7 @@ void main() {
       ledger: CostLedger.of(
         expenses: const [],
         fuel: const [],
+        charging: const [],
         maintenance: records,
       ),
     );
@@ -738,6 +944,7 @@ void main() {
           ledger: CostLedger.of(
             expenses: const [],
             fuel: const [],
+            charging: const [],
             maintenance: records,
           ),
         ),

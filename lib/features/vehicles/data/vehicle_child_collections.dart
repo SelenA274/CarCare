@@ -11,7 +11,8 @@
 const List<String> vehicleChildCollections = [
   'maintenance', // Maintenance Log
   'reminders', // next-service reminders accepted after a periodic service
-  'fuel', // Fuel Log
+  'fuel', // Fuel & Charging Log: refuels
+  'charging', // Fuel & Charging Log: charges
   'expenses', // Expenses
   'invoices', // Invoice Scanning (the files are in the vehicle's folder)
 ];

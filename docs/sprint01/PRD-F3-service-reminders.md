@@ -1,5 +1,11 @@
 # PRD – F3: Service Reminders
 
+> **Historical planning draft (13/12/2026), superseded.** Kept unchanged below.
+> The official requirements are in `CarCare_PRD_ServiceReminders_v1.0`; this draft
+> uses the same ID prefix with **different meanings**. It differs from the
+> official PRD, for example: mileage-based and repeating reminders, a "due soon" state, and no notifications.
+> What was built: [../f6-service-reminders.md](../f6-service-reminders.md).
+
 | | |
 |---|---|
 | Product | CarCare – Smart Vehicle Management |

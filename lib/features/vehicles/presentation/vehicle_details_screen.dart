@@ -169,6 +169,25 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                     _InfoRow(l10n.vehicleModelLabel, d.model),
                     _InfoRow(l10n.vehicleYearLabel, '${d.year}', ltr: true),
                     _InfoRow(
+                      l10n.vehicleTypeLabel,
+                      l10n.vehicleTypeName(d.vehicleType),
+                      key: const Key('vehicleDetails.type'),
+                    ),
+                    if (d.powertrain != null)
+                      _InfoRow(
+                        l10n.vehiclePowertrainLabel,
+                        l10n.powertrainName(d.powertrain!),
+                        key: const Key('vehicleDetails.powertrain'),
+                      ),
+                    if (d.vehicleType.hasBatteryCapacity)
+                      _InfoRow(
+                        l10n.vehicleBatteryLabel,
+                        d.batteryCapacityKwh == null
+                            ? l10n.vehicleNotSpecified
+                            : l10n.formatBatteryCapacity(d.batteryCapacityKwh!),
+                        key: const Key('vehicleDetails.battery'),
+                      ),
+                    _InfoRow(
                       l10n.vehicleLicensePlateLabel,
                       orNotSet(d.licensePlate),
                       ltr: d.licensePlate != null,
@@ -179,12 +198,6 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                           ? l10n.vehicleNotSpecified
                           : l10n.formatOdometer(d.odometerKm!),
                       key: const Key('vehicleDetails.odometer'),
-                    ),
-                    _InfoRow(
-                      l10n.vehicleFuelTypeLabel,
-                      d.fuelType == null
-                          ? l10n.vehicleNotSpecified
-                          : l10n.fuelTypeLabel(d.fuelType!),
                     ),
                   ],
                 ),

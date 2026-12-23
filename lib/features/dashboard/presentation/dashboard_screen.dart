@@ -520,12 +520,22 @@ class _SelectedVehicle extends StatelessWidget {
                     : l10n.formatOdometer(d.odometerKm!),
               ),
               _Fact(
-                icon: Icons.local_gas_station_outlined,
-                label: l10n.vehicleFuelTypeLabel,
-                value: d.fuelType == null
-                    ? l10n.vehicleNotSpecified
-                    : l10n.fuelTypeLabel(d.fuelType!),
+                icon: Icons.directions_car_outlined,
+                label: l10n.vehicleTypeLabel,
+                value: l10n.vehicleTypeName(d.vehicleType),
               ),
+              if (d.powertrain != null)
+                _Fact(
+                  icon: Icons.settings_outlined,
+                  label: l10n.vehiclePowertrainLabel,
+                  value: l10n.powertrainName(d.powertrain!),
+                ),
+              if (d.batteryCapacityKwh != null)
+                _Fact(
+                  icon: Icons.battery_full,
+                  label: l10n.vehicleBatteryLabel,
+                  value: l10n.formatBatteryCapacity(d.batteryCapacityKwh!),
+                ),
               _Fact(
                 icon: Icons.verified_user_outlined,
                 label: l10n.vehicleInsuranceExpiryLabel,

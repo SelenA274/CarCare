@@ -18,7 +18,7 @@ import 'expense_form_screen.dart';
 import 'expense_messages.dart';
 
 /// SCR-07 – Expenses (EXP-FR-01 … 08): vehicle filter, monthly summary in
-/// the six categories (with refuels and maintenance costs included
+/// the seven categories (with refuels, charging and maintenance costs included
 /// automatically), and the list of costs in a date range, with add (+).
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({
@@ -141,12 +141,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           services: widget.services,
           expense: entry.expense,
         );
-      case CostSource.fuel:
+      case CostSource.fuel || CostSource.charging:
         Navigator.of(context).push(
           FuelLogScreen.route(
             garage: widget.garage,
             services: widget.services,
             vehicleId: vehicle.id,
+            showCharging: entry.source == CostSource.charging,
           ),
         );
       case CostSource.maintenance:
@@ -358,7 +359,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 }
 
-/// The month's total and all six categories (EXP-FR-05/06), or "No data"
+/// The month's total and all seven categories (EXP-FR-05/06), or "No data"
 /// for a month without costs. Used on SCR-07 and the dashboard.
 class MonthSummaryCard extends StatelessWidget {
   const MonthSummaryCard({
@@ -532,7 +533,8 @@ class _EntryTile extends StatelessWidget {
     final title = switch (entry.source) {
       CostSource.expense =>
         entry.expense!.details.note ?? l10n.expenseCategoryName(entry.category),
-      CostSource.fuel => l10n.expenseCategoryName(entry.category),
+      CostSource.fuel ||
+      CostSource.charging => l10n.expenseCategoryName(entry.category),
       CostSource.maintenance => l10n.maintenanceTitle(entry.maintenance!),
     };
     return InkWell(

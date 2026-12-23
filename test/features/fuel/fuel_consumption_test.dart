@@ -1,8 +1,7 @@
 // Fuel consumption (full-to-full) and refuel validation.
-// Traceability: FUEL-FR-02 (positive values), FUEL-FR-03 (odometer lower
-// than the previous refuel), FUEL-FR-04/05 (full-to-full, partial litres
+// Traceability: FUEL-FR-02 (positive values), FUEL-FR-04/05 (full-to-full, partial litres
 // included), FUEL-FR-06 (not enough data), FUEL-FR-07 (trend with at least
-// two results).
+// two results). A lower odometer (FUEL-FR-03) is in charging_domain_test.
 import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
 import 'package:car_care/features/fuel/domain/fuel_consumption.dart';
 import 'package:car_care/features/fuel/domain/fuel_record.dart';
@@ -196,35 +195,6 @@ void main() {
       expect(d.odometerKm, 52000);
       expect(d.fullTank, isFalse);
       expect(FuelValidators.litersInputText(40.25), '40.25');
-    });
-
-    test('a lower odometer than the last earlier refuel is detected', () {
-      final others = [refuel('a', 1, 10000, 40), refuel('b', 5, 10500, 30)];
-      expect(
-        FuelValidators.decreaseAgainst(
-          others,
-          date: DateTime(2026, 11, 10),
-          odometerKm: 10400,
-        )?.id,
-        'b',
-      );
-      expect(
-        FuelValidators.decreaseAgainst(
-          others,
-          date: DateTime(2026, 11, 10),
-          odometerKm: 10600,
-        ),
-        isNull,
-      );
-      expect(
-        FuelValidators.decreaseAgainst(
-          others,
-          date: DateTime(2026, 11, 1),
-          odometerKm: 5,
-        ),
-        isNull,
-        reason: 'no earlier refuel',
-      );
     });
   });
 

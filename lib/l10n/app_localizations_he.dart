@@ -278,9 +278,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get vehicleOdometerLabel => 'קילומטראז׳ (ק״מ)';
 
   @override
-  String get vehicleFuelTypeLabel => 'סוג דלק';
-
-  @override
   String get vehicleInsuranceExpiryLabel => 'תוקף ביטוח';
 
   @override
@@ -298,16 +295,55 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get fuelTypePetrol => 'בנזין';
+  String get vehicleTypeLabel => 'סוג רכב';
 
   @override
-  String get fuelTypeDiesel => 'דיזל';
+  String get vehicleTypePetrol => 'בנזין';
 
   @override
-  String get fuelTypeHybrid => 'היברידי';
+  String get vehicleTypeDiesel => 'דיזל';
 
   @override
-  String get fuelTypeElectric => 'חשמלי';
+  String get vehicleTypeHybrid => 'היברידי';
+
+  @override
+  String get vehicleTypePlugInHybrid => 'היברידי נטען';
+
+  @override
+  String get vehicleTypeElectric => 'חשמלי';
+
+  @override
+  String get vehiclePowertrainLabel => 'שילוב הנעה';
+
+  @override
+  String get powertrainElectricPetrol => 'חשמל + בנזין';
+
+  @override
+  String get powertrainElectricDiesel => 'חשמל + דיזל';
+
+  @override
+  String get vehicleBatteryLabel => 'קיבולת סוללה (קוט״ש)';
+
+  @override
+  String vehicleBatteryValue(String value) {
+    return '$value קוט״ש';
+  }
+
+  @override
+  String get vehicleTypeRequired => 'יש לבחור סוג רכב';
+
+  @override
+  String get vehiclePowertrainRequired => 'יש לבחור שילוב הנעה';
+
+  @override
+  String get vehicleBatteryInvalid => 'יש להזין מספר, למשל 60 או 77.4';
+
+  @override
+  String get vehicleBatteryNotPositive =>
+      'קיבולת הסוללה חייבת להיות גדולה מאפס';
+
+  @override
+  String get vehicleBatteryTooLarge => 'יש להזין עד 1,000 קוט״ש';
 
   @override
   String get vehicleMakeRequired => 'יש להזין יצרן';
@@ -824,10 +860,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get fuelDeleteTitle => 'למחוק את התדלוק?';
 
   @override
-  String get fuelDeleteBody =>
-      'התדלוק יימחק לצמיתות. הצריכה וסיכום ההוצאות יחושבו מחדש.';
-
-  @override
   String get fuelConsumptionTitle => 'צריכת דלק';
 
   @override
@@ -857,7 +889,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get fuelTrendBetter => 'שיפור';
 
   @override
-  String get fuelTrendWorse => 'ירידה';
+  String get fuelTrendWorse => 'הרעה';
 
   @override
   String get fuelTrendSame => 'ללא שינוי';
@@ -980,7 +1012,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get expensesNoDataBody =>
-      'לא נרשמו לרכב הזה הוצאות, תדלוקים או עלויות תחזוקה בחודש הזה.';
+      'לא נרשמו לרכב הזה הוצאות, תדלוקים, טעינות או עלויות תחזוקה בחודש הזה.';
 
   @override
   String get expensesListTitle => 'רשימת הוצאות';
@@ -1021,7 +1053,8 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get expensesIncludesNote => 'כולל אוטומטית תדלוקים ועלויות תחזוקה.';
+  String get expensesIncludesNote =>
+      'כולל אוטומטית תדלוקים, טעינות ועלויות תחזוקה.';
 
   @override
   String get dashboardQuickActions => 'פעולות מהירות';
@@ -1740,7 +1773,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.';
+      'החשבון וכל הנתונים שלו יימחקו מיד ולצמיתות: כל הרכבים (פעילים ובארכיון) עם רשומות הטיפול, התדלוקים, הטעינות, ההוצאות, התזכורות, החשבוניות, התמונות והקבצים, וההגדרות שלך. אי אפשר לבטל את הפעולה. גיבויים נמחקים לפי מדיניות ספק הענן.\n\nיש להזין את הסיסמה לאישור.';
 
   @override
   String get accountDeletePasswordLabel => 'סיסמה';
@@ -1764,4 +1797,299 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountDeleted => 'החשבון וכל הנתונים שלו נמחקו.';
+
+  @override
+  String kwhPer100KmValue(String value) {
+    return '$value קוט״ש/100 ק״מ';
+  }
+
+  @override
+  String costPer100KmValue(String value) {
+    return '$value ל-100 ק״מ';
+  }
+
+  @override
+  String tariffValue(String value) {
+    return '$value לקוט״ש';
+  }
+
+  @override
+  String get dataErrorVehicleType =>
+      'הרשומה לא מתאימה לסוג הרכב. ייתכן שסוג הרכב שונה במכשיר אחר.';
+
+  @override
+  String get chargingLogTitle => 'יומן טעינות';
+
+  @override
+  String get fuelAndChargingLogTitle => 'יומן תדלוקים וטעינות';
+
+  @override
+  String get chargingAdd => 'הוספת טעינה';
+
+  @override
+  String get chargingFormEditTitle => 'עריכת טעינה';
+
+  @override
+  String get chargingTimeLabel => 'שעה';
+
+  @override
+  String get chargingEnergyLabel => 'אנרגיה שנטענה (קוט״ש)';
+
+  @override
+  String get chargingLocationLabel => 'מקום הטעינה';
+
+  @override
+  String get chargingLocationHome => 'בית';
+
+  @override
+  String get chargingLocationPublic => 'עמדה ציבורית';
+
+  @override
+  String get chargingLocationOther => 'אחר';
+
+  @override
+  String get chargingOdometerLabel => 'קילומטראז׳ בעת הטעינה (ק״מ)';
+
+  @override
+  String get chargingBatteryBeforeLabel => 'סוללה לפני הטעינה (%)';
+
+  @override
+  String get chargingBatteryAfterLabel => 'סוללה אחרי הטעינה (%)';
+
+  @override
+  String get chargingAmountHint => 'בטעינה חינם יש להזין 0';
+
+  @override
+  String get chargingTimeInFuture => 'השעה לא יכולה להיות בעתיד';
+
+  @override
+  String get chargingEnergyRequired => 'יש להזין את האנרגיה שנטענה';
+
+  @override
+  String get chargingEnergyInvalid => 'יש להזין מספר, למשל 40 או 40.5';
+
+  @override
+  String get chargingEnergyNotPositive => 'האנרגיה חייבת להיות גדולה מאפס';
+
+  @override
+  String get chargingEnergyTooLarge => 'יש להזין עד 1,000 קוט״ש';
+
+  @override
+  String get chargingLocationRequired => 'יש לבחור את מקום הטעינה';
+
+  @override
+  String get chargingAmountRequired =>
+      'יש להזין את הסכום ששולם, או 0 לטעינה חינם';
+
+  @override
+  String get chargingAmountNegative => 'הסכום לא יכול להיות שלילי';
+
+  @override
+  String get chargingBatteryRequired => 'יש להזין את אחוז הסוללה';
+
+  @override
+  String get chargingBatteryInvalid => 'יש להזין מספר שלם מ-0 עד 100';
+
+  @override
+  String get chargingBatteryNotHigher =>
+      'האחוז אחרי הטעינה חייב להיות גבוה מהאחוז לפניה';
+
+  @override
+  String get chargingCostTitle => 'עלות הטעינה';
+
+  @override
+  String get chargingCostPending => 'העלות תחושב אחרי הזנת האנרגיה.';
+
+  @override
+  String chargingCostFormula(String energy, String tariff) {
+    return '$energy × $tariff';
+  }
+
+  @override
+  String get chargingRecordTariffNote => 'לפי התעריף שנשמר עם הטעינה הזו.';
+
+  @override
+  String get chargingNoTariff =>
+      'לא הוגדר תעריף חשמל ביתי. אפשר להגדיר אותו פעם אחת כדי שעלות הטעינות בבית תחושב, או להזין סכום לטעינה הזו.';
+
+  @override
+  String get chargingTariffNeeded => 'יש להגדיר תעריף או להזין סכום';
+
+  @override
+  String get chargingTariffLoading => 'טוען את תעריף החשמל';
+
+  @override
+  String get chargingTariffLoadFailed =>
+      'לא ניתן לטעון את תעריף החשמל הביתי. אפשר לנסות שוב או להזין סכום.';
+
+  @override
+  String get chargingSetTariff => 'הגדרת תעריף';
+
+  @override
+  String get chargingEnterAmount => 'הזנת סכום';
+
+  @override
+  String get chargingSaved => 'הטעינה נשמרה';
+
+  @override
+  String get chargingDeleted => 'הטעינה נמחקה';
+
+  @override
+  String get chargingDeleteTitle => 'למחוק את הטעינה?';
+
+  @override
+  String energyDeleteBody(String kind, String effect) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'refuel': 'התדלוק יימחק',
+      'other': 'הטעינה תימחק',
+    });
+    String _temp1 = intl.Intl.selectLogic(effect, {
+      'consumption': 'הצריכה וסיכום ההוצאות יחושבו מחדש.',
+      'cost': 'העלות ל-100 ק״מ וסיכום ההוצאות יחושבו מחדש.',
+      'other': 'סיכום ההוצאות יחושב מחדש.',
+    });
+    return '$_temp0 לצמיתות. $_temp1';
+  }
+
+  @override
+  String get energyDecreaseTitle => 'נמוך מהרשומה הקודמת';
+
+  @override
+  String energyDecreaseBody(
+    String odometer,
+    String previousKind,
+    String previous,
+    String date,
+    String effect,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(previousKind, {
+      'refuel': 'התדלוק הקודם',
+      'other': 'הטעינה הקודמת',
+    });
+    String _temp1 = intl.Intl.selectLogic(effect, {
+      'consumption': 'רשומה שאושרה כך לא תשמש לחישוב הצריכה.',
+      'cost': 'אם הוא יאושר, העלות ל-100 ק״מ תחושב מהרשומה הזו והלאה.',
+      'other': '',
+    });
+    return 'הקילומטראז׳ שהוזן ($odometer) נמוך מזה של $_temp0 ($previous ב-$date). אפשר לתקן אותו, או לאשר שהוא נכון. $_temp1';
+  }
+
+  @override
+  String get chargingHistoryTitle => 'טעינות';
+
+  @override
+  String get chargingEmptyTitle => 'אין עדיין טעינות';
+
+  @override
+  String get chargingEmptyBody =>
+      'כדאי לרשום כל טעינה כדי לעקוב אחרי צריכת החשמל והעלויות.';
+
+  @override
+  String get chargingEmptyArchivedBody => 'לא נרשמו טעינות לרכב הזה.';
+
+  @override
+  String get energyEmptyBody =>
+      'כדאי לרשום כל תדלוק וכל טעינה כדי לראות את עלות האנרגיה ל-100 ק״מ.';
+
+  @override
+  String chargingBatteryRange(String before, String after) {
+    return 'סוללה מ-$before% ל-$after%';
+  }
+
+  @override
+  String get electricConsumptionTitle => 'צריכת חשמל';
+
+  @override
+  String get electricNotEnoughDataBody =>
+      'הצריכה מחושבת בין שתי טעינות עוקבות, לפי אחוזי הסוללה והקילומטראז׳.';
+
+  @override
+  String get electricNoCapacityTitle => 'חסרה קיבולת הסוללה';
+
+  @override
+  String get electricNoCapacityBody =>
+      'כדי לחשב את צריכת החשמל, יש להוסיף את קיבולת הסוללה לפרטי הרכב.';
+
+  @override
+  String get electricAddCapacity => 'הוספת קיבולת סוללה';
+
+  @override
+  String get energyCostTitle => 'עלות אנרגיה';
+
+  @override
+  String get energyCostEstimate => 'הערכה';
+
+  @override
+  String get energyCostNote =>
+      'מחושב מהתדלוקים והטעינות יחד. ברכב פלאג-אין אי אפשר לחשב צריכת דלק וצריכת חשמל בנפרד.';
+
+  @override
+  String get energyCostNotEnoughBody =>
+      'העלות ל-100 ק״מ מחושבת משני תדלוקים או טעינות לפחות, בקילומטראז׳ שונה.';
+
+  @override
+  String get energyRangeStart =>
+      'חישוב העלות מתחיל כאן: קילומטראז׳ נמוך מהקודם';
+
+  @override
+  String get expenseCategoryCharging => 'טעינה';
+
+  @override
+  String get expensesSourceCharging => 'יומן טעינות';
+
+  @override
+  String get expenseAutoChargingNote =>
+      'טעינות מיומן הטעינות נכללות בסיכום אוטומטית. כדאי להשתמש בטופס הזה רק לעלויות טעינה שלא נרשמו שם, כדי שלא ייספרו פעמיים.';
+
+  @override
+  String get fuelFullTankHintPlugIn => 'יש לכבות בתדלוק חלקי.';
+
+  @override
+  String get homeTariffLabel => 'תעריף חשמל ביתי';
+
+  @override
+  String get homeTariffNotSet => 'לא הוגדר. משמש לחישוב עלות הטעינה בבית.';
+
+  @override
+  String get homeTariffLoadFailed =>
+      'לא ניתן לטעון את התעריף. אפשר ללחוץ כדי לנסות שוב.';
+
+  @override
+  String get homeTariffFieldLabel => 'מחיר לקוט״ש (₪)';
+
+  @override
+  String get homeTariffHint =>
+      'כפי שמופיע בחשבון החשמל. טעינות שכבר נרשמו שומרות על העלות שלהן.';
+
+  @override
+  String get homeTariffRequired => 'יש להזין את המחיר לקוט״ש';
+
+  @override
+  String get homeTariffInvalid => 'יש להזין מחיר, למשל 0.64';
+
+  @override
+  String get homeTariffTooManyDecimals => 'אפשר לכל היותר 4 ספרות אחרי הנקודה';
+
+  @override
+  String get homeTariffNotPositive => 'המחיר חייב להיות גדול מאפס';
+
+  @override
+  String get homeTariffTooLarge => 'יש להזין מחיר של עד 10 ₪';
+
+  @override
+  String get homeTariffRemove => 'הסרת התעריף';
+
+  @override
+  String get homeTariffSaved => 'התעריף נשמר';
+
+  @override
+  String get homeTariffRemoved => 'התעריף הוסר';
+
+  @override
+  String homeTariffSaveFailed(String reason) {
+    return 'התעריף לא נשמר. $reason';
+  }
+
+  @override
+  String get assistantBasisCharging => 'סיכום טעינות';
 }

@@ -4,8 +4,16 @@ import '../../../shared/formatting/calendar_date.dart';
 import '../../../shared/formatting/decimal_input.dart';
 import '../../../shared/formatting/text_limit.dart';
 
-/// The six fixed expense categories (EXP-FR-02, master PRD §8).
-enum ExpenseCategory { fuel, maintenance, insurance, licensing, tires, other }
+/// The seven fixed expense categories (EXP-FR-02, master PRD §8).
+enum ExpenseCategory {
+  fuel,
+  charging,
+  maintenance,
+  insurance,
+  licensing,
+  tires,
+  other,
+}
 
 /// The user-editable fields of an expense (EXP-FR-01).
 @immutable

@@ -10,9 +10,14 @@ import 'app_buttons.dart';
 import 'app_card.dart';
 import 'message_banner.dart';
 
-/// Wraps [text] in a left-to-right isolate, so numbers, ₪ amounts and
-/// units read correctly inside Hebrew text.
+/// Wraps [text] in a left-to-right isolate, so numbers and ₪ amounts read
+/// correctly inside Hebrew text.
 String ltr(String text) => '\u2066$text\u2069';
+
+/// Wraps a value with a unit in words, such as "15.0 kWh/100 km", in an
+/// isolate that takes the direction of the unit's language: the number
+/// comes first in Hebrew too.
+String isolated(String text) => '\u2068$text\u2069';
 
 /// Centred content with the design system's maximum width, as on every
 /// CarCare screen.
@@ -325,6 +330,75 @@ class RecordDateField extends FormField<DateTime> {
                          ? l10n.recordDateNotSet
                          : l10n.formatDate(date),
                    ),
+                 ),
+               ),
+             ),
+           );
+         },
+       );
+}
+
+/// A time-of-day field with a picker, like [RecordDateField].
+class RecordTimeField extends FormField<TimeOfDay> {
+  RecordTimeField({
+    super.key,
+    required String fieldKey,
+    required String label,
+    required TimeOfDay value,
+    required ValueChanged<TimeOfDay> onChanged,
+    required String? Function(TimeOfDay?) validator,
+    required bool enabled,
+  }) : super(
+         initialValue: value,
+         validator: validator,
+         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+         builder: (state) {
+           final context = state.context;
+           final l10n = AppLocalizations.of(context);
+           final time = state.value!;
+           final text = l10n.formatTime(time.hour, time.minute);
+           Future<void> pick() async {
+             FocusManager.instance.primaryFocus?.unfocus();
+             final picked = await showTimePicker(
+               context: context,
+               initialTime: time,
+               helpText: label,
+               builder: (context, child) => MediaQuery(
+                 data: MediaQuery.of(context)
+                     .copyWith(alwaysUse24HourFormat: true),
+                 child: child!,
+               ),
+             );
+             if (picked != null) {
+               // First the form's value: validating uses it.
+               onChanged(picked);
+               state.didChange(picked);
+             }
+           }
+
+           return Padding(
+             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+             child: Semantics(
+               button: true,
+               label: label,
+               value: text,
+               onTap: enabled ? pick : null,
+               excludeSemantics: true,
+               child: InkWell(
+                 key: Key(fieldKey),
+                 borderRadius: const BorderRadius.all(
+                   Radius.circular(AppRadii.input),
+                 ),
+                 onTap: enabled ? pick : null,
+                 child: InputDecorator(
+                   isEmpty: false,
+                   decoration: InputDecoration(
+                     labelText: label,
+                     enabled: enabled,
+                     errorText: state.errorText,
+                     prefixIcon: const Icon(Icons.schedule_outlined),
+                   ),
+                   child: Text(text),
                  ),
                ),
              ),

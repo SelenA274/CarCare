@@ -8,7 +8,7 @@ import 'firestore_error_mapper.dart';
 
 /// Firestore access for records stored under one vehicle:
 /// `users/{uid}/vehicles/{vehicleId}/{collection}/{recordId}`
-/// (maintenance, fuel, expenses, reminders).
+/// (maintenance, fuel, charging, expenses, reminders).
 ///
 /// Shared by the record features so they follow the same saving rules as
 /// F1 (docs/f1-my-garage.md §2):
@@ -112,6 +112,11 @@ class VehicleRecordStore {
   /// the record) no longer exists, and with
   /// [DataFailure.notAllowedInCurrentState] when the vehicle is not active.
   ///
+  /// [canCreateFor] decides from the vehicle's data whether a new record
+  /// fits it; if not, the save fails with
+  /// [DataFailure.notAllowedForVehicleType]. Existing records can still be
+  /// changed (GAR-AC-15).
+  ///
   /// [alsoDelete] are other documents of the same vehicle removed in the
   /// same transaction (e.g. a reminder that no longer applies).
   Future<void> save({
@@ -120,6 +125,7 @@ class VehicleRecordStore {
     required String recordId,
     required bool isNew,
     required Map<String, Object?> fields,
+    bool Function(Map<String, dynamic> vehicle)? canCreateFor,
     List<VehicleDocument> alsoDelete = const [],
   }) => _run('save', () async {
     final vehicleRef = _vehicle(ownerId, vehicleId);
@@ -132,6 +138,9 @@ class VehicleRecordStore {
       final existing = await tx.get(ref);
       if (!existing.exists) {
         if (!isNew) return _Outcome.notFound;
+        if (canCreateFor != null && !canCreateFor(vehicle.data() ?? const {})) {
+          return _Outcome.wrongType;
+        }
         tx.set(ref, {
           ...fields,
           ownerIdField: ownerId,
@@ -244,6 +253,9 @@ class VehicleRecordStore {
     _Outcome.notAllowed => throw const DataException(
       DataFailure.notAllowedInCurrentState,
     ),
+    _Outcome.wrongType => throw const DataException(
+      DataFailure.notAllowedForVehicleType,
+    ),
   };
 
   Future<T> _run<T>(String operation, Future<T> Function() action) async {
@@ -272,7 +284,7 @@ class VehicleRecordStore {
   }
 }
 
-enum _Outcome { done, notFound, notAllowed }
+enum _Outcome { done, notFound, notAllowed, wrongType }
 
 class _Deleted {
   const _Deleted(this.outcome, this.data);

@@ -17,10 +17,12 @@ import 'app/environment/environment_guard.dart';
 import 'app/environment/environment_widgets.dart';
 import 'app/environment/environments.dart';
 import 'features/account/data/firestore_user_record_store.dart';
+import 'features/account/data/firestore_user_settings_repository.dart';
 import 'features/assistant/data/ai_car_assistant.dart';
 import 'features/assistant/data/simulated_assistant.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/expenses/data/firestore_expense_repository.dart';
+import 'features/fuel/data/firestore_charging_repository.dart';
 import 'features/fuel/data/firestore_fuel_repository.dart';
 import 'features/invoices/application/invoice_scan_controller.dart';
 import 'features/invoices/data/ai_invoice_extractor.dart';
@@ -133,7 +135,9 @@ Future<void> main() async {
       maintenance: FirestoreMaintenanceRepository(fileStore: fileStore),
       reminders: FirestoreReminderRepository(),
       fuel: FirestoreFuelRepository(),
+      charging: FirestoreChargingRepository(),
       expenses: FirestoreExpenseRepository(),
+      settings: FirestoreUserSettingsRepository(),
       fileOpener: DeviceFileOpener(),
       invoices: invoices,
       assistant: ai == null ? null : AiCarAssistant(ai),

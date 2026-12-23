@@ -14,7 +14,7 @@
 // Identities are unsigned test tokens, which only the emulator accepts.
 //
 // Traceability: GAR-FR-10 / AC-09 (owner only), GAR-FR-02 / AC-03 and
-// GAR-FR-06 / AC-05 (server-side validation), GAR-FR-08 (archive is
+// GAR-FR-06 / AC-05, GAR-FR-13 / AC-14 (server-side validation), GAR-FR-08 (archive is
 // read-only, no restore), GAR-FR-09 (delete only after marking);
 // Maintenance Log MNT-FR-01/07/08, Fuel Log FUEL-FR-01/02, Expenses
 // EXP-FR-01/02 (owner only, active vehicle, validated fields), FR-036
@@ -177,14 +177,21 @@ Future<_Response> _delete(String path, {required String auth}) => _request(
 Future<_Response> _get(String path, {String? auth}) =>
     _request('GET', '$_db/$path', auth: auth);
 
-Map<String, Object?> _vehicle({String ownerId = 'alice'}) => {
+Map<String, Object?> _vehicle({
+  String ownerId = 'alice',
+  String type = 'petrol',
+}) => {
   'ownerId': ownerId,
   'make': 'Toyota',
   'model': 'Corolla',
   'year': 2020,
   'licensePlate': null,
   'odometerKm': null,
-  'fuelType': null,
+  'fuelType': type,
+  'powertrain': type == 'hybrid' || type == 'plugInHybrid'
+      ? 'electricPetrol'
+      : null,
+  'batteryCapacityKwh': null,
   'insuranceExpiry': null,
   'licenseExpiry': null,
   'imagePath': null,
@@ -263,6 +270,24 @@ Map<String, Object?> _fuelDoc({
   'amountAgorot': 28000,
   'odometerKm': 52000,
   'fullTank': true,
+  'odometerDecreaseConfirmed': false,
+};
+
+Map<String, Object?> _chargingDoc({
+  required String vehicleId,
+  String date = '2026-11-02',
+}) => {
+  'ownerId': 'alice',
+  'vehicleId': vehicleId,
+  'date': date,
+  'time': '08:15',
+  'energyKwh': 40.5,
+  'location': 'publicStation',
+  'amountAgorot': 6000,
+  'tariffPerKwh': null,
+  'odometerKm': 52000,
+  'batteryBefore': 20,
+  'batteryAfter': 80,
   'odometerDecreaseConfirmed': false,
 };
 
@@ -374,12 +399,13 @@ void main() {
   });
 
   group('validation on create (GAR-FR-01/02/06, GAR §9.1)', () {
-    test('only make, model and year are required', () async {
+    test('only make, model, year and vehicle type are required', () async {
       final minimal = {
         'ownerId': 'alice',
         'make': 'Kia',
         'model': 'Niro',
         'year': 2022,
+        'fuelType': 'petrol',
         'status': 'active',
       };
       expect((await _create('alice', 'v1', minimal)).ok, isTrue);
@@ -391,6 +417,7 @@ void main() {
         'licensePlate': '123-45-678',
         'odometerKm': 0,
         'fuelType': 'electric',
+        'batteryCapacityKwh': 77.4,
         'insuranceExpiry': '2027-12-31',
         'licenseExpiry': '2026-01-01',
         'imagePath': 'users/alice/vehicles/v1/image/AbCdEfGhIjKlMnOpQrSt.jpg',
@@ -406,7 +433,9 @@ void main() {
       'three-digit year': {..._vehicle(), 'year': 999},
       'negative odometer (AC-05)': {..._vehicle(), 'odometerKm': -1},
       'fractional odometer': {..._vehicle(), 'odometerKm': 1.5},
-      'unknown fuel type': {..._vehicle(), 'fuelType': 'lpg'},
+      'missing vehicle type': {..._vehicle()}..remove('fuelType'),
+      'empty vehicle type': {..._vehicle(), 'fuelType': null},
+      'unknown vehicle type': {..._vehicle(), 'fuelType': 'lpg'},
       'bad date': {..._vehicle(), 'insuranceExpiry': '31/12/2027'},
       'image URL instead of a path': {
         ..._vehicle(),
@@ -427,6 +456,53 @@ void main() {
         expect((await _create('alice', 'v1', data)).status, 403);
       });
     }
+
+    test('a powertrain exactly for both hybrid types (GAR-AC-14)', () async {
+      const types = ['petrol', 'diesel', 'hybrid', 'plugInHybrid', 'electric'];
+      for (final type in types) {
+        final hybrid = type == 'hybrid' || type == 'plugInHybrid';
+        for (final powertrain in [
+          null,
+          'electricPetrol',
+          'electricDiesel',
+          'electric',
+        ]) {
+          final allowed = hybrid
+              ? powertrain == 'electricPetrol' || powertrain == 'electricDiesel'
+              : powertrain == null;
+          final r = await _create('alice', '$type-$powertrain', {
+            ..._vehicle(),
+            'fuelType': type,
+            'powertrain': powertrain,
+          });
+          expect(r.status, allowed ? 200 : 403, reason: '$type, $powertrain');
+        }
+      }
+    });
+
+    test('a battery capacity only for electric, above 0 up to 1,000 kWh '
+        '(GAR-FR-01)', () async {
+      var i = 0;
+      Future<int> create(String type, Object? battery) async =>
+          (await _create('alice', 'b${i++}', {
+            ..._vehicle(),
+            'fuelType': type,
+            'powertrain': type.toLowerCase().contains('hybrid')
+                ? 'electricPetrol'
+                : null,
+            'batteryCapacityKwh': battery,
+          })).status;
+
+      for (final ok in <Object?>[null, 0.01, 60, 77.4, 1000]) {
+        expect(await create('electric', ok), 200, reason: '$ok');
+      }
+      for (final bad in <Object>[0, -1, 1000.01, '60', true]) {
+        expect(await create('electric', bad), 403, reason: '$bad');
+      }
+      for (final type in ['petrol', 'diesel', 'hybrid', 'plugInHybrid']) {
+        expect(await create(type, 60), 403, reason: type);
+      }
+    });
 
     test('rejects client-chosen timestamps', () async {
       final r = await _write(
@@ -453,6 +529,43 @@ void main() {
         (await _update('alice', 'v1', {'model': 'Yaris', 'odometerKm': 10})).ok,
         isTrue,
       );
+    });
+
+    test('the type can change, but only to a complete one '
+        '(GAR-FR-06/13)', () async {
+      Future<int> change(Map<String, Object?> fields) async =>
+          (await _update('alice', 'v1', fields)).status;
+      expect(await change({'fuelType': null}), 403);
+      expect(await change({'fuelType': 'hybrid'}), 403);
+      expect(
+        await change({'fuelType': 'hybrid', 'powertrain': 'electricDiesel'}),
+        200,
+      );
+      expect(await change({'powertrain': null}), 403);
+      expect(await change({'fuelType': 'electric'}), 403);
+      expect(
+        await change({
+          'fuelType': 'electric',
+          'powertrain': null,
+          'batteryCapacityKwh': 60,
+        }),
+        200,
+      );
+      expect(await change({'fuelType': 'petrol'}), 403);
+      expect(
+        await change({'fuelType': 'petrol', 'batteryCapacityKwh': null}),
+        200,
+      );
+    });
+
+    test('GAR-AC-15: changing the type keeps the refuels', () async {
+      const refuel = 'users/alice/vehicles/v1/fuel/f1';
+      expect((await _write(refuel, {'note': 'x'}, auth: _admin)).ok, isTrue);
+      expect(
+        (await _update('alice', 'v1', {'fuelType': 'electric'})).ok,
+        isTrue,
+      );
+      expect((await _get(refuel, auth: _token('alice'))).ok, isTrue);
     });
 
     test('createdAt cannot change', () async {
@@ -755,6 +868,225 @@ void main() {
       expect((await _delete('$base/fuel/f1', auth: alice)).status, 403);
     });
 
+    group('charging (FUEL-FR-11 … 16)', () {
+      setUp(() async {
+        for (final (id, type) in [
+          ('ev', 'electric'),
+          ('phev', 'plugInHybrid'),
+          ('hybrid', 'hybrid'),
+          ('diesel', 'diesel'),
+        ]) {
+          expect((await _create('alice', id, _vehicle(type: type))).ok, isTrue);
+        }
+      });
+
+      Future<_Response> charge(
+        String vehicleId, {
+        String id = 'c1',
+        Map<String, Object?> changes = const {},
+        String? auth,
+      }) => _write(
+        'users/alice/vehicles/$vehicleId/charging/$id',
+        {..._chargingDoc(vehicleId: vehicleId), ...changes},
+        auth: auth ?? alice,
+        serverTime: const ['createdAt', 'updatedAt'],
+        create: true,
+      );
+
+      Future<_Response> edit(String vehicleId, Map<String, Object?> changes) =>
+          _write(
+            'users/alice/vehicles/$vehicleId/charging/c1',
+            changes,
+            auth: alice,
+            serverTime: const ['updatedAt'],
+            merge: true,
+          );
+
+      test('AC-11: only electric and plug-in vehicles get charges, and every '
+          'type but electric gets refuels', () async {
+        for (final (id, charges, refuels) in [
+          ('ev', true, false),
+          ('phev', true, true),
+          ('hybrid', false, true),
+          ('diesel', false, true),
+          ('v1', false, true),
+        ]) {
+          expect((await charge(id)).ok, charges, reason: 'charge $id');
+          final r = await _commit([
+            _newOp('users/alice/vehicles/$id/fuel/f1', _fuelDoc(vehicleId: id)),
+          ], auth: alice);
+          expect(r.ok, refuels, reason: 'refuel $id');
+        }
+      });
+
+      test('GAR-AC-15: after a type change old charges can be edited and '
+          'deleted, new ones are refused', () async {
+        expect((await charge('ev')).ok, isTrue);
+        final r = await _update('alice', 'ev', {'fuelType': 'petrol'});
+        expect(r.ok, isTrue, reason: r.body);
+        expect((await charge('ev', id: 'c2')).status, 403);
+        expect((await edit('ev', {'odometerKm': 52001})).ok, isTrue);
+        expect(
+          (await _delete(
+            'users/alice/vehicles/ev/charging/c1',
+            auth: alice,
+          )).ok,
+          isTrue,
+        );
+      });
+
+      test('AC-15: free charging and the limits are accepted', () async {
+        for (final (i, changes) in const <Map<String, Object?>>[
+          {'amountAgorot': 0},
+          {'energyKwh': 40},
+          {'energyKwh': 1000},
+          {'batteryBefore': 0, 'batteryAfter': 100},
+          {'time': '00:00'},
+          {'time': '23:59'},
+          {'location': 'other'},
+          {'odometerDecreaseConfirmed': true},
+        ].indexed) {
+          final r = await charge('ev', id: 'c$i', changes: changes);
+          expect(r.ok, isTrue, reason: '$changes ${r.body}');
+        }
+      });
+
+      test('FR-13: invalid values are rejected', () async {
+        for (final changes in const <Map<String, Object?>>[
+          {'energyKwh': 0},
+          {'energyKwh': -1},
+          {'energyKwh': 1000.5},
+          {'energyKwh': '40'},
+          {'amountAgorot': -1},
+          {'amountAgorot': 60.5},
+          {'batteryBefore': 80},
+          {'batteryBefore': 81},
+          {'batteryBefore': -1},
+          {'batteryAfter': 101},
+          {'batteryAfter': null},
+          {'odometerKm': -1},
+          {'odometerKm': null},
+          {'location': 'work'},
+          {'location': null},
+          {'time': '24:00'},
+          {'time': '8:15'},
+          {'time': '08:60'},
+          {'time': null},
+          {'odometerDecreaseConfirmed': null},
+          {'extra': 1},
+        ]) {
+          expect(
+            (await charge('ev', changes: changes)).status,
+            403,
+            reason: '$changes',
+          );
+        }
+      });
+
+      test(
+        'a tariff belongs to home charging and must match the cost',
+        () async {
+          // 40.5 kWh x 0.6402 = 25.93
+          const home = {
+            'location': 'home',
+            'tariffPerKwh': 6402,
+            'amountAgorot': 2593,
+          };
+          expect((await charge('ev', changes: home)).ok, isTrue);
+          expect(
+            (await charge(
+              'ev',
+              id: 'c2',
+              changes: {...home, 'tariffPerKwh': null, 'amountAgorot': 3000},
+            )).ok,
+            isTrue,
+            reason: 'an entered amount',
+          );
+          for (final wrong in const <Map<String, Object?>>[
+            {'location': 'publicStation'},
+            {'amountAgorot': 2600},
+            {'tariffPerKwh': 0},
+            {'tariffPerKwh': 100001},
+            {'tariffPerKwh': 0.6402},
+          ]) {
+            expect(
+              (await charge(
+                'ev',
+                id: 'c3',
+                changes: {...home, ...wrong},
+              )).status,
+              403,
+              reason: '$wrong',
+            );
+          }
+          // Editing cannot break the match either.
+          expect((await edit('ev', {'energyKwh': 80})).status, 403);
+          expect(
+            (await edit('ev', {'energyKwh': 81, 'amountAgorot': 5186})).ok,
+            isTrue,
+          );
+        },
+      );
+
+      test('only the owner; not for an archived vehicle', () async {
+        expect((await charge('ev', auth: bob)).status, 403);
+        expect((await charge('ev', changes: {'ownerId': 'bob'})).status, 403);
+        expect((await charge('ev')).ok, isTrue);
+        const path = 'users/alice/vehicles/ev/charging/c1';
+        expect((await _get(path, auth: bob)).status, 403);
+        expect((await _delete(path, auth: bob)).status, 403);
+        await _setStatus('alice', 'ev', 'archived');
+        expect((await charge('ev', id: 'c2')).status, 403);
+        expect((await edit('ev', {'odometerKm': 1})).status, 403);
+        expect((await _delete(path, auth: alice)).status, 403);
+        expect((await _get(path, auth: alice)).ok, isTrue);
+      });
+    });
+
+    test('FR-039: the home tariff is a whole number in range, kept by its '
+        'owner and independent of the consent', () async {
+      Future<_Response> tariff(Object? value, {String? auth}) => _write(
+        'users/alice',
+        {'homeTariffPerKwh': value},
+        auth: auth ?? alice,
+        merge: true,
+      );
+      expect((await tariff(6402)).ok, isTrue);
+      expect((await tariff(6402, auth: bob)).status, 403);
+      for (final wrong in [0, -1, 100001, 0.64, '6402', null]) {
+        expect((await tariff(wrong)).status, 403, reason: '$wrong');
+      }
+      // Consent and tariff live in one document.
+      expect(
+        (await _write(
+          'users/alice',
+          {'invoiceAiConsent': true},
+          auth: alice,
+          serverTime: const ['invoiceAiConsentAt'],
+          merge: true,
+        )).ok,
+        isTrue,
+      );
+      expect((await tariff(7000)).ok, isTrue);
+      final stored = (await _get('users/alice', auth: alice)).body;
+      expect(stored, contains('invoiceAiConsentAt'));
+      expect(stored, contains('7000'));
+      // Removing it, as the app does.
+      final removed = await _commit([
+        {
+          'update': {'name': '$_db/users/alice', 'fields': <String, Object?>{}},
+          'updateMask': {
+            'fieldPaths': ['homeTariffPerKwh'],
+          },
+        },
+      ], auth: alice);
+      expect(removed.ok, isTrue, reason: removed.body);
+      expect(
+        (await _get('users/alice', auth: alice)).body,
+        isNot(contains('homeTariffPerKwh')),
+      );
+    });
+
     test('next-service reminder: only the accepted suggestion', () async {
       Map<String, Object?> reminder({String sourceId = 'm1'}) => {
         'ownerId': 'alice',
@@ -959,21 +1291,27 @@ void main() {
       '$base/fuel/f1',
       '$base/expenses/e1',
       '$base/reminders/nextService_m1',
+      '$base/charging/c1',
     ];
 
     setUp(() async {
-      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+      expect(
+        (await _create('alice', 'v1', _vehicle(type: 'plugInHybrid'))).ok,
+        isTrue,
+      );
       final r = await _commit([
         _newOp(paths[0], _maintenanceDoc(vehicleId: 'v1')),
         _newOp(paths[1], _fuelDoc(vehicleId: 'v1')),
         _newOp(paths[2], _expenseDoc(vehicleId: 'v1')),
         _newOp(paths[3], _reminderDoc(vehicleId: 'v1', sourceId: 'm1')),
+        _newOp(paths[4], _chargingDoc(vehicleId: 'v1')),
       ], auth: alice);
       expect(r.ok, isTrue, reason: r.body);
     });
 
     test('active vehicle: the owner deletes records', () async {
       expect((await _delete(paths[1], auth: alice)).ok, isTrue);
+      expect((await _delete(paths[4], auth: alice)).ok, isTrue);
       expect((await _delete(paths[2], auth: alice)).ok, isTrue);
       expect((await _delete(paths[3], auth: alice)).ok, isTrue);
       expect((await _delete(paths[0], auth: alice)).ok, isTrue);
@@ -1003,6 +1341,7 @@ void main() {
           reason: 'no reminder check during permanent deletion',
         );
         expect((await _delete(paths[1], auth: alice)).ok, isTrue);
+        expect((await _delete(paths[4], auth: alice)).ok, isTrue);
         expect(
           (await _delete(_vehiclePath('alice', 'v1'), auth: alice)).ok,
           isTrue,
@@ -1048,7 +1387,10 @@ void main() {
     const base = 'users/alice/vehicles/v1';
 
     setUp(() async {
-      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+      expect(
+        (await _create('alice', 'v1', _vehicle(type: 'plugInHybrid'))).ok,
+        isTrue,
+      );
     });
 
     for (final (collection, prefix, doc) in [
@@ -1071,6 +1413,7 @@ void main() {
         },
       ),
       ('fuel', 'f', (int i) => _fuelDoc(vehicleId: 'v1')),
+      ('charging', 'c', (int i) => _chargingDoc(vehicleId: 'v1')),
       ('expenses', 'e', (int i) => _expenseDoc(vehicleId: 'v1')),
     ]) {
       test(
@@ -1169,7 +1512,10 @@ void main() {
     const base = 'users/alice/vehicles/v1';
 
     setUp(() async {
-      expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+      expect(
+        (await _create('alice', 'v1', _vehicle(type: 'plugInHybrid'))).ok,
+        isTrue,
+      );
     });
 
     const impossible = [
@@ -1208,6 +1554,7 @@ void main() {
         for (final (collection, data) in [
           ('maintenance', _maintenanceDoc(vehicleId: 'v1', date: date)),
           ('fuel', _fuelDoc(vehicleId: 'v1', date: date)),
+          ('charging', _chargingDoc(vehicleId: 'v1', date: date)),
           ('expenses', _expenseDoc(vehicleId: 'v1', date: date)),
         ]) {
           final r = await _commit([
@@ -1224,6 +1571,7 @@ void main() {
         for (final (collection, data) in [
           ('maintenance', _maintenanceDoc(vehicleId: 'v1', date: date)),
           ('fuel', _fuelDoc(vehicleId: 'v1', date: date)),
+          ('charging', _chargingDoc(vehicleId: 'v1', date: date)),
           ('expenses', _expenseDoc(vehicleId: 'v1', date: date)),
         ]) {
           final r = await _commit([
@@ -1234,69 +1582,85 @@ void main() {
       }
     });
 
-    test(
-      'maintenance and refuels cannot be in the future; expenses can',
-      () async {
-        final today = _utcDay(0);
-        final future = _utcDay(2);
-        expect(
-          (await _commit([
-            _newOp(
-              '$base/maintenance/t',
-              _maintenanceDoc(vehicleId: 'v1', date: today),
-            ),
-          ], auth: alice)).ok,
-          isTrue,
-        );
-        expect(
-          (await _commit([
-            _newOp('$base/fuel/t', _fuelDoc(vehicleId: 'v1', date: today)),
-          ], auth: alice)).ok,
-          isTrue,
-        );
-        expect(
-          (await _commit([
-            _newOp(
-              '$base/maintenance/f',
-              _maintenanceDoc(vehicleId: 'v1', date: future),
-            ),
-          ], auth: alice)).status,
-          403,
-        );
-        expect(
-          (await _commit([
-            _newOp('$base/fuel/f', _fuelDoc(vehicleId: 'v1', date: future)),
-          ], auth: alice)).status,
-          403,
-        );
-        expect(
-          (await _commit([
-            _newOp(
-              '$base/fuel/far',
-              _fuelDoc(vehicleId: 'v1', date: '2099-01-01'),
-            ),
-          ], auth: alice)).status,
-          403,
-        );
-        // An edit cannot move a record into the future either.
-        expect(
-          (await _commit([
-            _updateOp('$base/fuel/t', {'date': future}),
-          ], auth: alice)).status,
-          403,
-        );
-        // Expenses: no future restriction in the Expenses PRD.
-        expect(
-          (await _commit([
-            _newOp(
-              '$base/expenses/f',
-              _expenseDoc(vehicleId: 'v1', date: future),
-            ),
-          ], auth: alice)).ok,
-          isTrue,
-        );
-      },
-    );
+    test('maintenance, refuels and charges cannot be in the future; expenses '
+        'can', () async {
+      final today = _utcDay(0);
+      final future = _utcDay(2);
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/maintenance/t',
+            _maintenanceDoc(vehicleId: 'v1', date: today),
+          ),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+      expect(
+        (await _commit([
+          _newOp('$base/fuel/t', _fuelDoc(vehicleId: 'v1', date: today)),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/maintenance/f',
+            _maintenanceDoc(vehicleId: 'v1', date: future),
+          ),
+        ], auth: alice)).status,
+        403,
+      );
+      expect(
+        (await _commit([
+          _newOp('$base/fuel/f', _fuelDoc(vehicleId: 'v1', date: future)),
+        ], auth: alice)).status,
+        403,
+      );
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/charging/f',
+            _chargingDoc(vehicleId: 'v1', date: future),
+          ),
+        ], auth: alice)).status,
+        403,
+      );
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/charging/t',
+            _chargingDoc(vehicleId: 'v1', date: today),
+          ),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/fuel/far',
+            _fuelDoc(vehicleId: 'v1', date: '2099-01-01'),
+          ),
+        ], auth: alice)).status,
+        403,
+      );
+      // An edit cannot move a record into the future either.
+      expect(
+        (await _commit([
+          _updateOp('$base/fuel/t', {'date': future}),
+        ], auth: alice)).status,
+        403,
+      );
+      // Expenses: no future restriction in the Expenses PRD.
+      expect(
+        (await _commit([
+          _newOp(
+            '$base/expenses/f',
+            _expenseDoc(vehicleId: 'v1', date: future),
+          ),
+        ], auth: alice)).ok,
+        isTrue,
+      );
+    });
 
     test('a reminder due date must be a real date', () async {
       expect(

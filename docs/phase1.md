@@ -1,5 +1,12 @@
 # CarCare – Phase 1 (Milestone 1: Setup) – Implementation Record
 
+> **Historical document (12/12/2026).** Kept unchanged below as the Milestone 1
+> record. Several statements are no longer current: sign-out, language
+> selection, Firestore data and AI now exist; the reset dialog is now a screen;
+> KI-1 and KI-2 are fixed; `firestore.rules` no longer denies everything.
+> Current documents: [account-and-settings.md](account-and-settings.md),
+> [architecture.md](architecture.md), [README.md](README.md).
+
 Source of truth: **CarCare PRD v1.1 (final)**. This document records what
 Phase 1 implements, how each requirement is traced and verified, the
 decisions taken, and the known limitations.

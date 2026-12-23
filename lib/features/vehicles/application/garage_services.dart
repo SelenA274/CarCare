@@ -4,8 +4,10 @@ import '../../../shared/files/attachment_picker.dart';
 import '../../../shared/files/file_opener.dart';
 import '../../../shared/files/file_store.dart';
 import '../../account/application/account_deletion.dart';
+import '../../account/domain/user_settings_repository.dart';
 import '../../assistant/domain/assistant.dart';
 import '../../expenses/domain/expense_repository.dart';
+import '../../fuel/domain/charging_repository.dart';
 import '../../fuel/domain/fuel_repository.dart';
 import '../../invoices/application/invoice_scan_controller.dart';
 import '../../invoices/domain/invoice_repository.dart';
@@ -15,7 +17,7 @@ import '../../reminders/domain/reminder_repository.dart';
 import '../domain/vehicle_repository.dart';
 
 /// The services of the vehicle area: My Garage and the records stored under
-/// each vehicle (maintenance, fuel, expenses, scanned invoices). Created
+/// each vehicle (maintenance, fuel, charging, expenses, scanned invoices). Created
 /// once in `main.dart` and replaced by fakes in tests.
 class GarageServices {
   GarageServices({
@@ -25,7 +27,9 @@ class GarageServices {
     required this.maintenance,
     required this.reminders,
     required this.fuel,
+    required this.charging,
     required this.expenses,
+    required this.settings,
     required this.fileOpener,
     this.invoices,
     this.invoiceScanning,
@@ -44,11 +48,17 @@ class GarageServices {
   /// accepted after a periodic service (FR-036).
   final ReminderRepository reminders;
 
-  /// Fuel Log refuels.
+  /// Fuel & Charging Log: refuels.
   final FuelRepository fuel;
+
+  /// Fuel & Charging Log: charges.
+  final ChargingRepository charging;
 
   /// Expenses entered in the expense form.
   final ExpenseRepository expenses;
+
+  /// The user's settings: the home electricity tariff (FR-039).
+  final UserSettingsRepository settings;
 
   /// Opens attachments (PDF) in an app on the device.
   final FileOpener fileOpener;

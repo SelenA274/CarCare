@@ -18,8 +18,10 @@ import 'widgets/vehicle_image.dart';
 /// SCR-04 – Add or edit a vehicle (GAR-FR-01, GAR-FR-02, GAR-FR-06,
 /// GAR-FR-07, GAR-FR-11).
 ///
-/// Make, model and year are required and marked in advance; errors appear
-/// next to the field. The screen closes only after the server confirmed the
+/// Make, model, year and vehicle type are required and marked in advance;
+/// errors appear next to the field. The type decides whether the powertrain
+/// (both hybrid types, required) or the battery capacity (electric,
+/// optional) is asked for (GAR-FR-13). The screen closes only after the server confirmed the
 /// save, and returns the vehicle id. A failed save keeps every value in the
 /// form for retry (GAR-AC-10).
 class VehicleFormScreen extends StatefulWidget {
@@ -72,14 +74,24 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   late final _odometer = TextEditingController(
     text: _initial?.odometerKm?.toString(),
   );
-  late FuelType? _fuelType = _initial?.fuelType;
+  late final _battery = TextEditingController(
+    text: switch (_initial?.batteryCapacityKwh) {
+      null => null,
+      final kwh => VehicleValidators.batteryInputText(kwh),
+    },
+  );
+
+  // Kept while the form is open even when the chosen type hides the field,
+  // so choosing a type by mistake loses nothing. Saving drops hidden values.
+  late VehicleType? _type = _initial?.vehicleType;
+  late Powertrain? _powertrain = _initial?.powertrain;
   late DateTime? _insuranceExpiry = _initial?.insuranceExpiry;
   late DateTime? _licenseExpiry = _initial?.licenseExpiry;
 
   @override
   void dispose() {
     _controller.dispose();
-    for (final c in [_make, _model, _year, _plate, _odometer]) {
+    for (final c in [_make, _model, _year, _plate, _odometer, _battery]) {
       c.dispose();
     }
     super.dispose();
@@ -88,7 +100,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   Future<void> _save() async {
     if (_controller.isSaving) return;
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final type = _type;
+    if (!(_formKey.currentState?.validate() ?? false) || type == null) return;
 
     final details = VehicleValidators.buildDetails(
       make: _make.text,
@@ -96,7 +109,9 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       year: _year.text,
       licensePlate: _plate.text,
       odometer: _odometer.text,
-      fuelType: _fuelType,
+      vehicleType: type,
+      powertrain: _powertrain,
+      batteryCapacity: _battery.text,
       insuranceExpiry: _insuranceExpiry,
       licenseExpiry: _licenseExpiry,
     );
@@ -207,6 +222,47 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           ],
           validator: (v) => fieldError(VehicleValidators.year(v)),
         ),
+        _ChoiceField<VehicleType>(
+          fieldKey: const Key('vehicleForm.type'),
+          label: '${l10n.vehicleTypeLabel} *',
+          value: _type,
+          values: VehicleType.values,
+          nameOf: l10n.vehicleTypeName,
+          enabled: !saving,
+          validator: (v) => fieldError(VehicleValidators.vehicleType(v)),
+          onChanged: (v) => setState(() => _type = v),
+        ),
+        if (_type?.needsPowertrain ?? false)
+          _ChoiceField<Powertrain>(
+            fieldKey: const Key('vehicleForm.powertrain'),
+            label: '${l10n.vehiclePowertrainLabel} *',
+            value: _powertrain,
+            values: Powertrain.values,
+            nameOf: l10n.powertrainName,
+            enabled: !saving,
+            validator: (v) =>
+                fieldError(VehicleValidators.powertrain(_type, v)),
+            onChanged: (v) => setState(() => _powertrain = v),
+          ),
+        if (_type?.hasBatteryCapacity ?? false)
+          _TextField(
+            fieldKey: const Key('vehicleForm.battery'),
+            controller: _battery,
+            label: l10n.vehicleBatteryLabel,
+            enabled: !saving,
+            keyboardType: const TextInputType.numberWithOptions(
+              signed: true,
+              decimal: true,
+            ),
+            ltr: true,
+            formatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
+              LengthLimitingTextInputFormatter(
+                VehicleValidators.batteryMaxLength,
+              ),
+            ],
+            validator: (v) => fieldError(VehicleValidators.batteryCapacity(v)),
+          ),
         _TextField(
           fieldKey: const Key('vehicleForm.plate'),
           controller: _plate,
@@ -230,27 +286,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             ),
           ],
           validator: (v) => fieldError(VehicleValidators.odometer(v)),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-          child: DropdownButtonFormField<FuelType?>(
-            key: const Key('vehicleForm.fuelType'),
-            initialValue: _fuelType,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.vehicleFuelTypeLabel),
-            onChanged: saving ? null : (v) => setState(() => _fuelType = v),
-            items: [
-              DropdownMenuItem<FuelType?>(
-                value: null,
-                child: Text(l10n.vehicleNotSpecified),
-              ),
-              for (final type in FuelType.values)
-                DropdownMenuItem<FuelType?>(
-                  value: type,
-                  child: Text(l10n.fuelTypeLabel(type)),
-                ),
-            ],
-          ),
         ),
         _DateField(
           keyName: 'vehicleForm.insuranceExpiry',
@@ -353,6 +388,48 @@ class _TextField extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One choice from a fixed list. Nothing is chosen in advance, and there is
+/// no "not specified" item.
+class _ChoiceField<T> extends StatelessWidget {
+  const _ChoiceField({
+    required this.fieldKey,
+    required this.label,
+    required this.value,
+    required this.values,
+    required this.nameOf,
+    required this.enabled,
+    required this.validator,
+    required this.onChanged,
+  });
+
+  final Key fieldKey;
+  final String label;
+  final T? value;
+  final List<T> values;
+  final String Function(T) nameOf;
+  final bool enabled;
+  final FormFieldValidator<T> validator;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    child: DropdownButtonFormField<T>(
+      key: fieldKey,
+      initialValue: value,
+      isExpanded: true,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+      decoration: InputDecoration(labelText: label),
+      validator: validator,
+      onChanged: enabled ? onChanged : null,
+      items: [
+        for (final v in values)
+          DropdownMenuItem<T>(value: v, child: Text(nameOf(v))),
+      ],
+    ),
+  );
 }
 
 /// An optional calendar date with a picker and a clear button.

@@ -7,7 +7,7 @@ build flavors and no separate QA or production builds.
 |---|---|
 | Firebase project | `carcare-f449a` (Authentication, Cloud Firestore) |
 | Application id | `com.carcare.car_care` |
-| Launcher name | car_care |
+| Launcher name | CarCare (Android) |
 | Firebase config | `lib/firebase_options.dart`, `android/app/google-services.json` (iOS: `firebase_options.dart`) |
 | Supabase (photos, invoice files) | project `zcwzyydaknygvvddimeo` (`supabaseUrl` = `https://zcwzyydaknygvvddimeo.supabase.co`), Edge Function `carcare-files`, private bucket `carcare-files` |
 | AI (Gemini via Firebase AI Logic + App Check) | enabled: `aiModel` = `gemini-3.5-flash-lite` (Gemini Developer API). App Check: debug provider in debug builds (token from `config/dev.local.json`), Play Integrity in release; **enforced** for Firebase AI Logic (15/12/2026) |
@@ -29,7 +29,8 @@ flutter run --dart-define-from-file=config/dev.local.json
 
 The emulators are optional and need, in another terminal:
 `firebase emulators:start --only auth,firestore --project carcare-f449a`
-(ports 9099/8080). Nothing in the emulators reaches the real project.
+(ports 9099 and 8080; 8080 is the default Firestore port, because
+`firebase.json` sets only the Authentication port). Nothing in the emulators reaches the real project.
 
 `config/dev.local.json` is git-ignored (`/config/*.local.json`) and exists
 only on the developer's machine, for example:
@@ -75,10 +76,10 @@ The app shows a "CarCare can't start" screen and connects to nothing when:
   release build (these switches work in debug builds only);
 - the file service URL is not HTTPS.
 
-## Enabling the parts that are still off
+## Setup status of the services
 
-Each needs console work and the owner's approval; no new Firebase or
-Supabase project and no Blaze plan are needed.
+Any further change needs console work and the owner's approval; no new
+Firebase or Supabase project and no Blaze plan are needed.
 
 - **Supabase file storage:** done. `supabaseUrl` is set; the
   `carcare-files` Edge Function is deployed with
@@ -107,12 +108,15 @@ Supabase project and no Blaze plan are needed.
 
 Destructive automated tests (rules tests, device integration tests) delete
 all emulator data, so they always run on a separate, self-stopping
-instance (`firebase.isolated.json`, ports 9199/8180) – see
-`docs/f1-my-garage.md` §6. Device integration tests use emulators only
-(they never contact the real project) and install and then uninstall
-`com.carcare.car_care`. The one exception is the opt-in
-`integration_test/gemini_smoke_test.dart`, which sends one synthetic text
-request to the real Gemini model (no user data, no Firestore access):
+instance (`firebase.isolated.json`, ports 9199/8180). Commands and current
+results: [README.md](README.md#tests).
+
+The `integration_test/*_flow_test.dart` files use emulators only and
+install and then uninstall `com.carcare.car_care`. The opt-in
+`integration_test/gemini_*_test.dart` files contact the real Gemini
+service, so do not run the whole `integration_test` folder when you want to
+stay on the emulators. The smallest one sends one synthetic text request (no
+user data, no Firestore access):
 
 ```
 flutter test integration_test/gemini_smoke_test.dart -d <android-emulator-id> --dart-define-from-file=config/dev.local.json

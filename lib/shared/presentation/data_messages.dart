@@ -8,6 +8,7 @@ extension DataMessages on AppLocalizations {
     DataFailure.permissionDenied => dataErrorPermission,
     DataFailure.notFound => dataErrorNotFound,
     DataFailure.notAllowedInCurrentState => dataErrorNotAllowed,
+    DataFailure.notAllowedForVehicleType => dataErrorVehicleType,
     DataFailure.fileTooLarge => dataErrorFileTooLarge,
     DataFailure.unsupportedFileType => dataErrorUnsupportedFile,
     DataFailure.cameraUnavailable => dataErrorCamera,

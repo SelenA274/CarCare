@@ -21,6 +21,10 @@ enum DataFailure {
   /// an archived vehicle (archived vehicles are read-only).
   notAllowedInCurrentState,
 
+  /// A new refuel or charge does not fit the vehicle's type, for example
+  /// after the type was changed on another device (FUEL-FR-11).
+  notAllowedForVehicleType,
+
   /// The file is larger than the PRD limit (NFR-16: 10 MB).
   fileTooLarge,
 

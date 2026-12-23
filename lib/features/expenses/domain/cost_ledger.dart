@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../shared/formatting/calendar_date.dart';
+import '../../fuel/domain/charging_record.dart';
 import '../../fuel/domain/fuel_record.dart';
 import '../../maintenance/domain/maintenance_record.dart';
 import 'expense.dart';
@@ -12,6 +13,10 @@ enum CostSource {
 
   /// A refuel from the Fuel Log, always in [ExpenseCategory.fuel].
   fuel,
+
+  /// A charge from the Fuel & Charging Log, always in
+  /// [ExpenseCategory.charging].
+  charging,
 
   /// A maintenance record with a cost, always in
   /// [ExpenseCategory.maintenance].
@@ -29,6 +34,7 @@ class CostEntry {
     required this.amountAgorot,
     this.expense,
     this.fuel,
+    this.charge,
     this.maintenance,
   });
 
@@ -43,18 +49,19 @@ class CostEntry {
   /// The underlying record (exactly one is set, matching [source]).
   final Expense? expense;
   final FuelRecord? fuel;
+  final ChargingRecord? charge;
   final MaintenanceRecord? maintenance;
 
   /// Unique across sources, so a record is never counted twice.
   String get key => '${source.name}/$recordId';
 }
 
-/// All costs of one vehicle, combined from the expense form, the Fuel Log
-/// and the Maintenance Log (EXP-FR-07, FUEL-FR-09).
+/// All costs of one vehicle, combined from the expense form, the Fuel &
+/// Charging Log and the Maintenance Log (EXP-FR-07, FUEL-FR-09/20).
 ///
 /// Each record is stored once, in its own collection, and enters the
-/// ledger once: refuels and maintenance costs are never copied into the
-/// expenses collection, so nothing is counted twice. Editing or deleting a
+/// ledger once: refuels, charges and maintenance costs are never copied into
+/// the expenses collection, so nothing is counted twice. Editing or deleting a
 /// record changes the ledger the next time it is built.
 @immutable
 class CostLedger {
@@ -63,6 +70,7 @@ class CostLedger {
   factory CostLedger.of({
     required Iterable<Expense> expenses,
     required Iterable<FuelRecord> fuel,
+    required Iterable<ChargingRecord> charging,
     required Iterable<MaintenanceRecord> maintenance,
   }) {
     final byKey = <String, CostEntry>{};
@@ -88,6 +96,20 @@ class CostLedger {
           date: f.date,
           amountAgorot: f.details.amountAgorot,
           fuel: f,
+        ),
+      );
+    }
+    for (final c in charging) {
+      // Free charging (₪0) is a record of the month too, so the month is
+      // not shown as "No data".
+      add(
+        CostEntry(
+          source: CostSource.charging,
+          recordId: c.id,
+          category: ExpenseCategory.charging,
+          date: c.date,
+          amountAgorot: c.details.amountAgorot,
+          charge: c,
         ),
       );
     }
@@ -168,7 +190,7 @@ class MonthlySummary {
   final int year;
   final int month;
 
-  /// All six categories, in their fixed order, with 0 when empty.
+  /// All seven categories, in their fixed order, with 0 when empty.
   final Map<ExpenseCategory, int> byCategory;
   final int totalAgorot;
   final int entryCount;
