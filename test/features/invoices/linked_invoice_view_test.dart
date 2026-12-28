@@ -21,6 +21,7 @@ import '../../helpers/fake_files.dart';
 import '../../helpers/fake_invoices.dart';
 import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 const _en = Locale('en');
@@ -109,7 +110,7 @@ class _Harness {
         invoices: invoices,
       ),
     );
-    await _tap(tester, find.byKey(const Key('dashboard.openMaintenance')));
+    await openFromNav(tester, 'myCar.maintenance');
     await _tap(tester, find.byKey(const Key('maintenance.record.inv1')));
   }
 }

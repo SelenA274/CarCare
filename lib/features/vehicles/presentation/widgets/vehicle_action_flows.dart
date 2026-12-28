@@ -48,6 +48,7 @@ Future<void> confirmAndArchive(
       messenger,
       key: const Key('archive.error'),
       message: l10n.archiveFailed(l10n.dataFailureMessage(failure)),
+      success: false,
     );
   }
   // Neither: the call was ignored because another action was running.

@@ -14,6 +14,7 @@ import '../domain/maintenance_record.dart';
 import 'maintenance_details_screen.dart';
 import 'maintenance_flows.dart';
 import 'maintenance_messages.dart';
+import '../../../app/motion.dart';
 
 /// SCR-06 – Maintenance history of one vehicle (MNT-FR-01 … 08): records
 /// newest first with count and total cost, add (+), open details.
@@ -133,66 +134,72 @@ class _MaintenanceHistoryScreenState extends State<MaintenanceHistoryScreen> {
         const SizedBox(height: AppSpacing.md),
       ],
     ];
+    Widget page(ContentPhase phase, Widget body) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...header,
+        ContentFade(phase: phase, child: body),
+      ],
+    );
     if (_records.isLoading) {
-      return Column(children: [...header, const RecordsLoadingView()]);
+      return page(ContentPhase.loading, const RecordsLoadingView());
     }
     final failure = _records.failure;
     if (failure != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...header,
-          RecordsErrorView(failure: failure, onRetry: _records.retry),
-        ],
+      return page(
+        ContentPhase.error,
+        RecordsErrorView(failure: failure, onRetry: _records.retry),
       );
     }
     final records = _records.maintenanceNewestFirst;
     final totals = MaintenanceTotals.of(records);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ...header,
-        if (records.isEmpty)
-          RecordsEmptyState(
-            key: const Key('maintenance.empty'),
-            icon: Icons.build_circle_outlined,
-            title: l10n.maintenanceEmptyTitle,
-            body: vehicle.isActive
-                ? l10n.maintenanceEmptyBody
-                : l10n.maintenanceEmptyArchivedBody,
-            actionLabel: vehicle.isActive ? l10n.maintenanceAdd : null,
-            actionKey: const Key('maintenance.emptyAdd'),
-            onAction: vehicle.isActive ? () => _add(vehicle) : null,
-          )
-        else ...[
-          AppCard(
-            key: const Key('maintenance.summary'),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _Stat(
-                    label: l10n.maintenanceCountLabel,
-                    value: '${totals.count}',
+    return page(
+      records.isEmpty ? ContentPhase.empty : ContentPhase.content,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (records.isEmpty)
+            RecordsEmptyState(
+              key: const Key('maintenance.empty'),
+              icon: Icons.build_circle_outlined,
+              title: l10n.maintenanceEmptyTitle,
+              body: vehicle.isActive
+                  ? l10n.maintenanceEmptyBody
+                  : l10n.maintenanceEmptyArchivedBody,
+              actionLabel: vehicle.isActive ? l10n.maintenanceAdd : null,
+              actionKey: const Key('maintenance.emptyAdd'),
+              onAction: vehicle.isActive ? () => _add(vehicle) : null,
+            )
+          else ...[
+            AppCard(
+              key: const Key('maintenance.summary'),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _Stat(
+                      label: l10n.maintenanceCountLabel,
+                      value: '${totals.count}',
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _Stat(
-                    key: const Key('maintenance.total'),
-                    label: l10n.maintenanceTotalLabel,
-                    value: l10n.formatMoney(totals.costAgorot),
+                  Expanded(
+                    child: _Stat(
+                      key: const Key('maintenance.total'),
+                      label: l10n.maintenanceTotalLabel,
+                      value: l10n.formatMoney(totals.costAgorot),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          for (final record in records) ...[
-            MaintenanceRecordTile(record: record, onTap: () => _open(record)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
+            for (final record in records) ...[
+              MaintenanceRecordTile(record: record, onTap: () => _open(record)),
+              const SizedBox(height: AppSpacing.sm),
+            ],
           ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -220,7 +227,7 @@ class _Stat extends StatelessWidget {
             ltr(value),
             style: theme.textTheme.titleLarge?.copyWith(
               color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeights.strong,
             ),
           ),
         ],
@@ -318,7 +325,7 @@ class MaintenanceRecordTile extends StatelessWidget {
                       : ltr(l10n.formatMoney(d.costAgorot!)),
                   textAlign: TextAlign.end,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: AppFontWeights.strong,
                   ),
                 ),
               ),

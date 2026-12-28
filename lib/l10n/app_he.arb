@@ -125,10 +125,6 @@
   "@resetSentDescription": {
     "description": "Reset screen hero subtitle after the request was sent (replaces resetDescription)."
   },
-  "dashboardTitle": "לוח מחוונים",
-  "@dashboardTitle": {
-    "description": "SCR-02 title."
-  },
   "dashboardEmptyTitle": "עדיין אין רכבים",
   "@dashboardEmptyTitle": {
     "description": "SCR-02 empty state heading when the user has no vehicle (GAR-AC-01)."
@@ -199,10 +195,6 @@
   "@languageEnglish": {
     "description": "Language option; always the language's own name"
   },
-  "accountMenuTooltip": "חשבון",
-  "@accountMenuTooltip": {
-    "description": "Tooltip / screen-reader label of the account menu in the SCR-02 app bar."
-  },
   "signOutMenuItem": "התנתקות",
   "@signOutMenuItem": {
     "description": "Account menu item that signs out (FR-004)."
@@ -242,10 +234,6 @@
   "dashboardSelectedVehicle": "רכב נבחר",
   "@dashboardSelectedVehicle": {
     "description": "Label of the dashboard vehicle selector (GAR-FR-04)."
-  },
-  "dashboardVehicleDetails": "לפרטי הרכב",
-  "@dashboardVehicleDetails": {
-    "description": "Opens SCR-05 for the selected vehicle."
   },
   "dashboardNoActiveTitle": "אין רכבים פעילים",
   "@dashboardNoActiveTitle": {
@@ -1409,10 +1397,6 @@
   "@expensesIncludesNote": {
     "description": "Note"
   },
-  "dashboardQuickActions": "פעולות מהירות",
-  "@dashboardQuickActions": {
-    "description": "Section"
-  },
   "dashboardMonthExpenses": "הוצאות · {month}",
   "@dashboardMonthExpenses": {
     "description": "Card title",
@@ -1421,10 +1405,6 @@
         "type": "String"
       }
     }
-  },
-  "dashboardViewExpenses": "כל ההוצאות",
-  "@dashboardViewExpenses": {
-    "description": "Button"
   },
   "dashboardAddMaintenance": "הוספת טיפול",
   "@dashboardAddMaintenance": {
@@ -1662,18 +1642,6 @@
   "invoiceViewerZoomHint": "אפשר להגדיל ולהזיז בעזרת שתי אצבעות.",
   "@invoiceViewerZoomHint": {
     "description": "Full-screen invoice viewer hint"
-  },
-  "dashboardAssistantTitle": "עוזר AI",
-  "@dashboardAssistantTitle": {
-    "description": "Dashboard card title: entry to SCR-10 (AI-FR-10)"
-  },
-  "dashboardAssistantBody": "שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.",
-  "@dashboardAssistantBody": {
-    "description": "Dashboard card text"
-  },
-  "dashboardOpenAssistant": "פתיחת העוזר",
-  "@dashboardOpenAssistant": {
-    "description": "Dashboard button: opens SCR-10"
   },
   "assistantTitle": "עוזר AI",
   "@assistantTitle": {
@@ -2112,10 +2080,6 @@
   "@dashboardRemindersEmpty": {
     "description": "Dashboard reminders (REM-FR-09)"
   },
-  "dashboardRemindersAll": "כל התזכורות",
-  "@dashboardRemindersAll": {
-    "description": "Button"
-  },
   "notificationChannelName": "תזכורות",
   "@notificationChannelName": {
     "description": "Android notification channel name"
@@ -2228,7 +2192,6 @@
   "@remindersDebugClear": {
     "description": "Debug menu (D9): removes test notifications"
   },
-  "accountSettingsMenuItem": "הגדרות חשבון",
   "accountSettingsTitle": "הגדרות חשבון",
   "accountProfileSection": "פרופיל",
   "accountEmailLabel": "דוא״ל",
@@ -2637,5 +2600,67 @@
   "assistantBasisCharging": "סיכום טעינות",
   "@assistantBasisCharging": {
     "description": "The answer also used the electricity totals"
+  },
+  "navHome": "בית",
+  "@navHome": {
+    "description": "Bottom bar: Home (SCR-02). Icon tooltip and screen-reader label."
+  },
+  "navMyCar": "הרכב שלי",
+  "@navMyCar": {
+    "description": "Bottom bar: the selected vehicle and its records."
+  },
+  "navAdd": "הוספת רשומה",
+  "@navAdd": {
+    "description": "Bottom bar: opens the list of records to add."
+  },
+  "navServices": "שירותים",
+  "@navServices": {
+    "description": "Bottom bar and page title: services that help the driver."
+  },
+  "navAccount": "החשבון שלי",
+  "@navAccount": {
+    "description": "Bottom bar: account settings (SCR-13)."
+  },
+  "vehicleSwitcherTitle": "בחירת רכב",
+  "@vehicleSwitcherTitle": {
+    "description": "Title of the vehicle list opened from the app bar (GAR-FR-04)."
+  },
+  "vehicleSwitcherLabel": "הרכב הנבחר: {name}. החלפת רכב",
+  "@vehicleSwitcherLabel": {
+    "description": "Screen-reader label of the vehicle name in the app bar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addRecordFor": "רישום עבור {name}",
+  "@addRecordFor": {
+    "description": "Title of the Add list; names the vehicle the record is saved for.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addRecordNoVehicle": "כדי להוסיף רשומה, צריך קודם להוסיף רכב.",
+  "@addRecordNoVehicle": {
+    "description": "Add list without an active vehicle."
+  },
+  "dashboardRefuelled": "תדלקתי",
+  "@dashboardRefuelled": {
+    "description": "One-tap refuel on Home (FUEL-FR-08)."
+  },
+  "dashboardCharged": "טענתי",
+  "@dashboardCharged": {
+    "description": "One-tap charging on Home (FUEL-FR-08)."
+  },
+  "serviceUnavailable": "השירות אינו זמין בגרסה זו. שאר האפליקציה פועלת כרגיל.",
+  "@serviceUnavailable": {
+    "description": "Shown when an AI service is not part of the build."
+  },
+  "accountAppearanceLabel": "מראה",
+  "@accountAppearanceLabel": {
+    "description": "Account settings: light, dark or system appearance."
   }
 }

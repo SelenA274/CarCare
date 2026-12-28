@@ -44,6 +44,7 @@ import 'package:integration_test/integration_test.dart';
 
 import '../test/helpers/fake_files.dart';
 import '../test/helpers/fake_invoices.dart';
+import '../test/helpers/navigation.dart';
 
 const String _host = '10.0.2.2';
 const String _projectId = 'carcare-f449a';
@@ -157,7 +158,7 @@ void main() {
     );
     await settle(tester);
 
-    await tapAndSettle(tester, find.byKey(const Key('dashboard.scanInvoice')));
+    await openFromNav(tester, 'add.scanInvoice');
     await tapAndSettle(tester, find.byKey(const Key('invoice.chooseFile')));
     expect(find.byKey(const Key('invoice.privacyNotice')), findsOneWidget);
     await tapAndSettle(tester, find.byKey(const Key('invoice.consentAgree')));
@@ -190,7 +191,7 @@ void main() {
 
     // INV-AC-07: a second scan skips the notice; leaving it creates no
     // record and rejects that invoice (INV-AC-03).
-    await tapAndSettle(tester, find.byKey(const Key('dashboard.scanInvoice')));
+    await openFromNav(tester, 'add.scanInvoice');
     await tapAndSettle(tester, find.byKey(const Key('invoice.chooseFile')));
     expect(find.byKey(const Key('invoice.privacyNotice')), findsNothing);
     await tapAndSettle(tester, find.byKey(const Key('invoice.cancel')));
@@ -205,10 +206,7 @@ void main() {
 
     // MNT US03 AC4: the record shows the original invoice, read through the
     // owner-only rules and downloaded privately.
-    await tapAndSettle(
-      tester,
-      find.byKey(const Key('dashboard.openMaintenance')),
-    );
+    await openFromNav(tester, 'myCar.maintenance');
     await tapAndSettle(
       tester,
       find.byKey(Key('maintenance.record.${record.id}')),

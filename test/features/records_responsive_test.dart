@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_record_repositories.dart';
 import '../helpers/fake_vehicle_repository.dart';
+import '../helpers/navigation.dart';
 import '../helpers/pump_app.dart';
 
 enum _Screen {
@@ -183,24 +184,23 @@ Future<void> _open(
         _Screen.plugInDashboard:
       break;
     case _Screen.electricFuelLog:
-      await tap('dashboard.vehicleDetails');
-      await tap('vehicleDetails.fuel');
+      await openFromNav(tester, 'myCar.fuel');
     case _Screen.maintenanceHistory:
-      await tap('dashboard.openMaintenance');
+      await openFromNav(tester, 'myCar.maintenance');
     case _Screen.maintenanceForm:
-      await tap('dashboard.addMaintenance');
+      await openFromNav(tester, 'add.maintenance');
     case _Screen.maintenanceDetails:
-      await tap('dashboard.openMaintenance');
+      await openFromNav(tester, 'myCar.maintenance');
       await tap('maintenance.record.m1');
     case _Screen.fuelLog || _Screen.plugInFuelLog:
-      await tap('dashboard.openFuelLog');
+      await openFromNav(tester, 'myCar.fuel');
     case _Screen.plugInChargingTab:
-      await tap('dashboard.openFuelLog');
+      await openFromNav(tester, 'myCar.fuel');
       await tap('fuel.tab.charging');
     case _Screen.chargingForm ||
         _Screen.chargingFormNoTariff ||
         _Screen.tariffDialog:
-      await tap('dashboard.addCharging');
+      await openFromNav(tester, 'dashboard.addCharging');
       await tester.enterText(
         find.byKey(const Key('chargingForm.energy')),
         '999.99',
@@ -216,11 +216,11 @@ Future<void> _open(
         await tap('homeTariff.save');
       }
     case _Screen.fuelForm:
-      await tap('dashboard.addFuel');
+      await openFromNav(tester, 'dashboard.addFuel');
     case _Screen.expenses:
-      await tap('dashboard.viewExpenses');
+      await openFromNav(tester, 'myCar.expenses');
     case _Screen.expenseForm:
-      await tap('dashboard.addExpense');
+      await openFromNav(tester, 'add.expense');
   }
 }
 

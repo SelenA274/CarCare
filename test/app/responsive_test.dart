@@ -65,7 +65,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder target) async {
 Finder _primaryAction(_Screen screen) => switch (screen) {
   _Screen.signIn || _Screen.register => find.byKey(const Key('auth.submit')),
   _Screen.forgotPassword => find.byKey(const Key('reset.send')),
-  _Screen.emptyState => find.byKey(const Key('dashboard.addVehicle')),
+  _Screen.emptyState => find.byKey(const Key('noVehicle.add')),
 };
 
 void main() {

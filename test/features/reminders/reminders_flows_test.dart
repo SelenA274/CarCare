@@ -18,6 +18,7 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_notifier.dart';
 import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 const _en = Locale('en');
@@ -120,7 +121,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _openRemindersScreen(WidgetTester tester) =>
-    _tap(tester, find.byKey(const Key('dashboard.allReminders')));
+    openFromNav(tester, 'myCar.reminders');
 
 Future<void> _openTab(WidgetTester tester, String name) =>
     _tap(tester, find.byKey(Key('reminders.tab.$name')));
@@ -141,7 +142,7 @@ final _standardSet = [
 
 void main() {
   group('dashboard (REM-FR-09, REM-AC-09, D10)', () {
-    testWidgets('overdue first, marked in text, then the next 3', (
+    testWidgets('overdue first, marked in text, then the nearest one', (
       tester,
     ) async {
       final h = _Harness()..seed(_standardSet);
@@ -150,15 +151,10 @@ void main() {
       expect(card, findsOneWidget);
       Finder inCard(String id) =>
           find.descendant(of: card, matching: find.byKey(Key('reminder.$id')));
-      for (final id in [
-        'license',
-        'insurance',
-        'nextService_m1',
-        'nextService_m2',
-      ]) {
+      for (final id in ['license', 'insurance']) {
         expect(inCard(id), findsOneWidget, reason: id);
       }
-      expect(inCard('nextService_m3'), findsNothing, reason: 'only 3');
+      expect(inCard('nextService_m1'), findsNothing, reason: 'only one');
       expect(inCard('nextService_m0'), findsNothing, reason: 'completed');
       // Overdue is said in words, not only colour (NFR-07).
       expect(
@@ -574,7 +570,7 @@ void main() {
 
   group('asking in context (D6, REM-AC-04, REM-AC-07)', () {
     Future<void> logPeriodicService(WidgetTester tester) async {
-      await _tap(tester, find.byKey(const Key('dashboard.addMaintenance')));
+      await openFromNav(tester, 'add.maintenance');
       await _tap(tester, find.byKey(const Key('maintenanceForm.type')));
       final l10n = await l10nFor(_en);
       await tester.tap(
@@ -681,7 +677,8 @@ void main() {
   testWidgets('vehicle details link to the reminders', (tester) async {
     final h = _Harness()..seed([_reminder('insurance', dueIn: 10)]);
     await h.start(tester);
-    await _tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+    await openFromNav(tester, 'garage');
+    await _tap(tester, find.byKey(const Key('garage.vehicle.v1')));
     await _tap(tester, find.byKey(const Key('vehicleDetails.reminders')));
     expect(find.byKey(const Key('reminders.tabs')), findsOneWidget);
   });

@@ -6,6 +6,7 @@ import '../../../shared/presentation/record_formats.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../domain/fuel_consumption.dart';
 import '../domain/fuel_record.dart';
+import '../../../shared/widgets/animated_amount.dart';
 
 /// Latest consumption, or "Not enough data yet" (FUEL-FR-06). Never shows
 /// an invented value.
@@ -50,12 +51,13 @@ class ConsumptionCard extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  Text(
-                    isolated(l10n.formatKmPerLiter(latest.kmPerLiter)),
-                    key: const Key('fuel.latestValue'),
+                  AnimatedAmount(
+                    value: latest.kmPerLiter,
+                    format: (value) => isolated(l10n.formatKmPerLiter(value)),
+                    textKey: const Key('fuel.latestValue'),
                     style: theme.textTheme.displaySmall?.copyWith(
                       color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: AppFontWeights.strong,
                     ),
                   ),
                   Text(
@@ -222,7 +224,7 @@ class _FuelTile extends StatelessWidget {
                   ltr(l10n.formatMoney(d.amountAgorot)),
                   textAlign: TextAlign.end,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: AppFontWeights.strong,
                   ),
                 ),
               ),

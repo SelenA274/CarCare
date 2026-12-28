@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_auth_repository.dart';
+import '../helpers/navigation.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
@@ -134,15 +135,21 @@ void main() {
       );
       final enL10n = await l10nFor(en);
       final heL10n = await l10nFor(he);
-      expect(find.text(heL10n.dashboardTitle), findsOneWidget);
+      expect(find.text(heL10n.dashboardEmptyTitle), findsOneWidget);
 
-      await choose(tester, 'en');
-      expect(find.text(enL10n.dashboardTitle), findsOneWidget);
-      await tester.tap(find.byKey(const Key('dashboard.myVehicles')));
+      await openFromNav(tester, 'accountSettings');
+      await tester.tap(find.byKey(const Key('accountSettings.language.en')));
       await tester.pumpAndSettle();
-      expect(find.text(enL10n.dashboardMyVehicles), findsWidgets);
+      expect(find.text(enL10n.accountSettingsTitle), findsOneWidget);
+      expect(store.read(), 'en');
+      await tester.tap(find.byKey(const Key('nav.home')));
+      await tester.pumpAndSettle();
+      expect(find.text(enL10n.dashboardEmptyTitle), findsOneWidget);
+      await tester.tap(find.byKey(const Key('noVehicle.add')));
+      await tester.pumpAndSettle();
+      expect(find.text(enL10n.vehicleFormRequiredNote), findsWidgets);
       expect(
-        directionOf(tester, find.text(enL10n.dashboardMyVehicles)),
+        directionOf(tester, find.text(enL10n.vehicleFormRequiredNote)),
         TextDirection.ltr,
       );
 
@@ -153,7 +160,7 @@ void main() {
         repository: repository,
         languageController: LanguageController(store, initial: he),
       );
-      expect(find.text(enL10n.dashboardTitle), findsOneWidget);
+      expect(find.text(enL10n.dashboardEmptyTitle), findsOneWidget);
     });
 
     testWidgets('names each language in itself, in any interface language', (

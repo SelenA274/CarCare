@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme_tokens.dart';
+import '../../app/motion.dart';
+import 'animated_amount.dart';
 
 enum _BannerKind { error, success, info }
 
@@ -41,7 +43,7 @@ class MessageBanner extends StatelessWidget {
       _BannerKind.info => (tokens.infoContainer, tokens.onInfoContainer),
     };
 
-    return Semantics(
+    final banner = Semantics(
       liveRegion: _kind != _BannerKind.info,
       child: Container(
         width: double.infinity,
@@ -53,7 +55,18 @@ class MessageBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ExcludeSemantics(child: Icon(icon, color: foreground, size: 22)),
+            ExcludeSemantics(
+              child: _kind == _BannerKind.success
+                  ? AnimatedValue(
+                      value: 1,
+                      curve: AppMotion.pop,
+                      builder: (context, value) => Transform.scale(
+                        scale: 0.6 + 0.4 * value,
+                        child: Icon(icon, color: foreground, size: 22),
+                      ),
+                    )
+                  : Icon(icon, color: foreground, size: 22),
+            ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
@@ -66,5 +79,9 @@ class MessageBanner extends StatelessWidget {
         ),
       ),
     );
+    // Results appear on an open screen; notes are part of the page.
+    return _kind == _BannerKind.info
+        ? banner
+        : ContentFade(phase: message, fadeOnFirstBuild: true, child: banner);
   }
 }

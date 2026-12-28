@@ -30,21 +30,28 @@ class VehicleDetailsScreen extends StatefulWidget {
     required this.garage,
     required this.services,
     required this.vehicleId,
+    this.showRecords = true,
   });
 
   final GarageController garage;
   final GarageServices services;
   final String vehicleId;
 
+  /// Off when opened from My car, which already shows these links. An
+  /// archived vehicle is not in My car, so it always has them.
+  final bool showRecords;
+
   static Route<void> route({
     required GarageController garage,
     required GarageServices services,
     required String vehicleId,
+    bool showRecords = true,
   }) => MaterialPageRoute<void>(
     builder: (_) => VehicleDetailsScreen(
       garage: garage,
       services: services,
       vehicleId: vehicleId,
+      showRecords: showRecords,
     ),
   );
 
@@ -230,12 +237,14 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                         : () => showOdometerDialog(context, _actions, vehicle),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.lg),
-                VehicleRecordsLinks(
-                  garage: widget.garage,
-                  services: widget.services,
-                  vehicle: vehicle,
-                ),
+                if (widget.showRecords || vehicle.isArchived) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  VehicleRecordsLinks(
+                    garage: widget.garage,
+                    services: widget.services,
+                    vehicle: vehicle,
+                  ),
+                ],
               ],
             ),
           ),

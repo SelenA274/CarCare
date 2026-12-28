@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_record_repositories.dart';
 import '../helpers/fake_vehicle_repository.dart';
+import '../helpers/navigation.dart';
 import '../helpers/pump_app.dart';
 
 final _today = CalendarDate.today();
@@ -184,7 +185,7 @@ void main() {
         type.canCharge ? findsOneWidget : findsNothing,
         reason: type.name,
       );
-      await _tap(tester, 'dashboard.openFuelLog');
+      await openFromNav(tester, 'myCar.fuel');
       expect(
         _key('fuel.add'),
         type.canRefuel ? findsOneWidget : findsNothing,
@@ -205,7 +206,7 @@ void main() {
       ..charge('c1', _daysAgo(3), 10000);
     await h.start(tester);
     expect(_text(tester, 'dashboard.electricValue'), h.l10n.fuelNotEnoughData);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _fill(tester, location: h.l10n.chargingLocationHome);
     expect(_text(tester, 'chargingForm.homeCostValue'), contains('25.61'));
     expect(_key('chargingForm.amount'), findsNothing);
@@ -218,7 +219,7 @@ void main() {
     expect(saved.odometerDecreaseConfirmed, isFalse);
     expect(_text(tester, 'dashboard.electricValue'), contains('15.0'));
 
-    await _tap(tester, 'dashboard.openFuelLog');
+    await openFromNav(tester, 'myCar.fuel');
     expect(find.text(h.l10n.chargingLogTitle), findsOneWidget);
     expect(_text(tester, 'charging.latestValue'), contains('15.0'));
     expect(_key('fuel.trendNotEnough'), findsOneWidget);
@@ -229,7 +230,7 @@ void main() {
   ) async {
     final h = _Harness(VehicleType.electric, tariff: 6402);
     await h.start(tester);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _tap(tester, 'chargingForm.save');
     for (final text in [
       h.l10n.chargingEnergyRequired,
@@ -260,7 +261,7 @@ void main() {
       'amount; setting it prices the charge', (tester) async {
     final h = _Harness(VehicleType.electric);
     await h.start(tester);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _fill(tester, location: h.l10n.chargingLocationHome);
     await _tap(tester, 'chargingForm.save');
     expect(_key('chargingForm.tariffError'), findsOneWidget);
@@ -290,7 +291,7 @@ void main() {
   ) async {
     final h = _Harness(VehicleType.electric);
     await h.start(tester);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _fill(tester, location: h.l10n.chargingLocationHome);
     await _tap(tester, 'chargingForm.enterAmount');
     await _enter(tester, 'chargingForm.amount', '31.5');
@@ -307,7 +308,7 @@ void main() {
     final h = _Harness(VehicleType.electric, tariff: 6000)
       ..settings.fetchFailure = DataFailure.network;
     await h.start(tester);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _fill(tester, location: h.l10n.chargingLocationHome);
     expect(_key('chargingForm.tariffFailed'), findsOneWidget);
     expect(_key('chargingForm.setTariff'), findsNothing);
@@ -320,7 +321,7 @@ void main() {
       'and the month is not "No data"', (tester) async {
     final h = _Harness(VehicleType.electric, tariff: 6402);
     await h.start(tester);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _fill(tester, location: h.l10n.chargingLocationPublic);
     await _enter(tester, 'chargingForm.amount', '-1');
     await _tap(tester, 'chargingForm.save');
@@ -341,7 +342,7 @@ void main() {
     );
     expect(tester.widget<Text>(total).data, contains('45.00'));
 
-    await _tap(tester, 'dashboard.viewExpenses');
+    await openFromNav(tester, 'myCar.expenses');
     expect(_key('expenses.category.charging'), findsOneWidget);
     final entry = _key('expenses.entry.charging/paid');
     await tester.scrollUntilVisible(
@@ -358,7 +359,7 @@ void main() {
       'against counting twice', (tester) async {
     final h = _Harness(VehicleType.petrol);
     await h.start(tester);
-    await _tap(tester, 'dashboard.addExpense');
+    await openFromNav(tester, 'add.expense');
     await _tap(tester, 'expenseForm.category');
     expect(
       find.byType(DropdownMenuItem<ExpenseCategory>).evaluate().length,
@@ -379,7 +380,7 @@ void main() {
       _text(tester, 'dashboard.electricValue'),
       h.l10n.electricNoCapacityTitle,
     );
-    await _tap(tester, 'dashboard.openFuelLog');
+    await openFromNav(tester, 'myCar.fuel');
     expect(_key('charging.noCapacity'), findsOneWidget);
     await _tap(tester, 'charging.addCapacity');
     await _enter(tester, 'vehicleForm.battery', '60');
@@ -394,7 +395,7 @@ void main() {
       final h = _Harness(VehicleType.electric, tariff: 6402)
         ..charge('c1', _daysAgo(1), 10000);
       await h.start(tester);
-      await _tap(tester, 'dashboard.addCharging');
+      await openFromNav(tester, 'dashboard.addCharging');
       await _fill(
         tester,
         location: h.l10n.chargingLocationHome,
@@ -426,7 +427,7 @@ void main() {
     expect(_text(tester, 'dashboard.energyCostValue'), contains('40.00'));
     expect(_key('dashboard.fuel'), findsNothing);
     expect(_key('dashboard.electric'), findsNothing);
-    await _tap(tester, 'dashboard.openFuelLog');
+    await openFromNav(tester, 'myCar.fuel');
     expect(_text(tester, 'energy.costValue'), contains('40.00'));
     expect(find.text(h.l10n.energyCostEstimate), findsOneWidget);
     expect(_key('fuel.consumption'), findsNothing);
@@ -448,7 +449,7 @@ void main() {
     final h = _Harness(VehicleType.plugInHybrid)
       ..charge('c1', _daysAgo(2), 10500);
     await h.start(tester);
-    await _tap(tester, 'dashboard.addFuel');
+    await openFromNav(tester, 'dashboard.addFuel');
     expect(find.text(h.l10n.fuelFullTankHintPlugIn), findsOneWidget);
     await _enter(tester, 'fuelForm.liters', '30');
     await _enter(tester, 'fuelForm.amount', '200');
@@ -464,7 +465,7 @@ void main() {
     final h = _Harness(VehicleType.electric, tariff: 9000)
       ..charge('c1', _daysAgo(1), 10000, amount: 2000, tariff: 5000);
     await h.start(tester);
-    await _tap(tester, 'dashboard.openFuelLog');
+    await openFromNav(tester, 'myCar.fuel');
     await _tap(tester, 'charging.record.c1');
     expect(_text(tester, 'chargingForm.homeCostValue'), contains('20.00'));
     expect(find.text(h.l10n.chargingRecordTariffNote), findsOneWidget);
@@ -481,7 +482,7 @@ void main() {
     final h = _Harness(VehicleType.electric, tariff: 6402)
       ..charging.table.saveFailure = DataFailure.network;
     await h.start(tester);
-    await _tap(tester, 'dashboard.addCharging');
+    await openFromNav(tester, 'dashboard.addCharging');
     await _fill(tester, location: h.l10n.chargingLocationHome);
     await _tap(tester, 'chargingForm.save');
     expect(_key('chargingForm.error'), findsOneWidget);
@@ -495,7 +496,7 @@ void main() {
   testWidgets('a charge is deleted only after confirming', (tester) async {
     final h = _Harness(VehicleType.electric)..charge('c1', _daysAgo(1), 10000);
     await h.start(tester);
-    await _tap(tester, 'dashboard.openFuelLog');
+    await openFromNav(tester, 'myCar.fuel');
     await _tap(tester, 'charging.record.c1');
     await _tap(tester, 'chargingForm.delete');
     await _tap(tester, 'confirm.cancel');
@@ -519,7 +520,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await _tap(tester, 'dashboard.openFuelLog');
+    await openFromNav(tester, 'myCar.fuel');
     expect(_key('charging.record.c1'), findsOneWidget);
     expect(_key('charging.add'), findsNothing);
     await _tap(tester, 'charging.record.c1');
@@ -534,7 +535,7 @@ void main() {
     final h = _Harness(VehicleType.electric, status: VehicleStatus.archived)
       ..charge('c1', _daysAgo(3), 10000);
     await h.start(tester);
-    await _tap(tester, 'dashboard.myVehicles');
+    await openFromNav(tester, 'garage');
     await _tap(tester, 'garage.tabArchived');
     await _tap(tester, 'garage.vehicle.v1');
     await _tap(tester, 'vehicleDetails.fuel');

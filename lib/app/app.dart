@@ -8,6 +8,7 @@ import 'appearance/language_preference.dart';
 import 'appearance/theme_preference.dart';
 import 'auth_gate.dart';
 import 'theme.dart';
+import 'motion.dart';
 
 /// Root widget: theme (Light / Dark / System), localization and top-level
 /// navigation.
@@ -91,6 +92,8 @@ class _CarCareAppState extends State<CarCareApp> {
     theme: AppTheme.light(locale),
     darkTheme: AppTheme.dark(locale),
     themeMode: _themeController.themeMode,
+    themeAnimationDuration: AppMotion.of(context, AppMotion.theme),
+    themeAnimationCurve: Curves.easeInOut,
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
     // Flutter's default resolution falls back to the first supported

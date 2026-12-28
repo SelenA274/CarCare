@@ -18,6 +18,7 @@ import '../domain/maintenance_record.dart';
 import 'maintenance_flows.dart';
 import 'maintenance_messages.dart';
 import 'widgets/attachment_view.dart';
+import '../../../app/motion.dart';
 
 /// Details of one maintenance record (MNT-FR-06/07/08): every field, the
 /// source label, the original invoice of a record created from one
@@ -126,7 +127,16 @@ class _MaintenanceDetailsScreenState extends State<MaintenanceDetailsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.page),
                 children: [
-                  ContentWidth(child: _content(l10n, vehicle, record)),
+                  ContentWidth(
+                    child: ContentFade(
+                      phase: _records.isLoading
+                          ? ContentPhase.loading
+                          : _records.failure != null
+                          ? ContentPhase.error
+                          : ContentPhase.content,
+                      child: _content(l10n, vehicle, record),
+                    ),
+                  ),
                 ],
               ),
             ),

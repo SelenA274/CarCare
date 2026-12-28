@@ -14,6 +14,7 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_notifier.dart';
 import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 enum _Screen { dashboard, reminders, overdueTab, details }
@@ -96,9 +97,9 @@ Future<void> _open(
       await tester.ensureVisible(find.byKey(const Key('dashboard.reminders')));
       await tester.pumpAndSettle();
     case _Screen.reminders:
-      await tap('dashboard.allReminders');
+      await openFromNav(tester, 'myCar.reminders');
     case _Screen.overdueTab:
-      await tap('dashboard.allReminders');
+      await openFromNav(tester, 'myCar.reminders');
       await tap('reminders.tab.overdue');
     case _Screen.details:
       await tap('reminder.license');

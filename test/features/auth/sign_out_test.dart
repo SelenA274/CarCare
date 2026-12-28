@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:car_care/app/appearance/theme_preference.dart';
+import 'package:car_care/app/shell/main_shell.dart';
 import 'package:car_care/features/auth/application/sign_out_controller.dart';
 import 'package:car_care/features/auth/domain/auth_failure.dart';
 import 'package:car_care/features/auth/domain/auth_repository.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -67,19 +69,25 @@ void main() {
     tearDown(() => repository.dispose());
 
     Future<void> openDialog(WidgetTester tester) async {
-      await tester.tap(find.byKey(const Key('account.button')));
+      await openFromNav(tester, 'accountSettings');
+      final signOut = find.byKey(const Key('accountSettings.signOut'));
+      await tester.scrollUntilVisible(
+        signOut,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(signOut);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('account.signOut')));
+      await tester.tap(signOut);
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the account menu has an accessible label and a sign-out '
-        'item', (tester) async {
+    testWidgets('My account has an accessible label and a sign-out '
+        'button', (tester) async {
       await pumpCarCareApp(tester, repository: repository);
-      expect(find.byTooltip(he.accountMenuTooltip), findsOneWidget);
+      expect(find.byTooltip(he.navAccount), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('account.button')));
-      await tester.pumpAndSettle();
+      await openFromNav(tester, 'accountSettings');
       expect(find.text(he.signOutMenuItem), findsOneWidget);
     });
 
@@ -104,7 +112,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('signOut.dialog')), findsNothing);
-      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
       expect(repository.signOutCalls, 0);
       expect(repository.currentUser, isNotNull);
     });
@@ -117,7 +125,7 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
       expect(repository.signOutCalls, 0);
     });
 
@@ -191,7 +199,7 @@ void main() {
 
       expect(find.byKey(const Key('signOut.error')), findsOneWidget);
       expect(find.text(he.errorUnknown), findsOneWidget);
-      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
     });
 
     testWidgets('losing the session closes screens pushed above the '
@@ -230,7 +238,13 @@ void main() {
           await openDialog(tester);
 
           expect(find.text(l10n.signOutDialogTitle), findsOneWidget);
-          expect(find.text(l10n.signOutConfirm), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('signOut.dialog')),
+              matching: find.text(l10n.signOutConfirm),
+            ),
+            findsOneWidget,
+          );
           expect(find.text(l10n.signOutCancel), findsOneWidget);
           expect(
             Directionality.of(

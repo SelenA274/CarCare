@@ -20,6 +20,7 @@ import '../domain/reminder.dart';
 import 'reminder_flows.dart';
 import 'reminder_messages.dart';
 import 'widgets/reminder_tile.dart';
+import '../../../app/motion.dart';
 
 /// Reminder details (REM-FR-05): opened from the list, the dashboard or a
 /// notification. Shows the reminder live and offers "Mark as done" and
@@ -195,7 +196,18 @@ class _ReminderDetailsScreenState extends State<ReminderDetailsScreen> {
             body: SafeArea(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.page),
-                children: [ContentWidth(child: body)],
+                children: [
+                  ContentWidth(
+                    child: ContentFade(
+                      phase: _reminders.isLoading
+                          ? ContentPhase.loading
+                          : _reminders.failure != null && !_reminders.hasData
+                          ? ContentPhase.error
+                          : ContentPhase.content,
+                      child: body,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

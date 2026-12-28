@@ -22,6 +22,7 @@ import '../../helpers/fake_files.dart';
 import '../../helpers/fake_invoices.dart';
 import '../../helpers/fake_record_repositories.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 const _en = Locale('en');
@@ -97,7 +98,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _openScan(WidgetTester tester) =>
-    _tap(tester, find.byKey(const Key('dashboard.scanInvoice')));
+    openFromNav(tester, 'add.scanInvoice');
 
 void main() {
   testWidgets('INV-AC-10 / AC-06 / AC-01 / AC-04: from the dashboard, '
@@ -141,7 +142,7 @@ void main() {
       InvoiceReviewStatus.approved,
     );
     expect(find.byKey(const Key('invoice.saved')), findsOneWidget);
-    expect(find.byKey(const Key('dashboard.scanInvoice')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard.monthExpenses')), findsOneWidget);
   });
 
   testWidgets('INV-AC-02: missing fields are marked with text and must be '
@@ -210,7 +211,7 @@ void main() {
 
     await _tap(tester, back);
     await _tap(tester, find.byKey(const Key('invoice.discardConfirm')));
-    expect(find.byKey(const Key('dashboard.scanInvoice')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard.monthExpenses')), findsOneWidget);
     expect(h.maintenance.records('u1', 'v1'), isEmpty);
     final invoice = h.scanning.invoices.invoices.values.single;
     expect(invoice.status, InvoiceReviewStatus.rejected);
@@ -219,7 +220,7 @@ void main() {
     await _openScan(tester);
     await _tap(tester, find.byKey(const Key('invoice.chooseImage')));
     await _tap(tester, find.byKey(const Key('invoice.cancel')));
-    expect(find.byKey(const Key('dashboard.scanInvoice')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard.monthExpenses')), findsOneWidget);
     expect(h.maintenance.records('u1', 'v1'), isEmpty);
   });
 
@@ -321,14 +322,19 @@ void main() {
     expect(h.reminders.reminders.keys, [record.id]);
   });
 
-  testWidgets('without an AI service the dashboard offers no scan', (
-    tester,
-  ) async {
-    final h = _Harness();
-    await h.start(tester, withScanning: false);
-    expect(find.byKey(const Key('dashboard.addMaintenance')), findsOneWidget);
-    expect(find.byKey(const Key('dashboard.scanInvoice')), findsNothing);
-  });
+  testWidgets(
+    'without an AI service, scanning explains that it is unavailable',
+    (tester) async {
+      final h = _Harness();
+      await h.start(tester, withScanning: false);
+      await _openScan(tester);
+      expect(find.text(h.l10n.serviceUnavailable), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('service.unavailableClose')));
+      // The other records are still available.
+      await openFromNav(tester, 'add.maintenance');
+      expect(find.byKey(const Key('service.unavailable')), findsNothing);
+    },
+  );
 
   testWidgets('INV-FR-12: without secure file storage scanning explains it '
       'and offers manual entry only', (tester) async {

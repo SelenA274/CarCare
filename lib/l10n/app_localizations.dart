@@ -278,12 +278,6 @@ abstract class AppLocalizations {
   /// **'יש לפתוח את הקישור שבהודעה כדי לבחור סיסמה חדשה. ייתכן שההודעה תגיע תוך כמה דקות, ולכן כדאי לבדוק גם בתיקיית הספאם.'**
   String get resetSentDescription;
 
-  /// SCR-02 title.
-  ///
-  /// In he, this message translates to:
-  /// **'לוח מחוונים'**
-  String get dashboardTitle;
-
   /// SCR-02 empty state heading when the user has no vehicle (GAR-AC-01).
   ///
   /// In he, this message translates to:
@@ -374,12 +368,6 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// Tooltip / screen-reader label of the account menu in the SCR-02 app bar.
-  ///
-  /// In he, this message translates to:
-  /// **'חשבון'**
-  String get accountMenuTooltip;
-
   /// Account menu item that signs out (FR-004).
   ///
   /// In he, this message translates to:
@@ -439,12 +427,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'רכב נבחר'**
   String get dashboardSelectedVehicle;
-
-  /// Opens SCR-05 for the selected vehicle.
-  ///
-  /// In he, this message translates to:
-  /// **'לפרטי הרכב'**
-  String get dashboardVehicleDetails;
 
   /// Dashboard empty state when every vehicle is archived.
   ///
@@ -1988,23 +1970,11 @@ abstract class AppLocalizations {
   /// **'כולל אוטומטית תדלוקים, טעינות ועלויות תחזוקה.'**
   String get expensesIncludesNote;
 
-  /// Section
-  ///
-  /// In he, this message translates to:
-  /// **'פעולות מהירות'**
-  String get dashboardQuickActions;
-
   /// Card title
   ///
   /// In he, this message translates to:
   /// **'הוצאות · {month}'**
   String dashboardMonthExpenses(String month);
-
-  /// Button
-  ///
-  /// In he, this message translates to:
-  /// **'כל ההוצאות'**
-  String get dashboardViewExpenses;
 
   /// Quick action
   ///
@@ -2323,24 +2293,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אפשר להגדיל ולהזיז בעזרת שתי אצבעות.'**
   String get invoiceViewerZoomHint;
-
-  /// Dashboard card title: entry to SCR-10 (AI-FR-10)
-  ///
-  /// In he, this message translates to:
-  /// **'עוזר AI'**
-  String get dashboardAssistantTitle;
-
-  /// Dashboard card text
-  ///
-  /// In he, this message translates to:
-  /// **'שאלות על הרכב וניתוח היסטוריית הטיפולים וההוצאות.'**
-  String get dashboardAssistantBody;
-
-  /// Dashboard button: opens SCR-10
-  ///
-  /// In he, this message translates to:
-  /// **'פתיחת העוזר'**
-  String get dashboardOpenAssistant;
 
   /// SCR-10 title
   ///
@@ -2886,12 +2838,6 @@ abstract class AppLocalizations {
   /// **'אין תזכורות קרובות לרכב זה.'**
   String get dashboardRemindersEmpty;
 
-  /// Button
-  ///
-  /// In he, this message translates to:
-  /// **'כל התזכורות'**
-  String get dashboardRemindersAll;
-
   /// Android notification channel name
   ///
   /// In he, this message translates to:
@@ -3029,12 +2975,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'בדיקה: הסרת התראות הבדיקה'**
   String get remindersDebugClear;
-
-  /// No description provided for @accountSettingsMenuItem.
-  ///
-  /// In he, this message translates to:
-  /// **'הגדרות חשבון'**
-  String get accountSettingsMenuItem;
 
   /// No description provided for @accountSettingsTitle.
   ///
@@ -3689,6 +3629,84 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'סיכום טעינות'**
   String get assistantBasisCharging;
+
+  /// Bottom bar: Home (SCR-02). Icon tooltip and screen-reader label.
+  ///
+  /// In he, this message translates to:
+  /// **'בית'**
+  String get navHome;
+
+  /// Bottom bar: the selected vehicle and its records.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב שלי'**
+  String get navMyCar;
+
+  /// Bottom bar: opens the list of records to add.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת רשומה'**
+  String get navAdd;
+
+  /// Bottom bar and page title: services that help the driver.
+  ///
+  /// In he, this message translates to:
+  /// **'שירותים'**
+  String get navServices;
+
+  /// Bottom bar: account settings (SCR-13).
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון שלי'**
+  String get navAccount;
+
+  /// Title of the vehicle list opened from the app bar (GAR-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת רכב'**
+  String get vehicleSwitcherTitle;
+
+  /// Screen-reader label of the vehicle name in the app bar.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב הנבחר: {name}. החלפת רכב'**
+  String vehicleSwitcherLabel(String name);
+
+  /// Title of the Add list; names the vehicle the record is saved for.
+  ///
+  /// In he, this message translates to:
+  /// **'רישום עבור {name}'**
+  String addRecordFor(String name);
+
+  /// Add list without an active vehicle.
+  ///
+  /// In he, this message translates to:
+  /// **'כדי להוסיף רשומה, צריך קודם להוסיף רכב.'**
+  String get addRecordNoVehicle;
+
+  /// One-tap refuel on Home (FUEL-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'תדלקתי'**
+  String get dashboardRefuelled;
+
+  /// One-tap charging on Home (FUEL-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'טענתי'**
+  String get dashboardCharged;
+
+  /// Shown when an AI service is not part of the build.
+  ///
+  /// In he, this message translates to:
+  /// **'השירות אינו זמין בגרסה זו. שאר האפליקציה פועלת כרגיל.'**
+  String get serviceUnavailable;
+
+  /// Account settings: light, dark or system appearance.
+  ///
+  /// In he, this message translates to:
+  /// **'מראה'**
+  String get accountAppearanceLabel;
 }
 
 class _AppLocalizationsDelegate

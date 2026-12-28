@@ -9,7 +9,7 @@ documents were compared again against commit `3125fcd`
 ```
 docs/
 ├── features/        one document per official feature (GAR, MNT, EXP, FUEL, REM, INV, AI)
-├── architecture/    architecture, environment, account and settings
+├── architecture/    architecture, navigation, environment, account and settings
 ├── archive/         historical documents, not updated
 ├── evidence/        screenshots and test output used by the documents
 ├── prd-status.md    status of the main PRD, PRD ↔ code discrepancies, open verification
@@ -79,6 +79,7 @@ the feature documents.
 |---|---|
 | [prd-status.md](prd-status.md) | Status of every main-PRD requirement, PRD ↔ code discrepancies, open decisions and open verification |
 | [architecture/architecture.md](architecture/architecture.md) | Layers, screens and navigation, data model, security rules, saving rules, records under a vehicle, files and quota, AI layer |
+| [architecture/navigation.md](architecture/navigation.md) | Bottom bar, what each page holds, empty states, rules for new features, acceptance criteria |
 | [architecture/environments.md](architecture/environments.md) | The single environment, running the app, emulators, configuration, safety checks, Supabase setup, test commands |
 | [architecture/account-and-settings.md](architecture/account-and-settings.md) | Registration, sign-in, password reset, settings, account deletion (main PRD FR-001 – FR-005; no feature PRD) |
 

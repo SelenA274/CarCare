@@ -34,7 +34,7 @@ future); currencies other than ₪; offline mode.
 |---|---|
 | Expenses (SCR-07): vehicle filter, monthly summary, date range, list | `expenses_screen.dart` |
 | Expense add / edit / delete | `expense_form_screen.dart` |
-| This month's expenses and one-tap actions on the dashboard; links from SCR-05 | `vehicle_records_overview.dart` |
+| This month's expenses on Home; links from My car and SCR-05 | `vehicle_records_overview.dart` |
 
 ## 3. Implementation
 
@@ -112,7 +112,7 @@ addition the PRD does not mention ([prd-status.md §3](../prd-status.md#3-requir
 | EXP-FR-05 Monthly total and split by category | ✅ | |
 | EXP-FR-06 "No data" for an empty month | ✅ | |
 | EXP-FR-07 Refuels, charging and maintenance included | ✅ | Each counted once |
-| EXP-FR-08 One tap from the dashboard | ✅ | |
+| EXP-FR-08 One tap from the dashboard | ✅ | Two taps since 23/12/2026: Add → expense (D-13) |
 | EXP-FR-09 This month's expenses on the dashboard | ✅ | |
 | EXP-FR-10 Owner only, network failure | ✅ | |
 

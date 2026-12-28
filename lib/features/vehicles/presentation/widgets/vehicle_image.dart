@@ -6,6 +6,7 @@ import '../../../../app/theme_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/brand/car_care_logo.dart';
 import '../../application/garage_services.dart';
+import '../../../../app/motion.dart';
 
 /// A vehicle's photo, loaded privately as bytes, or a car symbol when the
 /// vehicle has none.
@@ -98,6 +99,7 @@ class _VehicleImageState extends State<VehicleImage> {
     fit: BoxFit.cover,
     excludeFromSemantics: true,
     gaplessPlayback: true,
+    frameBuilder: fadeInImageFrame,
     errorBuilder: (context, _, _) =>
         _error(context, Theme.of(context).colorScheme),
   );

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_auth_repository.dart';
+import '../helpers/navigation.dart';
 import '../helpers/pump_app.dart';
 
 double _luminance(Color c) {
@@ -40,12 +41,16 @@ void main() {
       expect(BrandColors.white, const Color(0xFFFFFFFF));
     });
 
-    test('light mode is visibly blue, dark mode uses navy surfaces', () {
-      expect(AppTheme.light(he).scaffoldBackgroundColor, BrandColors.lightBlue);
+    test('light mode uses the soft grey canvas, dark mode the near-black '
+        'one; the main action colour is Electric Blue', () {
+      expect(
+        AppTheme.light(he).scaffoldBackgroundColor,
+        const Color(0xFFF6F7F9),
+      );
       expect(AppTheme.light(he).colorScheme.primary, BrandColors.electricBlue);
       expect(
         AppTheme.dark(he).scaffoldBackgroundColor,
-        BrandColors.midnightNavy,
+        const Color(0xFF090C11),
       );
     });
   });
@@ -208,8 +213,10 @@ void main() {
       expect(brightness(tester), Brightness.dark);
     });
 
-    testWidgets('is available on the SCR-02 empty state', (tester) async {
+    testWidgets('is available in My account', (tester) async {
       final controller = await pump(tester, user: const AuthUser(uid: 'u'));
+      await openFromNav(tester, 'accountSettings');
+      await tester.ensureVisible(find.byKey(const Key('appearance.button')));
       await choose(tester, ThemePreference.dark);
       expect(controller.preference, ThemePreference.dark);
       expect(brightness(tester), Brightness.dark);

@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_files.dart';
 import '../../helpers/fake_vehicle_repository.dart';
+import '../../helpers/navigation.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -80,12 +81,12 @@ void main() {
   Finder formField(String key) => find.byKey(Key('vehicleForm.$key'));
 
   Future<void> openAddForm(WidgetTester tester) async {
-    await tap(tester, find.byKey(const Key('dashboard.addVehicle')));
+    await tap(tester, find.byKey(const Key('noVehicle.add')));
     expect(find.byType(VehicleFormScreen), findsOneWidget);
   }
 
   Future<void> openList(WidgetTester tester) async {
-    await tap(tester, find.byKey(const Key('dashboard.myVehicles')));
+    await openFromNav(tester, 'garage');
     expect(find.byType(VehicleListScreen), findsOneWidget);
   }
 
@@ -136,18 +137,12 @@ void main() {
         ],
       );
       await start(tester);
-      final card = find.byKey(const Key('dashboard.selectedVehicle'));
-      expect(
-        find.descendant(of: card, matching: find.text('Toyota Corolla')),
-        findsOneWidget,
-      );
+      expect(find.text('Toyota Corolla'), findsOneWidget);
 
-      await tap(tester, find.byKey(const Key('dashboard.vehicleSelector')));
-      await tap(tester, find.text('Kia Niro (2020)').last);
-      expect(
-        find.descendant(of: card, matching: find.text('Kia Niro')),
-        findsOneWidget,
-      );
+      await tap(tester, find.byKey(const Key('vehicleSwitcher.open')));
+      await tap(tester, find.byKey(const Key('vehicleSwitcher.vehicle.b')));
+      expect(find.text('Kia Niro'), findsOneWidget);
+      expect(find.text('Toyota Corolla'), findsNothing);
     });
 
     testWidgets('a loading failure shows a message and retry', (tester) async {
@@ -281,6 +276,7 @@ void main() {
         final saved = vehicles.all.single.details;
         expect(saved.vehicleType, type);
         expect(saved.powertrain, Powertrain.electricDiesel);
+        await openFromNav(tester, 'myCar.details');
         expect(find.text(he.powertrainElectricDiesel), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
         await tester.pumpAndSettle();
@@ -310,6 +306,7 @@ void main() {
       await fill(tester, 'battery', '77.4');
       await tap(tester, formField('save'));
       expect(vehicles.all.single.details.batteryCapacityKwh, 77.4);
+      await openFromNav(tester, 'myCar.details');
       expect(find.text(he.formatBatteryCapacity(77.4)), findsOneWidget);
     });
 
@@ -324,7 +321,7 @@ void main() {
       await tap(tester, formField('save'));
       expect(vehicles.all.single.details.batteryCapacityKwh, isNull);
 
-      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'myCar.details');
       expect(
         find.descendant(
           of: find.byKey(const Key('vehicleDetails.battery')),
@@ -345,7 +342,7 @@ void main() {
         ],
       );
       await start(tester);
-      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'myCar.details');
       await tap(tester, find.byKey(const Key('vehicleDetails.menu')));
       await tap(tester, find.byKey(const Key('vehicleMenu.edit')));
       expect(
@@ -661,7 +658,7 @@ void main() {
     testWidgets('AC-04 (F1 part): details show the vehicle and its important '
         'dates', (tester) async {
       await start(tester);
-      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'myCar.details');
       expect(find.byType(VehicleDetailsScreen), findsOneWidget);
       expect(find.text(he.vehicleDetailsSection), findsOneWidget);
       expect(find.text(he.vehicleDatesSection), findsOneWidget);
@@ -677,7 +674,7 @@ void main() {
     testWidgets('manual mileage update rejects negatives and saves '
         '(GAR-FR-06)', (tester) async {
       await start(tester);
-      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'myCar.details');
       await tap(tester, find.byKey(const Key('vehicleDetails.updateOdometer')));
 
       await tester.enterText(find.byKey(const Key('odometer.field')), '-3');
@@ -694,7 +691,7 @@ void main() {
     testWidgets('AC-12: editing shows the new details and creates no '
         'second vehicle', (tester) async {
       await start(tester);
-      await tap(tester, find.byKey(const Key('dashboard.vehicleDetails')));
+      await openFromNav(tester, 'myCar.details');
       await tap(tester, find.byKey(const Key('vehicleDetails.menu')));
       await tap(tester, find.byKey(const Key('vehicleMenu.edit')));
       expect(find.text(he.vehicleFormEditTitle), findsOneWidget);

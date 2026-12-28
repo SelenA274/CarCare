@@ -8,6 +8,7 @@ import '../../../shared/presentation/record_formats.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../domain/electric_consumption.dart';
 import '../domain/fuel_consumption.dart';
+import '../../../shared/widgets/animated_amount.dart';
 
 /// Trend from two valid results (FUEL-FR-07): average, change from the
 /// previous result and a small chart. With fewer results it says so.
@@ -102,13 +103,20 @@ class TrendCard extends StatelessWidget {
                 child: Directionality(
                   // Time runs left to right in the chart in both languages.
                   textDirection: TextDirection.ltr,
-                  child: CustomPaint(
-                    painter: _TrendPainter(
-                      values: shown,
-                      line: theme.colorScheme.primary,
-                      grid: theme.colorScheme.outlineVariant,
+                  child: RepaintBoundary(
+                    // The line is drawn once, from the oldest result.
+                    child: AnimatedValue(
+                      value: 1,
+                      builder: (context, progress) => CustomPaint(
+                        painter: _TrendPainter(
+                          values: shown,
+                          progress: progress,
+                          line: theme.colorScheme.primary,
+                          grid: theme.colorScheme.outlineVariant,
+                        ),
+                        size: Size.infinite,
+                      ),
                     ),
-                    size: Size.infinite,
                   ),
                 ),
               ),
@@ -121,9 +129,17 @@ class TrendCard extends StatelessWidget {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter({required this.values, required this.line, required this.grid});
+  _TrendPainter({
+    required this.values,
+    required this.progress,
+    required this.line,
+    required this.grid,
+  });
 
   final List<double> values;
+
+  /// How much of the line is drawn, from 0 to 1.
+  final double progress;
   final Color line;
   final Color grid;
 
@@ -145,9 +161,20 @@ class _TrendPainter extends CustomPainter {
       pad + (size.width - 2 * pad) * i / (values.length - 1),
       size.height - pad - (size.height - 2 * pad) * (values[i] - minV) / span,
     );
+    // The part of the line up to the current position between two results.
+    final position = progress * (values.length - 1);
+    final reached = position.floor();
     final path = Path()..moveTo(point(0).dx, point(0).dy);
-    for (var i = 1; i < values.length; i++) {
+    for (var i = 1; i <= reached; i++) {
       path.lineTo(point(i).dx, point(i).dy);
+    }
+    if (reached < values.length - 1) {
+      final tip = Offset.lerp(
+        point(reached),
+        point(reached + 1),
+        position - reached,
+      )!;
+      path.lineTo(tip.dx, tip.dy);
     }
     canvas.drawPath(
       path,
@@ -159,12 +186,15 @@ class _TrendPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
     final dot = Paint()..color = line;
-    for (var i = 0; i < values.length; i++) {
+    for (var i = 0; i <= reached; i++) {
       canvas.drawCircle(point(i), 4, dot);
     }
   }
 
   @override
   bool shouldRepaint(_TrendPainter old) =>
-      old.values != values || old.line != line || old.grid != grid;
+      old.values != values ||
+      old.progress != progress ||
+      old.line != line ||
+      old.grid != grid;
 }

@@ -249,7 +249,7 @@ void main() {
     expect(find.text(he.dashboardEmptyTitle), findsOneWidget);
     final addVehicle = tester.widget<ButtonStyleButton>(
       find.descendant(
-        of: find.byKey(const Key('dashboard.addVehicle')),
+        of: find.byKey(const Key('noVehicle.add')),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       ),
     );

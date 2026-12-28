@@ -13,6 +13,20 @@ abstract final class BrandColors {
   static const Color white = Color(0xFFFFFFFF);
 }
 
+/// Page backgrounds: a quiet neutral canvas, so that Electric Blue marks
+/// actions and values instead of filling the page.
+abstract final class AppCanvas {
+  static const Color light = Color(0xFFF6F7F9);
+  static const Color dark = Color(0xFF090C11);
+}
+
+/// Font weights. Emphasis comes from size and colour first; nothing is
+/// heavier than [strong].
+abstract final class AppFontWeights {
+  static const FontWeight strong = FontWeight.w600;
+  static const FontWeight medium = FontWeight.w500;
+}
+
 /// Spacing scale (dp). Use these instead of ad-hoc numbers.
 abstract final class AppSpacing {
   static const double xs = 4;
@@ -32,8 +46,8 @@ abstract final class AppSpacing {
 /// Corner radii (dp).
 abstract final class AppRadii {
   static const double card = 16;
-  static const double input = 16;
-  static const double button = 16;
+  static const double input = 12;
+  static const double button = 12;
   static const double sheet = 28;
 }
 
@@ -63,7 +77,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.logoForeground,
   });
 
-  /// Split-design hero (upper section): always dark navy in both themes.
+  /// Split-design hero (upper section): always dark in both themes.
   final Color heroStart;
   final Color heroEnd;
   final Color heroForeground;
@@ -83,8 +97,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color logoForeground;
 
   static const AppColorTokens light = AppColorTokens(
-    heroStart: BrandColors.midnightNavy,
-    heroEnd: BrandColors.deepBlue,
+    heroStart: AppCanvas.dark,
+    heroEnd: Color(0xFF12233D),
     heroForeground: BrandColors.white,
     heroMuted: Color(0xFFC5D3E8),
     heroGlow: BrandColors.electricBlue,
@@ -92,14 +106,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     success: Color(0xFF1E7A46),
     successContainer: Color(0xFFDCF3E4),
     onSuccessContainer: Color(0xFF14532D),
-    infoContainer: Color(0xFFD5E4FB),
+    infoContainer: Color(0xFFE4ECFD),
     onInfoContainer: BrandColors.midnightNavy,
     logoForeground: BrandColors.midnightNavy,
   );
 
   static const AppColorTokens dark = AppColorTokens(
-    heroStart: BrandColors.midnightNavy,
-    heroEnd: BrandColors.deepBlue,
+    heroStart: AppCanvas.dark,
+    heroEnd: Color(0xFF12233D),
     heroForeground: BrandColors.white,
     heroMuted: Color(0xFFC5D3E8),
     heroGlow: BrandColors.electricBlue,
@@ -107,8 +121,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     success: Color(0xFF7DDBA3),
     successContainer: Color(0xFF12372A),
     onSuccessContainer: Color(0xFFB7F0CB),
-    infoContainer: BrandColors.deepBlue,
-    onInfoContainer: Color(0xFFF2F6FC),
+    infoContainer: Color(0xFF14233C),
+    onInfoContainer: Color(0xFFF5F7FA),
     logoForeground: BrandColors.white,
   );
 

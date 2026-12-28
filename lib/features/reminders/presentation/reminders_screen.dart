@@ -16,6 +16,7 @@ import '../domain/reminder_schedule.dart';
 import 'reminder_details_screen.dart';
 import 'reminder_flows.dart';
 import 'widgets/reminder_tile.dart';
+import '../../../app/motion.dart';
 
 /// SCR-09 – Reminders (REM-FR-08, W09).
 ///
@@ -180,71 +181,78 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ),
         ),
         body: SafeArea(
-          child: Builder(
-            builder: (context) {
-              // Scrolls with each tab, so it fits on small screens with
-              // large text.
-              final header = _header(context, l10n, vehicles, vehicle);
-              if (list.isLoading) {
-                return ListView(
-                  padding: const EdgeInsets.all(AppSpacing.page),
-                  children: [
-                    ContentWidth(child: header),
-                    const RecordsLoadingView(),
-                  ],
-                );
-              }
-              if (list.failure != null && !list.hasData) {
-                return ListView(
-                  padding: const EdgeInsets.all(AppSpacing.page),
-                  children: [
-                    ContentWidth(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          header,
-                          RecordsErrorView(
-                            failure: list.failure!,
-                            onRetry: list.retry,
-                          ),
-                        ],
+          child: ContentFade(
+            phase: list.isLoading
+                ? ContentPhase.loading
+                : list.failure != null && !list.hasData
+                ? ContentPhase.error
+                : ContentPhase.content,
+            child: Builder(
+              builder: (context) {
+                // Scrolls with each tab, so it fits on small screens with
+                // large text.
+                final header = _header(context, l10n, vehicles, vehicle);
+                if (list.isLoading) {
+                  return ListView(
+                    padding: const EdgeInsets.all(AppSpacing.page),
+                    children: [
+                      ContentWidth(child: header),
+                      const ContentWidth(child: RecordsLoadingView()),
+                    ],
+                  );
+                }
+                if (list.failure != null && !list.hasData) {
+                  return ListView(
+                    padding: const EdgeInsets.all(AppSpacing.page),
+                    children: [
+                      ContentWidth(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            RecordsErrorView(
+                              failure: list.failure!,
+                              onRetry: list.retry,
+                            ),
+                          ],
+                        ),
                       ),
+                    ],
+                  );
+                }
+                return TabBarView(
+                  children: [
+                    _tabList(
+                      const Key('reminders.upcomingList'),
+                      header,
+                      lists.upcoming,
+                      today,
+                      Icons.event_available_outlined,
+                      l10n.remindersEmptyUpcomingTitle,
+                      l10n.remindersEmptyUpcomingBody,
+                    ),
+                    _tabList(
+                      const Key('reminders.overdueList'),
+                      header,
+                      lists.overdue,
+                      today,
+                      Icons.warning_amber_rounded,
+                      l10n.remindersEmptyOverdueTitle,
+                      l10n.remindersEmptyOverdueBody,
+                    ),
+                    _tabList(
+                      const Key('reminders.completedList'),
+                      header,
+                      lists.completed,
+                      today,
+                      Icons.task_alt,
+                      l10n.remindersEmptyCompletedTitle,
+                      l10n.remindersEmptyCompletedBody,
                     ),
                   ],
                 );
-              }
-              return TabBarView(
-                children: [
-                  _tabList(
-                    const Key('reminders.upcomingList'),
-                    header,
-                    lists.upcoming,
-                    today,
-                    Icons.event_available_outlined,
-                    l10n.remindersEmptyUpcomingTitle,
-                    l10n.remindersEmptyUpcomingBody,
-                  ),
-                  _tabList(
-                    const Key('reminders.overdueList'),
-                    header,
-                    lists.overdue,
-                    today,
-                    Icons.warning_amber_rounded,
-                    l10n.remindersEmptyOverdueTitle,
-                    l10n.remindersEmptyOverdueBody,
-                  ),
-                  _tabList(
-                    const Key('reminders.completedList'),
-                    header,
-                    lists.completed,
-                    today,
-                    Icons.task_alt,
-                    l10n.remindersEmptyCompletedTitle,
-                    l10n.remindersEmptyCompletedBody,
-                  ),
-                ],
-              );
-            },
+              },
+            ),
           ),
         ),
       ),
@@ -455,6 +463,7 @@ class _DebugMenu extends StatelessWidget {
       messenger,
       key: const Key('reminders.debugScheduled'),
       message: l10n.remindersDebugScheduled(time.format(fireAt(1))),
+      success: false,
     );
   }
 

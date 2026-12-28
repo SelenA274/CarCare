@@ -247,7 +247,7 @@ is sent. The AI features are hidden when the build has no AI model configured.
 - **Hebrew (RTL, default) and English (LTR)**, generated with gen-l10n from
   [lib/l10n/app_he.arb](lib/l10n/app_he.arb) (the template, so missing strings
   fall back to Hebrew) and [lib/l10n/app_en.arb](lib/l10n/app_en.arb).
-- A **language switcher** on the dashboard and in account settings. The
+- A **language switcher** on the sign-in screen and in My account. The
   choice is remembered across restarts.
 - Inputs that are left to right by nature, such as email, amounts and plates,
   stay LTR in Hebrew. A text bubble follows the direction of its own text.
@@ -262,11 +262,12 @@ is sent. The AI features are hidden when the build has no AI model configured.
 lib/
   main.dart                 Startup: environment checks, Firebase, App Check, dependency wiring
   app/                      CarCareApp, AuthGate, theme and tokens, language and theme preferences
+    shell/                  Bottom bar, Add list, Services (docs/architecture/navigation.md)
     environment/            Single environment definition and fail-closed startup checks
   features/
     auth/                   Sign-in, registration, password reset, sign-out
     account/                Account settings and account deletion
-    dashboard/              Main screen
+    dashboard/              Home screen
     vehicles/               My Garage (GAR)
     maintenance/            Maintenance log (MNT)
     fuel/                   Fuel and charging log (FUEL)
