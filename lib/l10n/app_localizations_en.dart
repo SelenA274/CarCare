@@ -2128,4 +2128,165 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountAppearanceLabel => 'Appearance';
+
+  @override
+  String get finderTitle => 'Garages and test centres';
+
+  @override
+  String get finderKindGarages => 'Garages';
+
+  @override
+  String get finderKindTestCentres => 'Test centres';
+
+  @override
+  String get finderKindGarage => 'Authorised garage';
+
+  @override
+  String get finderKindTestCentre => 'Vehicle test centre';
+
+  @override
+  String get finderNearMe => 'Near me';
+
+  @override
+  String finderPlaceLabel(String place) {
+    return 'Search area: $place. Change';
+  }
+
+  @override
+  String get finderChooseTown => 'Choose a town';
+
+  @override
+  String get finderOtherTown => 'Choose another town';
+
+  @override
+  String get finderTownSearch => 'Search for a town';
+
+  @override
+  String get finderTownNone =>
+      'No town with this name was found. Town names are in Hebrew.';
+
+  @override
+  String get finderFilterLabel => 'Filter by repair type';
+
+  @override
+  String get finderGroupMechanics => 'Mechanics';
+
+  @override
+  String get finderGroupElectrics => 'Car electrics';
+
+  @override
+  String get finderGroupBody => 'Body and paint';
+
+  @override
+  String get finderGroupTyres => 'Tyres';
+
+  @override
+  String get finderGroupSuspension => 'Suspension and brakes';
+
+  @override
+  String get finderGroupAirConditioning => 'Air conditioning';
+
+  @override
+  String get finderGroupHybrid => 'Hybrid and electric';
+
+  @override
+  String get finderGroupChecks => 'Vehicle checks';
+
+  @override
+  String finderDistance(String km) {
+    return 'About $km km, to the town centre';
+  }
+
+  @override
+  String get finderDistanceUnderOne => 'Less than 1 km, to the town centre';
+
+  @override
+  String finderSource(String date) {
+    return 'Source: Israel Ministry of Transport and Road Safety, data.gov.il. Data as of $date. Town centres: © OpenStreetMap contributors.';
+  }
+
+  @override
+  String get finderLoading => 'Loading garages';
+
+  @override
+  String get finderLoadFailed => 'The list of garages couldn\'t be read.';
+
+  @override
+  String get finderLocationWhy =>
+      'To show the garages nearest to you, CarCare needs your device\'s approximate location. It is used only on the device to work out the distance, and is not saved or sent.';
+
+  @override
+  String get finderLocationAllow => 'Share location';
+
+  @override
+  String get finderLocationDenied =>
+      'Location isn\'t allowed. It is needed only to show the garages nearest to you. Choose a town from the list, or allow the location in the settings.';
+
+  @override
+  String get finderLocationOff =>
+      'Location is turned off on this device. It is needed only to show the garages nearest to you. Choose a town from the list, or turn the location on in the settings.';
+
+  @override
+  String get finderOpenSettings => 'Open settings';
+
+  @override
+  String get finderLocationTimeout =>
+      'We couldn\'t find your location. Try again or choose a town.';
+
+  @override
+  String get finderEmptyTitle => 'No results';
+
+  @override
+  String finderEmptyFiltered(String town) {
+    return 'No garage in $town is authorised for the chosen repair types.';
+  }
+
+  @override
+  String finderEmptyGarages(String town) {
+    return 'The list has no garage in $town.';
+  }
+
+  @override
+  String finderEmptyTestCentres(String town) {
+    return 'The list has no test centre in $town.';
+  }
+
+  @override
+  String get finderClearFilter => 'Clear filter';
+
+  @override
+  String get finderAddress => 'Address';
+
+  @override
+  String get finderPhone => 'Phone';
+
+  @override
+  String get finderNoPhone => 'No phone number';
+
+  @override
+  String get finderServices => 'Authorised repair types';
+
+  @override
+  String get finderCallFirst =>
+      'Opening hours and ratings aren\'t in the data. We recommend calling before you go.';
+
+  @override
+  String get finderDial => 'Call';
+
+  @override
+  String get finderNavigate => 'Navigate';
+
+  @override
+  String get finderNavigateWith => 'Navigate with';
+
+  @override
+  String get finderOpenMaps => 'Show in Google Maps';
+
+  @override
+  String get finderOffline =>
+      'An internet connection is needed to open navigation or maps.';
+
+  @override
+  String get finderOpenFailed =>
+      'The app couldn\'t be opened. The address and phone are on the screen.';
 }

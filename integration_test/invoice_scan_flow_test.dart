@@ -23,6 +23,8 @@ import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
 import 'package:car_care/features/expenses/data/firestore_expense_repository.dart';
 import 'package:car_care/features/fuel/data/firestore_charging_repository.dart';
 import 'package:car_care/features/fuel/data/firestore_fuel_repository.dart';
+import 'package:car_care/features/garage_finder/application/garage_finder_controller.dart';
+import 'package:car_care/features/garage_finder/data/asset_garage_directory_source.dart';
 import 'package:car_care/features/invoices/application/invoice_scan_controller.dart';
 import 'package:car_care/features/invoices/data/ai_invoice_extractor.dart';
 import 'package:car_care/features/invoices/data/firestore_invoice_repository.dart';
@@ -35,6 +37,8 @@ import 'package:car_care/firebase_options.dart';
 import 'package:car_care/shared/data/data_failure.dart';
 import 'package:car_care/shared/files/file_opener.dart';
 import 'package:car_care/shared/formatting/calendar_date.dart';
+import 'package:car_care/shared/links/link_opener.dart';
+import 'package:car_care/shared/location/device_location.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -147,6 +151,11 @@ void main() {
           settings: FirestoreUserSettingsRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),
+          garageFinder: GarageFinderServices(
+            directory: AssetGarageDirectorySource(),
+            location: const GeolocatorDeviceLocation(),
+            links: const DeviceLinkOpener(),
+          ),
           invoices: invoiceRepository,
           invoiceScanning: InvoiceScanServices(
             invoices: invoiceRepository,

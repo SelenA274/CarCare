@@ -43,6 +43,7 @@ lib/
 | `lib/features/reminders` | [REM](../features/REM-service-reminders.md) |
 | `lib/features/invoices` | [INV](../features/INV-invoice-scanning.md) |
 | `lib/features/assistant` | [AI](../features/AI-ai-assistant.md) |
+| `lib/features/garage_finder` | [GRF](../features/GRF-garage-finder.md) |
 | `lib/features/auth`, `lib/features/account` | Sign-in, settings, account deletion ([account-and-settings.md](account-and-settings.md)) |
 | `lib/features/dashboard` | SCR-02 (Home) |
 | `lib/app/shell` | Bottom bar, Add list, Services ([navigation.md](navigation.md)) |
@@ -62,6 +63,8 @@ lib/shared/files/       AttachmentRules (JPG/PNG/PDF, 10 MB, type by content),
                         carcare-files Edge Function), AttachmentPicker
 lib/shared/ai/          AiService, GuardedAiService, FirebaseAiService,
                         SimulatedAiService
+lib/shared/location/    DeviceLocation (approximate, in use only), distance
+lib/shared/links/       LinkOpener (dialer and web links to other apps)
 lib/shared/presentation data_messages.dart, ai_messages.dart (localized failure texts)
 supabase/functions/carcare-files/
                         firebase_token.ts (Firebase ID token verification),
@@ -88,6 +91,7 @@ rules for new features are in [navigation.md](navigation.md).
 | SCR-08 | Fuel and charging log, refuel form, charging form | My car, SCR-02 (forms), SCR-05, SCR-07 | FUEL |
 | SCR-09 | Reminders | My car, SCR-02 (one reminder), SCR-05, a notification | REM |
 | SCR-10 | AI assistant | Services | AI |
+| GRF-SCR-01, GRF-SCR-02 | Garage list, garage details | Services | GRF |
 | SCR-12 | Invoice scanning | Add | INV |
 | SCR-13 | Account settings | My account | Account (home tariff: FUEL) |
 

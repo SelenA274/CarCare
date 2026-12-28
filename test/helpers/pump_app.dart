@@ -3,6 +3,7 @@ import 'package:car_care/app/app.dart';
 import 'package:car_care/app/appearance/language_preference.dart';
 import 'package:car_care/app/appearance/theme_preference.dart';
 import 'package:car_care/features/assistant/domain/assistant.dart';
+import 'package:car_care/features/garage_finder/application/garage_finder_controller.dart';
 import 'package:car_care/features/invoices/application/invoice_scan_controller.dart';
 import 'package:car_care/features/invoices/domain/invoice_repository.dart';
 import 'package:car_care/features/reminders/application/reminder_notifier.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_files.dart';
+import 'fake_garage_finder.dart';
 import 'fake_record_repositories.dart';
 import 'fake_vehicle_repository.dart';
 
@@ -46,6 +48,7 @@ GarageServices fakeGarageServices({
   CarAssistant? assistant,
   ReminderNotifier? notifications,
   UserRecordStore? userRecord,
+  GarageFinderServices? garageFinder,
 }) {
   final reminderRepository = reminders ?? FakeReminderRepository();
   return GarageServices(
@@ -60,6 +63,7 @@ GarageServices fakeGarageServices({
     settings: settings ?? FakeUserSettings(),
     expenses: expenses ?? FakeExpenseRepository(),
     fileOpener: fileOpener ?? FakeFileOpener(),
+    garageFinder: garageFinder ?? fakeGarageFinder(),
     invoices: invoices ?? invoiceScanning?.invoices,
     invoiceScanning: invoiceScanning,
     assistant: assistant,

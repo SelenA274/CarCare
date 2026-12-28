@@ -2105,4 +2105,163 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountAppearanceLabel => 'מראה';
+
+  @override
+  String get finderTitle => 'מוסכים ומכוני רישוי';
+
+  @override
+  String get finderKindGarages => 'מוסכים';
+
+  @override
+  String get finderKindTestCentres => 'מכוני רישוי';
+
+  @override
+  String get finderKindGarage => 'מוסך מורשה';
+
+  @override
+  String get finderKindTestCentre => 'מכון רישוי';
+
+  @override
+  String get finderNearMe => 'קרוב אליי';
+
+  @override
+  String finderPlaceLabel(String place) {
+    return 'אזור החיפוש: $place. שינוי';
+  }
+
+  @override
+  String get finderChooseTown => 'בחירת יישוב';
+
+  @override
+  String get finderOtherTown => 'בחירת יישוב אחר';
+
+  @override
+  String get finderTownSearch => 'חיפוש יישוב';
+
+  @override
+  String get finderTownNone => 'לא נמצא יישוב בשם הזה.';
+
+  @override
+  String get finderFilterLabel => 'סינון לפי סוג תיקון';
+
+  @override
+  String get finderGroupMechanics => 'מכונאות';
+
+  @override
+  String get finderGroupElectrics => 'חשמל רכב';
+
+  @override
+  String get finderGroupBody => 'פחחות וצבע';
+
+  @override
+  String get finderGroupTyres => 'צמיגים';
+
+  @override
+  String get finderGroupSuspension => 'מתלים ובלמים';
+
+  @override
+  String get finderGroupAirConditioning => 'מיזוג אוויר';
+
+  @override
+  String get finderGroupHybrid => 'היברידי וחשמלי';
+
+  @override
+  String get finderGroupChecks => 'בדיקות רכב';
+
+  @override
+  String finderDistance(String km) {
+    return 'כ-$km ק\"מ, לפי מרכז היישוב';
+  }
+
+  @override
+  String get finderDistanceUnderOne => 'פחות מ-1 ק\"מ, לפי מרכז היישוב';
+
+  @override
+  String finderSource(String date) {
+    return 'מקור: משרד התחבורה והבטיחות בדרכים, data.gov.il. הנתונים נכונים ל-$date. מרכזי היישובים: © OpenStreetMap contributors.';
+  }
+
+  @override
+  String get finderLoading => 'טוען מוסכים';
+
+  @override
+  String get finderLoadFailed => 'לא הצלחנו לקרוא את רשימת המוסכים.';
+
+  @override
+  String get finderLocationWhy =>
+      'כדי להציג את המוסכים הקרובים אליך, נדרש המיקום המשוער של המכשיר. הוא משמש לחישוב המרחק במכשיר בלבד, ולא נשמר ולא נשלח.';
+
+  @override
+  String get finderLocationAllow => 'שיתוף מיקום';
+
+  @override
+  String get finderLocationDenied =>
+      'אין הרשאת מיקום. המיקום נדרש רק כדי להציג את המוסכים הקרובים אליך. אפשר לבחור יישוב מהרשימה, או לאשר את המיקום בהגדרות.';
+
+  @override
+  String get finderLocationOff =>
+      'המיקום כבוי במכשיר. הוא נדרש רק כדי להציג את המוסכים הקרובים אליך. אפשר לבחור יישוב מהרשימה, או להפעיל את המיקום בהגדרות.';
+
+  @override
+  String get finderOpenSettings => 'פתיחת ההגדרות';
+
+  @override
+  String get finderLocationTimeout =>
+      'לא הצלחנו לאתר את המיקום. אפשר לנסות שוב או לבחור יישוב.';
+
+  @override
+  String get finderEmptyTitle => 'לא נמצאו תוצאות';
+
+  @override
+  String finderEmptyFiltered(String town) {
+    return 'אין ביישוב $town מוסך שמורשה לסוגי התיקון שנבחרו.';
+  }
+
+  @override
+  String finderEmptyGarages(String town) {
+    return 'אין ברשימה מוסך ביישוב $town.';
+  }
+
+  @override
+  String finderEmptyTestCentres(String town) {
+    return 'אין ברשימה מכון רישוי ביישוב $town.';
+  }
+
+  @override
+  String get finderClearFilter => 'ניקוי הסינון';
+
+  @override
+  String get finderAddress => 'כתובת';
+
+  @override
+  String get finderPhone => 'טלפון';
+
+  @override
+  String get finderNoPhone => 'אין מספר טלפון';
+
+  @override
+  String get finderServices => 'סוגי תיקון מורשים';
+
+  @override
+  String get finderCallFirst =>
+      'שעות הפתיחה והדירוגים אינם במאגר. מומלץ להתקשר לפני הנסיעה.';
+
+  @override
+  String get finderDial => 'חיוג';
+
+  @override
+  String get finderNavigate => 'ניווט';
+
+  @override
+  String get finderNavigateWith => 'ניווט באמצעות';
+
+  @override
+  String get finderOpenMaps => 'הצגה ב-Google Maps';
+
+  @override
+  String get finderOffline => 'נדרש חיבור לאינטרנט כדי לפתוח ניווט או מפות.';
+
+  @override
+  String get finderOpenFailed =>
+      'לא הצלחנו לפתוח את האפליקציה. הכתובת והטלפון מופיעים במסך.';
 }
