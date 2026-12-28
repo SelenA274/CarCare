@@ -39,8 +39,9 @@ choose a vehicle, add one, or open My Garage (active and archived vehicles).
 3. Services gets category headings only when it has more than six tiles.
 4. An entry is added together with its feature, never before it.
 
-Planned, without an entry today: Find My Car, Garage Finder, Fuel Station
-Finder (all in Services), and reminders created by the user (Add).
+Planned, without an entry today: Garage Finder and Fuel Station Finder (both in
+Services), Find My Car (Home only, next to the refuel or charge button, because
+it is used right after parking), and reminders created by the user (Add).
 
 ## 4. Acceptance criteria
 
