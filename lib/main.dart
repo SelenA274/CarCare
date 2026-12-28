@@ -24,6 +24,8 @@ import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/expenses/data/firestore_expense_repository.dart';
 import 'features/fuel/data/firestore_charging_repository.dart';
 import 'features/fuel/data/firestore_fuel_repository.dart';
+import 'features/garage_finder/application/garage_finder_controller.dart';
+import 'features/garage_finder/data/asset_garage_directory_source.dart';
 import 'features/invoices/application/invoice_scan_controller.dart';
 import 'features/invoices/data/ai_invoice_extractor.dart';
 import 'features/invoices/data/firestore_invoice_repository.dart';
@@ -41,6 +43,8 @@ import 'shared/files/device_file_store.dart';
 import 'shared/files/file_opener.dart';
 import 'shared/files/file_store.dart';
 import 'shared/files/supabase_file_store.dart';
+import 'shared/links/link_opener.dart';
+import 'shared/location/device_location.dart';
 
 // One shared environment: Firebase project carcare-f449a (`flutter run`).
 // See docs/architecture/environments.md. All project identifiers are in
@@ -139,6 +143,11 @@ Future<void> main() async {
       expenses: FirestoreExpenseRepository(),
       settings: FirestoreUserSettingsRepository(),
       fileOpener: DeviceFileOpener(),
+      garageFinder: GarageFinderServices(
+        directory: AssetGarageDirectorySource(),
+        location: const GeolocatorDeviceLocation(),
+        links: const DeviceLinkOpener(),
+      ),
       invoices: invoices,
       assistant: ai == null ? null : AiCarAssistant(ai),
       notifications: notifications,

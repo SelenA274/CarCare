@@ -8,7 +8,7 @@ documents were compared again against commit `3125fcd`
 
 ```
 docs/
-├── features/        one document per official feature (GAR, MNT, EXP, FUEL, REM, INV, AI)
+├── features/        one document per official feature (GAR, MNT, EXP, FUEL, REM, INV, AI, GRF)
 ├── architecture/    architecture, navigation, environment, account and settings
 ├── archive/         historical documents, not updated
 ├── evidence/        screenshots and test output used by the documents
@@ -45,6 +45,7 @@ The feature IDs are the requirement prefixes of the official PRDs
 | REM | Service Reminders | v1.0 (13/12/2026) | Lana Safadi | ✅ | [features/REM-service-reminders.md](features/REM-service-reminders.md) |
 | INV | Invoice Scanning | v1.0 (13/12/2026) | Lana Safadi | 🟡 INV-AC-09 (real printed invoices) not met | [features/INV-invoice-scanning.md](features/INV-invoice-scanning.md) |
 | AI | AI Assistant & History Analysis | v1.0 (13/12/2026) | Lana Safadi | 🟡 Real answers not evaluated (AI-NFR-05) | [features/AI-ai-assistant.md](features/AI-ai-assistant.md) |
+| GRF | Garage Finder | v1.0 | Selen Amasha | 🟡 Device checks open | [features/GRF-garage-finder.md](features/GRF-garage-finder.md) |
 
 The responsibilities follow the root `README.md`, which is authoritative for
 them (decided 22/12/2026). The PRD title pages show a different division
@@ -53,7 +54,7 @@ everything else the current PRDs are authoritative.
 
 ### Structure of a feature document
 
-All seven feature documents use the same sections:
+All feature documents use the same sections:
 
 | § | Section | Content |
 |---|---|---|
@@ -138,6 +139,7 @@ repository and are the source of truth. Current versions:
 | `CarCare_PRD_ServiceReminders_v1.0.docx` | 1.0, 13/12/2026 | REM | V1.1 |
 | `CarCare_PRD_InvoiceScan_v1.0.docx` | 1.0, 13/12/2026 | INV | V1.1 |
 | `CarCare_PRD_AIAssistant_v1.0.docx` | 1.0, 13/12/2026 | AI | V1.1 |
+| `CarCare_PRD_GarageFinder_v1.0.docx` | 1.0 | GRF | V1.3 |
 
 Account requirements (FR-001 – FR-005) exist only in the main PRD.
 

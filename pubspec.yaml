@@ -52,6 +52,9 @@ dependencies:
   flutter_local_notifications: ^23.1.0
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
+  # Garage Finder (GRF): location for "near me"; dialer, Waze and Google Maps.
+  geolocator: ^14.0.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -78,6 +81,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Garages and vehicle test centres (GRF), made by tool/build_garages.dart.
+  assets:
+    - assets/data/garages.json
 
   # Brand typefaces (Design System V1), bundled so no font is fetched at
   # runtime. Both are licensed under the SIL Open Font License 1.1; see

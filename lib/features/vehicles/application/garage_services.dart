@@ -9,6 +9,7 @@ import '../../assistant/domain/assistant.dart';
 import '../../expenses/domain/expense_repository.dart';
 import '../../fuel/domain/charging_repository.dart';
 import '../../fuel/domain/fuel_repository.dart';
+import '../../garage_finder/application/garage_finder_controller.dart';
 import '../../invoices/application/invoice_scan_controller.dart';
 import '../../invoices/domain/invoice_repository.dart';
 import '../../maintenance/domain/maintenance_repository.dart';
@@ -31,6 +32,7 @@ class GarageServices {
     required this.expenses,
     required this.settings,
     required this.fileOpener,
+    required this.garageFinder,
     this.invoices,
     this.invoiceScanning,
     this.assistant,
@@ -62,6 +64,9 @@ class GarageServices {
 
   /// Opens attachments (PDF) in an app on the device.
   final FileOpener fileOpener;
+
+  /// Garages and vehicle test centres (GRF).
+  final GarageFinderServices garageFinder;
 
   /// Stored invoices, to show the original invoice of a record created
   /// from one (MNT US03 AC4). Independent of [invoiceScanning], so the

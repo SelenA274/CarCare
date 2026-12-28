@@ -73,6 +73,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>CarCare uses the camera to take a photo of your vehicle. This is optional.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>CarCare uses your location to show the garages nearest to you. This is optional.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>CarCare lets you choose a photo of your vehicle from your library. This is optional.</string>
 </dict>

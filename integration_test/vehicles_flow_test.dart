@@ -29,6 +29,8 @@ import 'package:car_care/features/fuel/domain/charging_record.dart';
 import 'package:car_care/features/maintenance/data/firestore_maintenance_repository.dart';
 import 'package:car_care/shared/files/file_opener.dart';
 import 'package:car_care/features/auth/data/firebase_auth_repository.dart';
+import 'package:car_care/features/garage_finder/application/garage_finder_controller.dart';
+import 'package:car_care/features/garage_finder/data/asset_garage_directory_source.dart';
 import 'package:car_care/features/vehicles/application/garage_services.dart';
 import 'package:car_care/features/vehicles/data/firestore_vehicle_repository.dart';
 import 'package:car_care/features/vehicles/domain/vehicle.dart';
@@ -38,6 +40,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:car_care/firebase_options.dart';
+import 'package:car_care/shared/links/link_opener.dart';
+import 'package:car_care/shared/location/device_location.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -117,6 +121,11 @@ void main() {
           settings: FirestoreUserSettingsRepository(),
           expenses: FirestoreExpenseRepository(),
           fileOpener: DeviceFileOpener(),
+          garageFinder: GarageFinderServices(
+            directory: AssetGarageDirectorySource(),
+            location: const GeolocatorDeviceLocation(),
+            links: const DeviceLinkOpener(),
+          ),
         ),
       ),
     );

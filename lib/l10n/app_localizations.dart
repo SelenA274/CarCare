@@ -3707,6 +3707,288 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מראה'**
   String get accountAppearanceLabel;
+
+  /// Garage Finder: tile in Services and page title (GRF-FR-01).
+  ///
+  /// In he, this message translates to:
+  /// **'מוסכים ומכוני רישוי'**
+  String get finderTitle;
+
+  /// Switch: authorised garages (GRF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'מוסכים'**
+  String get finderKindGarages;
+
+  /// Switch: vehicle test centres (GRF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'מכוני רישוי'**
+  String get finderKindTestCentres;
+
+  /// Type of one business on its details page.
+  ///
+  /// In he, this message translates to:
+  /// **'מוסך מורשה'**
+  String get finderKindGarage;
+
+  /// Type of one business on its details page.
+  ///
+  /// In he, this message translates to:
+  /// **'מכון רישוי'**
+  String get finderKindTestCentre;
+
+  /// Sorts by distance from the user (GRF-FR-03).
+  ///
+  /// In he, this message translates to:
+  /// **'קרוב אליי'**
+  String get finderNearMe;
+
+  /// Screen-reader label of the area selector.
+  ///
+  /// In he, this message translates to:
+  /// **'אזור החיפוש: {place}. שינוי'**
+  String finderPlaceLabel(String place);
+
+  /// Opens the list of towns (GRF-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת יישוב'**
+  String get finderChooseTown;
+
+  /// Action when nothing was found (GRF-FR-14).
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת יישוב אחר'**
+  String get finderOtherTown;
+
+  /// Search field above the list of towns. Town names are in Hebrew.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש יישוב'**
+  String get finderTownSearch;
+
+  /// Empty town search.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצא יישוב בשם הזה.'**
+  String get finderTownNone;
+
+  /// Screen-reader label of the repair filter (GRF-FR-06).
+  ///
+  /// In he, this message translates to:
+  /// **'סינון לפי סוג תיקון'**
+  String get finderFilterLabel;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'מכונאות'**
+  String get finderGroupMechanics;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'חשמל רכב'**
+  String get finderGroupElectrics;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'פחחות וצבע'**
+  String get finderGroupBody;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'צמיגים'**
+  String get finderGroupTyres;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'מתלים ובלמים'**
+  String get finderGroupSuspension;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'מיזוג אוויר'**
+  String get finderGroupAirConditioning;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'היברידי וחשמלי'**
+  String get finderGroupHybrid;
+
+  /// Repair group.
+  ///
+  /// In he, this message translates to:
+  /// **'בדיקות רכב'**
+  String get finderGroupChecks;
+
+  /// Approximate distance (GRF-FR-03).
+  ///
+  /// In he, this message translates to:
+  /// **'כ-{km} ק\"מ, לפי מרכז היישוב'**
+  String finderDistance(String km);
+
+  /// Approximate distance below one kilometre.
+  ///
+  /// In he, this message translates to:
+  /// **'פחות מ-1 ק\"מ, לפי מרכז היישוב'**
+  String get finderDistanceUnderOne;
+
+  /// Source and date of the bundled data (GRF-FR-02).
+  ///
+  /// In he, this message translates to:
+  /// **'מקור: משרד התחבורה והבטיחות בדרכים, data.gov.il. הנתונים נכונים ל-{date}. מרכזי היישובים: © OpenStreetMap contributors.'**
+  String finderSource(String date);
+
+  /// Screen-reader label while the list or the location loads.
+  ///
+  /// In he, this message translates to:
+  /// **'טוען מוסכים'**
+  String get finderLoading;
+
+  /// The bundled file could not be read.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לקרוא את רשימת המוסכים.'**
+  String get finderLoadFailed;
+
+  /// Explanation before the system asks for permission (main PRD §12).
+  ///
+  /// In he, this message translates to:
+  /// **'כדי להציג את המוסכים הקרובים אליך, נדרש המיקום המשוער של המכשיר. הוא משמש לחישוב המרחק במכשיר בלבד, ולא נשמר ולא נשלח.'**
+  String get finderLocationWhy;
+
+  /// Continues to the system's permission question.
+  ///
+  /// In he, this message translates to:
+  /// **'שיתוף מיקום'**
+  String get finderLocationAllow;
+
+  /// Permission denied (GRF-FR-05).
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאת מיקום. המיקום נדרש רק כדי להציג את המוסכים הקרובים אליך. אפשר לבחור יישוב מהרשימה, או לאשר את המיקום בהגדרות.'**
+  String get finderLocationDenied;
+
+  /// Location services are off (GRF-FR-05).
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום כבוי במכשיר. הוא נדרש רק כדי להציג את המוסכים הקרובים אליך. אפשר לבחור יישוב מהרשימה, או להפעיל את המיקום בהגדרות.'**
+  String get finderLocationOff;
+
+  /// Opens the device settings.
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת ההגדרות'**
+  String get finderOpenSettings;
+
+  /// No location within 15 seconds (GRF-FR-05).
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לאתר את המיקום. אפשר לנסות שוב או לבחור יישוב.'**
+  String get finderLocationTimeout;
+
+  /// Nothing matches (GRF-FR-14).
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצאו תוצאות'**
+  String get finderEmptyTitle;
+
+  /// Reason: the filter.
+  ///
+  /// In he, this message translates to:
+  /// **'אין ביישוב {town} מוסך שמורשה לסוגי התיקון שנבחרו.'**
+  String finderEmptyFiltered(String town);
+
+  /// Reason: the town.
+  ///
+  /// In he, this message translates to:
+  /// **'אין ברשימה מוסך ביישוב {town}.'**
+  String finderEmptyGarages(String town);
+
+  /// Reason: the town.
+  ///
+  /// In he, this message translates to:
+  /// **'אין ברשימה מכון רישוי ביישוב {town}.'**
+  String finderEmptyTestCentres(String town);
+
+  /// Removes the repair filter (GRF-FR-14).
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי הסינון'**
+  String get finderClearFilter;
+
+  /// Details page.
+  ///
+  /// In he, this message translates to:
+  /// **'כתובת'**
+  String get finderAddress;
+
+  /// Details page.
+  ///
+  /// In he, this message translates to:
+  /// **'טלפון'**
+  String get finderPhone;
+
+  /// Shown instead of the call button (GRF-FR-10).
+  ///
+  /// In he, this message translates to:
+  /// **'אין מספר טלפון'**
+  String get finderNoPhone;
+
+  /// Details page.
+  ///
+  /// In he, this message translates to:
+  /// **'סוגי תיקון מורשים'**
+  String get finderServices;
+
+  /// Details page note (GRF-FR-09).
+  ///
+  /// In he, this message translates to:
+  /// **'שעות הפתיחה והדירוגים אינם במאגר. מומלץ להתקשר לפני הנסיעה.'**
+  String get finderCallFirst;
+
+  /// Opens the dialer (GRF-FR-10).
+  ///
+  /// In he, this message translates to:
+  /// **'חיוג'**
+  String get finderDial;
+
+  /// Opens the choice of a navigation app (GRF-FR-11).
+  ///
+  /// In he, this message translates to:
+  /// **'ניווט'**
+  String get finderNavigate;
+
+  /// Title of the choice between Waze and Google Maps.
+  ///
+  /// In he, this message translates to:
+  /// **'ניווט באמצעות'**
+  String get finderNavigateWith;
+
+  /// Searches the business in Google Maps (GRF-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'הצגה ב-Google Maps'**
+  String get finderOpenMaps;
+
+  /// No internet (GRF-FR-11, GRF-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'נדרש חיבור לאינטרנט כדי לפתוח ניווט או מפות.'**
+  String get finderOffline;
+
+  /// Another app could not be opened.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את האפליקציה. הכתובת והטלפון מופיעים במסך.'**
+  String get finderOpenFailed;
 }
 
 class _AppLocalizationsDelegate

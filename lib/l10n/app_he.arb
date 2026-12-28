@@ -2662,5 +2662,223 @@
   "accountAppearanceLabel": "מראה",
   "@accountAppearanceLabel": {
     "description": "Account settings: light, dark or system appearance."
+  },
+  "finderTitle": "מוסכים ומכוני רישוי",
+  "@finderTitle": {
+    "description": "Garage Finder: tile in Services and page title (GRF-FR-01)."
+  },
+  "finderKindGarages": "מוסכים",
+  "@finderKindGarages": {
+    "description": "Switch: authorised garages (GRF-FR-07)."
+  },
+  "finderKindTestCentres": "מכוני רישוי",
+  "@finderKindTestCentres": {
+    "description": "Switch: vehicle test centres (GRF-FR-07)."
+  },
+  "finderKindGarage": "מוסך מורשה",
+  "@finderKindGarage": {
+    "description": "Type of one business on its details page."
+  },
+  "finderKindTestCentre": "מכון רישוי",
+  "@finderKindTestCentre": {
+    "description": "Type of one business on its details page."
+  },
+  "finderNearMe": "קרוב אליי",
+  "@finderNearMe": {
+    "description": "Sorts by distance from the user (GRF-FR-03)."
+  },
+  "finderPlaceLabel": "אזור החיפוש: {place}. שינוי",
+  "@finderPlaceLabel": {
+    "description": "Screen-reader label of the area selector.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "finderChooseTown": "בחירת יישוב",
+  "@finderChooseTown": {
+    "description": "Opens the list of towns (GRF-FR-04)."
+  },
+  "finderOtherTown": "בחירת יישוב אחר",
+  "@finderOtherTown": {
+    "description": "Action when nothing was found (GRF-FR-14)."
+  },
+  "finderTownSearch": "חיפוש יישוב",
+  "@finderTownSearch": {
+    "description": "Search field above the list of towns. Town names are in Hebrew."
+  },
+  "finderTownNone": "לא נמצא יישוב בשם הזה.",
+  "@finderTownNone": {
+    "description": "Empty town search."
+  },
+  "finderFilterLabel": "סינון לפי סוג תיקון",
+  "@finderFilterLabel": {
+    "description": "Screen-reader label of the repair filter (GRF-FR-06)."
+  },
+  "finderGroupMechanics": "מכונאות",
+  "@finderGroupMechanics": {
+    "description": "Repair group."
+  },
+  "finderGroupElectrics": "חשמל רכב",
+  "@finderGroupElectrics": {
+    "description": "Repair group."
+  },
+  "finderGroupBody": "פחחות וצבע",
+  "@finderGroupBody": {
+    "description": "Repair group."
+  },
+  "finderGroupTyres": "צמיגים",
+  "@finderGroupTyres": {
+    "description": "Repair group."
+  },
+  "finderGroupSuspension": "מתלים ובלמים",
+  "@finderGroupSuspension": {
+    "description": "Repair group."
+  },
+  "finderGroupAirConditioning": "מיזוג אוויר",
+  "@finderGroupAirConditioning": {
+    "description": "Repair group."
+  },
+  "finderGroupHybrid": "היברידי וחשמלי",
+  "@finderGroupHybrid": {
+    "description": "Repair group."
+  },
+  "finderGroupChecks": "בדיקות רכב",
+  "@finderGroupChecks": {
+    "description": "Repair group."
+  },
+  "finderDistance": "כ-{km} ק\"מ, לפי מרכז היישוב",
+  "@finderDistance": {
+    "description": "Approximate distance (GRF-FR-03).",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "finderDistanceUnderOne": "פחות מ-1 ק\"מ, לפי מרכז היישוב",
+  "@finderDistanceUnderOne": {
+    "description": "Approximate distance below one kilometre."
+  },
+  "finderSource": "מקור: משרד התחבורה והבטיחות בדרכים, data.gov.il. הנתונים נכונים ל-{date}. מרכזי היישובים: © OpenStreetMap contributors.",
+  "@finderSource": {
+    "description": "Source and date of the bundled data (GRF-FR-02).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finderLoading": "טוען מוסכים",
+  "@finderLoading": {
+    "description": "Screen-reader label while the list or the location loads."
+  },
+  "finderLoadFailed": "לא הצלחנו לקרוא את רשימת המוסכים.",
+  "@finderLoadFailed": {
+    "description": "The bundled file could not be read."
+  },
+  "finderLocationWhy": "כדי להציג את המוסכים הקרובים אליך, נדרש המיקום המשוער של המכשיר. הוא משמש לחישוב המרחק במכשיר בלבד, ולא נשמר ולא נשלח.",
+  "@finderLocationWhy": {
+    "description": "Explanation before the system asks for permission (main PRD §12)."
+  },
+  "finderLocationAllow": "שיתוף מיקום",
+  "@finderLocationAllow": {
+    "description": "Continues to the system's permission question."
+  },
+  "finderLocationDenied": "אין הרשאת מיקום. המיקום נדרש רק כדי להציג את המוסכים הקרובים אליך. אפשר לבחור יישוב מהרשימה, או לאשר את המיקום בהגדרות.",
+  "@finderLocationDenied": {
+    "description": "Permission denied (GRF-FR-05)."
+  },
+  "finderLocationOff": "המיקום כבוי במכשיר. הוא נדרש רק כדי להציג את המוסכים הקרובים אליך. אפשר לבחור יישוב מהרשימה, או להפעיל את המיקום בהגדרות.",
+  "@finderLocationOff": {
+    "description": "Location services are off (GRF-FR-05)."
+  },
+  "finderOpenSettings": "פתיחת ההגדרות",
+  "@finderOpenSettings": {
+    "description": "Opens the device settings."
+  },
+  "finderLocationTimeout": "לא הצלחנו לאתר את המיקום. אפשר לנסות שוב או לבחור יישוב.",
+  "@finderLocationTimeout": {
+    "description": "No location within 15 seconds (GRF-FR-05)."
+  },
+  "finderEmptyTitle": "לא נמצאו תוצאות",
+  "@finderEmptyTitle": {
+    "description": "Nothing matches (GRF-FR-14)."
+  },
+  "finderEmptyFiltered": "אין ביישוב {town} מוסך שמורשה לסוגי התיקון שנבחרו.",
+  "@finderEmptyFiltered": {
+    "description": "Reason: the filter.",
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "finderEmptyGarages": "אין ברשימה מוסך ביישוב {town}.",
+  "@finderEmptyGarages": {
+    "description": "Reason: the town.",
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "finderEmptyTestCentres": "אין ברשימה מכון רישוי ביישוב {town}.",
+  "@finderEmptyTestCentres": {
+    "description": "Reason: the town.",
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "finderClearFilter": "ניקוי הסינון",
+  "@finderClearFilter": {
+    "description": "Removes the repair filter (GRF-FR-14)."
+  },
+  "finderAddress": "כתובת",
+  "@finderAddress": {
+    "description": "Details page."
+  },
+  "finderPhone": "טלפון",
+  "@finderPhone": {
+    "description": "Details page."
+  },
+  "finderNoPhone": "אין מספר טלפון",
+  "@finderNoPhone": {
+    "description": "Shown instead of the call button (GRF-FR-10)."
+  },
+  "finderServices": "סוגי תיקון מורשים",
+  "@finderServices": {
+    "description": "Details page."
+  },
+  "finderCallFirst": "שעות הפתיחה והדירוגים אינם במאגר. מומלץ להתקשר לפני הנסיעה.",
+  "@finderCallFirst": {
+    "description": "Details page note (GRF-FR-09)."
+  },
+  "finderDial": "חיוג",
+  "@finderDial": {
+    "description": "Opens the dialer (GRF-FR-10)."
+  },
+  "finderNavigate": "ניווט",
+  "@finderNavigate": {
+    "description": "Opens the choice of a navigation app (GRF-FR-11)."
+  },
+  "finderNavigateWith": "ניווט באמצעות",
+  "@finderNavigateWith": {
+    "description": "Title of the choice between Waze and Google Maps."
+  },
+  "finderOpenMaps": "הצגה ב-Google Maps",
+  "@finderOpenMaps": {
+    "description": "Searches the business in Google Maps (GRF-FR-12)."
+  },
+  "finderOffline": "נדרש חיבור לאינטרנט כדי לפתוח ניווט או מפות.",
+  "@finderOffline": {
+    "description": "No internet (GRF-FR-11, GRF-FR-12)."
+  },
+  "finderOpenFailed": "לא הצלחנו לפתוח את האפליקציה. הכתובת והטלפון מופיעים במסך.",
+  "@finderOpenFailed": {
+    "description": "Another app could not be opened."
   }
 }
