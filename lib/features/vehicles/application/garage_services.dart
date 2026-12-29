@@ -7,6 +7,7 @@ import '../../account/application/account_deletion.dart';
 import '../../account/domain/user_settings_repository.dart';
 import '../../assistant/domain/assistant.dart';
 import '../../expenses/domain/expense_repository.dart';
+import '../../find_my_car/application/find_my_car_services.dart';
 import '../../fuel/domain/charging_repository.dart';
 import '../../fuel/domain/fuel_repository.dart';
 import '../../garage_finder/application/garage_finder_controller.dart';
@@ -38,6 +39,7 @@ class GarageServices {
     this.assistant,
     this.notifications,
     this.userRecord,
+    this.findMyCar,
   }) : images = VehicleImageLoader(fileStore);
 
   final VehicleRepository repository;
@@ -88,6 +90,10 @@ class GarageServices {
   /// The user's own record, deleted with the account (FR-005). Without it
   /// account deletion is not offered.
   final UserRecordStore? userRecord;
+
+  /// Find My Car (FMC): the parking spot on Home. `null` when this build
+  /// has none (tests): Home is then unchanged.
+  final FindMyCarServices? findMyCar;
 
   /// `null` when file storage is not configured in this build: images are
   /// then not offered, and no upload is ever reported as successful.

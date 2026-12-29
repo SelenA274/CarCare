@@ -2289,4 +2289,279 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get finderOpenFailed =>
       'The app couldn\'t be opened. The address and phone are on the screen.';
+
+  @override
+  String get parkingParkedHere => 'Parked here';
+
+  @override
+  String get parkingLocating => 'Finding your location…';
+
+  @override
+  String get parkingSaving => 'Saving your parking…';
+
+  @override
+  String get parkingLoading => 'Loading your parking…';
+
+  @override
+  String get parkingSaved => 'Parking saved';
+
+  @override
+  String get parkingSavedLate =>
+      'Your last parking change was saved after all.';
+
+  @override
+  String parkingSaveFailed(String reason) {
+    return 'The parking wasn\'t saved. $reason';
+  }
+
+  @override
+  String parkingLoadFailed(String reason) {
+    return 'Your parking can\'t be shown. $reason';
+  }
+
+  @override
+  String get parkingCardTitle => 'Car parked';
+
+  @override
+  String get parkingCardOpen => 'Open parking details';
+
+  @override
+  String parkingTimeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String parkingEndsAt(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String parkingDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String parkingDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get parkingTimeEnded => 'Parking time has ended';
+
+  @override
+  String get parkingSheetTitle => 'Save where you parked';
+
+  @override
+  String get parkingLocationWhy =>
+      'To save where you parked, CarCare needs your device\'s location while you use the app. The spot is saved in your account. Showing the map sends the area shown to the map provider, and walking directions send the car\'s location to Google Maps.';
+
+  @override
+  String get parkingLocationAllow => 'Share location';
+
+  @override
+  String get parkingLocationDenied =>
+      'Location isn\'t allowed. You can allow it in the settings, or save a note only.';
+
+  @override
+  String get parkingLocationOff =>
+      'Location is turned off on this device. You can turn it on in the settings, or save a note only.';
+
+  @override
+  String get parkingLocationTimeout =>
+      'We couldn\'t find your location within 15 seconds. Try again, or save a note only.';
+
+  @override
+  String get parkingLocationFound => 'Your location was found.';
+
+  @override
+  String get parkingSaveLocation => 'Save this location';
+
+  @override
+  String get parkingOpenSettings => 'Open settings';
+
+  @override
+  String get parkingNoteOnlyTitle => 'Or save a note only';
+
+  @override
+  String get parkingNoteLabel => 'Note';
+
+  @override
+  String get parkingNoteHint => 'For example: level -2, pillar B14';
+
+  @override
+  String get parkingNoteRequired =>
+      'Write a note to save your parking without a location.';
+
+  @override
+  String get parkingNoteTooLong => 'The note can be up to 100 characters.';
+
+  @override
+  String get parkingSaveNoteOnly => 'Save note only';
+
+  @override
+  String get parkingDetailsTitle => 'Where I parked';
+
+  @override
+  String get parkingMapLabel => 'Map of the area around your car';
+
+  @override
+  String get parkingMapCredit => '© OpenStreetMap contributors';
+
+  @override
+  String get parkingMarkerCar => 'Your car';
+
+  @override
+  String get parkingMarkerYou => 'Your location';
+
+  @override
+  String get parkingLegendCar => 'Parked car';
+
+  @override
+  String get parkingApproximate =>
+      'The location is approximate. Consider adding a note.';
+
+  @override
+  String parkingDistance(String distance) {
+    return '$distance from you in a straight line';
+  }
+
+  @override
+  String parkingMeters(String meters) {
+    return '$meters m';
+  }
+
+  @override
+  String parkingKilometers(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get parkingYouExplain =>
+      'To show where you are and the distance to your car, share your location.';
+
+  @override
+  String get parkingYouDenied =>
+      'Location isn\'t allowed, so your location and the distance aren\'t shown. You can allow it in the settings.';
+
+  @override
+  String get parkingYouOff =>
+      'Location is turned off on this device, so your location and the distance aren\'t shown.';
+
+  @override
+  String get parkingYouTimeout =>
+      'We couldn\'t find your location, so the distance isn\'t shown.';
+
+  @override
+  String parkingSavedAt(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get parkingDetailsSection => 'Parking details';
+
+  @override
+  String get parkingEndTimeLabel => 'End time';
+
+  @override
+  String get parkingEndTimeNone => 'Not set';
+
+  @override
+  String get parkingSetEndTime => 'Set end time';
+
+  @override
+  String get parkingEndDate => 'Date';
+
+  @override
+  String get parkingEndHour => 'Time';
+
+  @override
+  String get parkingRemoveEndTime => 'Remove end time';
+
+  @override
+  String get parkingEndTimeInPast =>
+      'That time has passed. Choose a later time.';
+
+  @override
+  String get parkingReminderLabel => 'Reminder before the end';
+
+  @override
+  String get parkingReminderNone => 'None';
+
+  @override
+  String parkingReminderOption(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get parkingReminderPassedHint =>
+      'Reminders whose time has already passed aren\'t available.';
+
+  @override
+  String get parkingReminderPassed =>
+      'That reminder\'s time has passed. Choose a shorter one or none.';
+
+  @override
+  String get parkingSaveChanges => 'Save changes';
+
+  @override
+  String get parkingChangesSaved => 'Changes saved';
+
+  @override
+  String parkingChangesFailed(String reason) {
+    return 'The changes weren\'t saved. $reason';
+  }
+
+  @override
+  String get parkingReminderNotAllowed =>
+      'Notifications are off, so you won\'t get a reminder. The end time was saved.';
+
+  @override
+  String get parkingReminderUnavailable =>
+      'Reminders aren\'t available on this device. The end time was saved.';
+
+  @override
+  String get parkingNavigate => 'Walking directions';
+
+  @override
+  String get parkingNavigateOffline =>
+      'An internet connection is needed to open directions.';
+
+  @override
+  String get parkingNavigateFailed => 'Google Maps couldn\'t be opened.';
+
+  @override
+  String get parkingFound => 'Found it';
+
+  @override
+  String parkingFoundFailed(String reason) {
+    return 'The parking wasn\'t removed. $reason';
+  }
+
+  @override
+  String get parkingParkedElsewhere => 'Parked somewhere new';
+
+  @override
+  String get parkingReplaceTitle => 'Replace the saved parking?';
+
+  @override
+  String get parkingReplaceBody =>
+      'The current parking and its reminder will be replaced by where you are now.';
+
+  @override
+  String get parkingReplaceConfirm => 'Replace';
+
+  @override
+  String get parkingGone => 'This parking is no longer saved.';
+
+  @override
+  String get parkingNotificationTitle => 'Parking time is almost up';
+
+  @override
+  String parkingNotificationBody(int minutes) {
+    return 'Your parking ends in $minutes minutes.';
+  }
+
+  @override
+  String get parkingMapUnavailable =>
+      'The map couldn\'t load. The car\'s position and walking directions are still available.';
 }

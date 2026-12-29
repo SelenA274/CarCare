@@ -25,6 +25,8 @@ typedef NotificationChannelTexts = ({String name, String description});
 /// Reminder notifications use ids from 0 to 2^31-1
 /// (`ReminderSchedule.notificationId`); test notifications of the debug
 /// switch (D9) use negative ids, so syncing reminders never touches them.
+/// The Find My Car parking reminder uses the reserved negative id
+/// `ParkingNotification.id`, outside the debug ids.
 abstract interface class ReminderNotifier {
   /// Prepares the plugin and the device time zone. Called once at start;
   /// never throws (notifications are then unavailable, the in-app list

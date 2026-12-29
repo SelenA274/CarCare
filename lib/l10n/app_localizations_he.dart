@@ -2264,4 +2264,274 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get finderOpenFailed =>
       'לא הצלחנו לפתוח את האפליקציה. הכתובת והטלפון מופיעים במסך.';
+
+  @override
+  String get parkingParkedHere => 'חניתי כאן';
+
+  @override
+  String get parkingLocating => 'מאתרים את המיקום…';
+
+  @override
+  String get parkingSaving => 'שומרים את החניה…';
+
+  @override
+  String get parkingLoading => 'טוענים את החניה…';
+
+  @override
+  String get parkingSaved => 'החניה נשמרה';
+
+  @override
+  String get parkingSavedLate => 'השינוי האחרון בחניה נשמר בכל זאת.';
+
+  @override
+  String parkingSaveFailed(String reason) {
+    return 'החניה לא נשמרה. $reason';
+  }
+
+  @override
+  String parkingLoadFailed(String reason) {
+    return 'לא הצלחנו להציג את החניה. $reason';
+  }
+
+  @override
+  String get parkingCardTitle => 'הרכב חונה';
+
+  @override
+  String get parkingCardOpen => 'פתיחת פרטי החניה';
+
+  @override
+  String parkingTimeLeft(String time) {
+    return 'נותרו $time';
+  }
+
+  @override
+  String parkingEndsAt(String time) {
+    return 'עד $time';
+  }
+
+  @override
+  String parkingDurationHoursMinutes(int hours, int minutes) {
+    return '$hours שע׳ $minutes דק׳';
+  }
+
+  @override
+  String parkingDurationMinutes(int minutes) {
+    return '$minutes דק׳';
+  }
+
+  @override
+  String get parkingTimeEnded => 'זמן החניה הסתיים';
+
+  @override
+  String get parkingSheetTitle => 'שמירת מקום החניה';
+
+  @override
+  String get parkingLocationWhy =>
+      'כדי לשמור איפה החנית, נדרש מיקום המכשיר בזמן השימוש באפליקציה. המקום נשמר בחשבון שלך. הצגת המפה שולחת לספק המפות את האזור המוצג, וניווט ברגל מעביר ל-Google Maps את מיקום הרכב.';
+
+  @override
+  String get parkingLocationAllow => 'שיתוף מיקום';
+
+  @override
+  String get parkingLocationDenied =>
+      'אין הרשאת מיקום. אפשר לאשר אותה בהגדרות, או לשמור הערה בלבד.';
+
+  @override
+  String get parkingLocationOff =>
+      'המיקום כבוי במכשיר. אפשר להפעיל אותו בהגדרות, או לשמור הערה בלבד.';
+
+  @override
+  String get parkingLocationTimeout =>
+      'לא הצלחנו לאתר את המיקום תוך 15 שניות. אפשר לנסות שוב, או לשמור הערה בלבד.';
+
+  @override
+  String get parkingLocationFound => 'המיקום אותר.';
+
+  @override
+  String get parkingSaveLocation => 'שמירת המיקום';
+
+  @override
+  String get parkingOpenSettings => 'פתיחת ההגדרות';
+
+  @override
+  String get parkingNoteOnlyTitle => 'או לשמור הערה בלבד';
+
+  @override
+  String get parkingNoteLabel => 'הערה';
+
+  @override
+  String get parkingNoteHint => 'למשל: קומה מינוס 2, עמוד B14';
+
+  @override
+  String get parkingNoteRequired => 'כדי לשמור חניה בלי מיקום, יש לכתוב הערה.';
+
+  @override
+  String get parkingNoteTooLong => 'ההערה יכולה להכיל עד 100 תווים.';
+
+  @override
+  String get parkingSaveNoteOnly => 'שמירת הערה בלבד';
+
+  @override
+  String get parkingDetailsTitle => 'איפה החניתי';
+
+  @override
+  String get parkingMapLabel => 'מפת האזור של הרכב';
+
+  @override
+  String get parkingMapCredit => '© OpenStreetMap contributors';
+
+  @override
+  String get parkingMarkerCar => 'הרכב שלך';
+
+  @override
+  String get parkingMarkerYou => 'המיקום שלך';
+
+  @override
+  String get parkingLegendCar => 'הרכב החונה';
+
+  @override
+  String get parkingApproximate => 'המיקום משוער, כדאי להוסיף הערה';
+
+  @override
+  String parkingDistance(String distance) {
+    return '$distance ממך בקו אווירי';
+  }
+
+  @override
+  String parkingMeters(String meters) {
+    return '$meters מ׳';
+  }
+
+  @override
+  String parkingKilometers(String km) {
+    return '$km ק״מ';
+  }
+
+  @override
+  String get parkingYouExplain =>
+      'כדי להציג את המיקום שלך ואת המרחק לרכב, יש לשתף את המיקום.';
+
+  @override
+  String get parkingYouDenied =>
+      'אין הרשאת מיקום, ולכן המיקום שלך והמרחק לא מוצגים. אפשר לאשר אותה בהגדרות.';
+
+  @override
+  String get parkingYouOff =>
+      'המיקום כבוי במכשיר, ולכן המיקום שלך והמרחק לא מוצגים.';
+
+  @override
+  String get parkingYouTimeout =>
+      'לא הצלחנו לאתר את המיקום שלך, ולכן המרחק לא מוצג.';
+
+  @override
+  String parkingSavedAt(String time) {
+    return 'נשמרה $time';
+  }
+
+  @override
+  String get parkingDetailsSection => 'פרטי החניה';
+
+  @override
+  String get parkingEndTimeLabel => 'שעת סיום';
+
+  @override
+  String get parkingEndTimeNone => 'לא נקבעה';
+
+  @override
+  String get parkingSetEndTime => 'קביעת שעת סיום';
+
+  @override
+  String get parkingEndDate => 'תאריך';
+
+  @override
+  String get parkingEndHour => 'שעה';
+
+  @override
+  String get parkingRemoveEndTime => 'הסרת שעת הסיום';
+
+  @override
+  String get parkingEndTimeInPast =>
+      'שעת הסיום עברה. יש לבחור שעה מאוחרת יותר.';
+
+  @override
+  String get parkingReminderLabel => 'תזכורת לפני הסיום';
+
+  @override
+  String get parkingReminderNone => 'ללא';
+
+  @override
+  String parkingReminderOption(int minutes) {
+    return '$minutes דק׳ לפני';
+  }
+
+  @override
+  String get parkingReminderPassedHint => 'תזכורת שמועדה כבר עבר אינה זמינה.';
+
+  @override
+  String get parkingReminderPassed =>
+      'מועד התזכורת כבר עבר. אפשר לבחור תזכורת קצרה יותר או ללא.';
+
+  @override
+  String get parkingSaveChanges => 'שמירת השינויים';
+
+  @override
+  String get parkingChangesSaved => 'השינויים נשמרו';
+
+  @override
+  String parkingChangesFailed(String reason) {
+    return 'השינויים לא נשמרו. $reason';
+  }
+
+  @override
+  String get parkingReminderNotAllowed =>
+      'ההתראות כבויות, ולכן לא תתקבל תזכורת. שעת הסיום נשמרה.';
+
+  @override
+  String get parkingReminderUnavailable =>
+      'אין תזכורות במכשיר הזה. שעת הסיום נשמרה.';
+
+  @override
+  String get parkingNavigate => 'ניווט ברגל';
+
+  @override
+  String get parkingNavigateOffline => 'נדרש חיבור לאינטרנט כדי לפתוח ניווט.';
+
+  @override
+  String get parkingNavigateFailed => 'לא הצלחנו לפתוח את Google Maps.';
+
+  @override
+  String get parkingFound => 'מצאתי';
+
+  @override
+  String parkingFoundFailed(String reason) {
+    return 'החניה לא הוסרה. $reason';
+  }
+
+  @override
+  String get parkingParkedElsewhere => 'חניתי במקום חדש';
+
+  @override
+  String get parkingReplaceTitle => 'להחליף את החניה השמורה?';
+
+  @override
+  String get parkingReplaceBody =>
+      'החניה הנוכחית והתזכורת שלה יוחלפו במיקום הנוכחי שלך.';
+
+  @override
+  String get parkingReplaceConfirm => 'החלפה';
+
+  @override
+  String get parkingGone => 'החניה הזו כבר לא שמורה.';
+
+  @override
+  String get parkingNotificationTitle => 'זמן החניה עומד להסתיים';
+
+  @override
+  String parkingNotificationBody(int minutes) {
+    return 'החניה מסתיימת בעוד $minutes דקות.';
+  }
+
+  @override
+  String get parkingMapUnavailable =>
+      'לא ניתן לטעון את המפה. מיקום הרכב וניווט ההליכה עדיין זמינים.';
 }

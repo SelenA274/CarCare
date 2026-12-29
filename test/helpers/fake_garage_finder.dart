@@ -89,6 +89,23 @@ class FakeDeviceLocation implements DeviceLocation {
     throw const LocationUnavailableException();
   }
 
+  /// Accuracy of [currentPrecise] in metres (Find My Car).
+  double? accuracyMeters = 10;
+  int preciseReads = 0;
+
+  @override
+  Future<LocationFix> currentPrecise({
+    Duration timeout = locationReadTimeout,
+  }) async {
+    preciseReads++;
+    final here = this.here;
+    if (here != null) {
+      return LocationFix(point: here, accuracyMeters: accuracyMeters);
+    }
+    await Future<void>.delayed(timeout);
+    throw const LocationUnavailableException();
+  }
+
   @override
   Future<void> openSettings(LocationAccess access) async =>
       openedSettings.add(access);

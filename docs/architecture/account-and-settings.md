@@ -34,16 +34,22 @@ Opened from My account in the bottom bar ([navigation.md](navigation.md)).
 
 Order:
 
-1. Confirm the password. A wrong password deletes nothing.
+1. Confirm the password. A wrong password deletes nothing. Then Find My
+   Car stops for this session: no parking save, edit, removal or reminder
+   starts, and one already running finishes first.
 2. Delete `users/{uid}` (the AI consent and the home tariff).
 3. Delete every vehicle, active or archived, with its records (also charges),
    reminders and files (Firestore and Supabase).
-4. Cancel the scheduled notifications.
+4. Delete the parking spot `users/{uid}/parking/current` (whichever spot
+   is current), cancel its reminder and clear this device's reminder
+   marker of the account ([FMC](../features/FMC-find-my-car.md)). It is
+   not under a vehicle, so step 3 never removes it. Then cancel the
+   scheduled notifications.
 5. Delete the Firebase account.
 
 Success is shown only after the last step. After a failure the account still
 exists, part of the data may already be deleted, and repeating the deletion
-finishes it.
+finishes it. After a failure Find My Car works again for the session.
 
 Step 2 needs the `delete` rule for `users/{uid}`, added to `firestore.rules` on
 16/12/2026. Whether that version is deployed is not recorded.
@@ -54,6 +60,7 @@ Step 2 needs the `delete` rule for `users/{uid}`, added to `firestore.rules` on
 |---|---|
 | `test/features/auth/` | Validation, error messages, sign-in, reset and sign-out screens |
 | `test/features/account/account_settings_test.dart` | Settings screen and account deletion |
+| `test/features/find_my_car/parking_account_deletion_test.dart` | The parking spot, reminder and marker in account deletion: order, nothing recreated meanwhile, failures, vehicles never removing the spot |
 | `test/app/auth_gate_test.dart` | Signed-in and signed-out navigation |
 | `test/app/language_test.dart` | Language switching |
 | `integration_test/auth_flow_test.dart` | Registration, sign-in and reset on the emulators |

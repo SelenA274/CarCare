@@ -108,6 +108,7 @@ users/{uid}/vehicles/{vehicleId}               vehicle
   …/expenses/{expenseId}                       expenses
   …/reminders/{insurance | license | nextService_{recordId}}
   …/invoices/{invoiceId}                       scanned invoices
+users/{uid}/parking/current                    parking spot (FMC), one per account
 ```
 
 Conventions:
@@ -117,6 +118,8 @@ Conventions:
 - Money is a whole number of agorot (₪1 = 100). The home tariff is a whole
   number of 1/10,000 ₪ per kWh.
 - Times of creation and update come from the server.
+- The parking spot's end time is an instant (a timestamp), so the rules can
+  compare it with the server's time.
 - Consumption, energy cost, totals and "overdue" are calculated when read, never stored.
 - The vehicle type (`fuelType`) decides whether refuelling and charging are
   offered and which figure is shown ([GAR §3.3](../features/GAR-my-garage.md#33-what-the-vehicle-type-decides)).
@@ -126,7 +129,8 @@ maintenance in [MNT §4](../features/MNT-maintenance-log.md#4-data-and-security-
 refuels and charges in [FUEL §4](../features/FUEL-fuel-and-charging.md#4-data-and-security-rules),
 expenses in [EXP §4](../features/EXP-expenses.md#4-data-and-security-rules),
 reminders in [REM §4](../features/REM-service-reminders.md#4-data-and-security-rules),
-invoices in [INV §4](../features/INV-invoice-scanning.md#4-data-and-security-rules).
+invoices in [INV §4](../features/INV-invoice-scanning.md#4-data-and-security-rules),
+parking spot in [FMC §4](../features/FMC-find-my-car.md#4-data-and-security-rules).
 
 ## 5. Security rules
 

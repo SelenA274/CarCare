@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/data/data_failure.dart';
 import '../../auth/domain/auth_failure.dart';
 import '../../auth/domain/auth_repository.dart';
+import '../../find_my_car/application/parking_account_cleanup.dart';
 import '../../reminders/application/reminder_notifier.dart';
 import '../../vehicles/domain/vehicle_repository.dart';
 
@@ -32,23 +33,30 @@ enum AccountDeletionFailure {
 /// Deletes all data of an account, then the account (PRD FR-005).
 ///
 /// Order: the password is confirmed first (a wrong password deletes
-/// nothing); then the user record, every vehicle with its records,
-/// reminders and files (Firestore and Supabase, through
-/// [VehicleRepository.deleteVehicle]), the device's notifications, and the
-/// account last. Success is reported only when every step completed; a
-/// failure leaves the account in place, and every step can be repeated.
+/// nothing); then Find My Car's session stops ([parking]), the user
+/// record, every vehicle with its records, reminders and files (Firestore
+/// and Supabase, through [VehicleRepository.deleteVehicle]), the parking
+/// spot with its reminder and this device's marker (FMC-FR-15; not under a
+/// vehicle, so deleting vehicles never removes it), the device's
+/// notifications, and the account last. Success is reported only when
+/// every step completed; a failure leaves the account in place, Find My
+/// Car's session works again, and every step can be repeated.
 class AccountDeletionController extends ChangeNotifier {
   AccountDeletionController({
     required this.auth,
     required this.vehicles,
     required this.userRecord,
     this.notifications,
+    this.parking,
   });
 
   final AuthRepository auth;
   final VehicleRepository vehicles;
   final UserRecordStore userRecord;
   final ReminderNotifier? notifications;
+
+  /// Find My Car's data; `null` when this build has none.
+  final ParkingAccountCleanup? parking;
 
   bool _isDeleting = false;
   AccountDeletionFailure? _failure;
@@ -67,8 +75,14 @@ class AccountDeletionController extends ChangeNotifier {
     _isDeleting = true;
     _failure = null;
     _notify();
+    var suspended = false;
+    var deleted = false;
     try {
       await auth.reauthenticate(password: password);
+      // Nothing of this session writes the spot or schedules its reminder
+      // from now on (FMC-FR-15).
+      suspended = true;
+      await parking?.suspend();
       await userRecord.delete(ownerId);
       // Read from the server: a list from the local cache could be empty
       // or outdated, and the account must never be deleted while its
@@ -77,8 +91,12 @@ class AccountDeletionController extends ChangeNotifier {
       for (final vehicle in all) {
         await vehicles.deleteVehicle(ownerId: ownerId, vehicleId: vehicle.id);
       }
+      // Just before the account: the shortest time in which another device
+      // could save a new spot that would be left behind.
+      await parking?.deleteAll(ownerId);
       await notifications?.cancelAll();
       await auth.deleteAccount();
+      deleted = true;
       return true;
     } on AuthException catch (e) {
       _failure = switch (e.failure) {
@@ -96,6 +114,7 @@ class AccountDeletionController extends ChangeNotifier {
       _failure = AccountDeletionFailure.failed;
       return false;
     } finally {
+      if (suspended && !deleted) parking?.resume();
       _isDeleting = false;
       _notify();
     }
