@@ -55,6 +55,9 @@ dependencies:
   # Garage Finder (GRF): location for "near me"; dialer, Waze and Google Maps.
   geolocator: ^14.0.1
   url_launcher: ^6.3.3
+  # Find My Car (FMC): the map of the parking spot (OpenStreetMap tiles).
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

@@ -13,7 +13,7 @@ follows the reading direction and **Add** is always in the centre.
 
 | Place | Name | Content |
 |---|---|---|
-| 1 | Home | Refuel and/or charge button (by vehicle type), overdue reminders and the nearest upcoming one, this month's expenses, latest consumption |
+| 1 | Home | Refuel and/or charge button (by vehicle type), Find My Car ("Parked here" button, or the "Car parked" card that opens the parking screen), overdue reminders and the nearest upcoming one, this month's expenses, latest consumption |
 | 2 | My car | Vehicle photo (optional) and one card each: vehicle details, maintenance, reminders, fuel and charging, expenses |
 | 3 | Add | A list, not a page: maintenance, expense, scan an invoice. It names the vehicle that gets the record |
 | 4 | Services | AI assistant, Garage Finder |
@@ -39,8 +39,13 @@ choose a vehicle, add one, or open My Garage (active and archived vehicles).
 3. Services gets category headings only when it has more than six tiles.
 4. An entry is added together with its feature, never before it.
 
-Planned, without an entry today: Fuel Station Finder (Services), Find My Car (Home only, next to the refuel or charge button, because
-it is used right after parking), and reminders created by the user (Add).
+Find My Car has its entry on Home only, below the refuel or charge button,
+because it is used right after parking
+([FMC](../features/FMC-find-my-car.md)). Its parking reminder notification
+also opens the parking screen, from any page.
+
+Planned, without an entry today: Fuel Station Finder (Services) and
+reminders created by the user (Add).
 
 ## 4. Acceptance criteria
 

@@ -22,6 +22,9 @@ import 'features/assistant/data/ai_car_assistant.dart';
 import 'features/assistant/data/simulated_assistant.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/expenses/data/firestore_expense_repository.dart';
+import 'features/find_my_car/application/find_my_car_services.dart';
+import 'features/find_my_car/data/firestore_parking_repository.dart';
+import 'features/find_my_car/data/local_parking_reminder_markers.dart';
 import 'features/fuel/data/firestore_charging_repository.dart';
 import 'features/fuel/data/firestore_fuel_repository.dart';
 import 'features/garage_finder/application/garage_finder_controller.dart';
@@ -152,6 +155,12 @@ Future<void> main() async {
       assistant: ai == null ? null : AiCarAssistant(ai),
       notifications: notifications,
       userRecord: FirestoreUserRecordStore(),
+      // Find My Car: the same Firebase project and Firestore settings as
+      // every other repository; the location and links of Garage Finder.
+      findMyCar: FindMyCarServices(
+        repository: FirestoreParkingRepository(),
+        markers: const LocalParkingReminderMarkers(),
+      ),
       invoiceScanning: ai == null
           ? null
           : InvoiceScanServices(

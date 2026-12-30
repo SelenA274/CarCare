@@ -5,6 +5,12 @@ import 'package:flutter/material.dart';
 import '../../features/account/presentation/account_settings_screen.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/find_my_car/application/parking_account_cleanup.dart';
+import '../../features/find_my_car/application/parking_controller.dart';
+import '../../features/find_my_car/application/parking_notifications.dart';
+import '../../features/find_my_car/domain/parking_notification.dart';
+import '../../features/find_my_car/presentation/parking_details_screen.dart';
+import '../../features/find_my_car/presentation/parking_texts.dart';
 import '../../features/reminders/application/reminder_notification_sync.dart';
 import '../../features/reminders/application/vehicle_reminder_backfill.dart';
 import '../../features/reminders/domain/reminder_schedule.dart';
@@ -29,6 +35,11 @@ import '../motion.dart';
 /// vehicle. While the user is signed in, it also keeps the device's
 /// reminder notifications in step with the reminders (REM-FR-03/04) and
 /// opens the reminder of a tapped notification (REM-FR-05).
+///
+/// With Find My Car in this build, it owns the account's parking spot: one
+/// [ParkingController] per signed-in account (the shell is rebuilt for
+/// another account), shown on Home, and FMC-SCR-01 opened from Home or
+/// from the parking reminder notification.
 class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
@@ -70,6 +81,22 @@ class _MainShellState extends State<MainShell> {
           notifier: widget.services.notifications!,
           ownerId: widget.ownerId,
         );
+
+  /// The parking reminder on this device; `null` without notifications
+  /// or without Find My Car.
+  ParkingNotifications? _parkingNotifications;
+
+  /// The account's parking spot; `null` when this build has no Find My
+  /// Car (Home is then unchanged).
+  ParkingController? _parking;
+
+  /// Find My Car's part of account deletion, stopping this session's
+  /// controller and reminder first (FMC-FR-15).
+  ParkingAccountCleanup? _parkingCleanup;
+
+  /// FMC-SCR-01 is open: Home and a notification never open a second one.
+  bool _parkingOpen = false;
+
   StreamSubscription<String>? _taps;
   AppLifecycleListener? _lifecycle;
 
@@ -81,6 +108,29 @@ class _MainShellState extends State<MainShell> {
     super.initState();
     _garage.addListener(_onGarageChanged);
     final notifier = widget.services.notifications;
+    final findMyCar = widget.services.findMyCar;
+    if (findMyCar != null) {
+      _parkingNotifications = notifier == null
+          ? null
+          : ParkingNotifications(
+              notifier: notifier,
+              markers: findMyCar.markers,
+            );
+      // Its first server data also restores this device's reminder after
+      // signing in again (FMC-FR-14, D8).
+      _parking = ParkingController(
+        ownerId: widget.ownerId,
+        repository: findMyCar.repository,
+        location: widget.services.garageFinder.location,
+        notifications: _parkingNotifications,
+      )..start();
+      _parkingCleanup = ParkingAccountCleanup(
+        repository: findMyCar.repository,
+        markers: findMyCar.markers,
+        controller: _parking,
+        notifications: _parkingNotifications,
+      );
+    }
     if (notifier != null) {
       _taps = notifier.taps.listen(_openNotification);
       unawaited(
@@ -102,6 +152,9 @@ class _MainShellState extends State<MainShell> {
     _notificationSync?.updateTexts(
       LocalizedReminderNotificationTexts(AppLocalizations.of(context)),
     );
+    _parkingNotifications?.updateTexts(
+      LocalizedParkingNotificationTexts(AppLocalizations.of(context)),
+    );
   }
 
   void _onGarageChanged() {
@@ -119,6 +172,12 @@ class _MainShellState extends State<MainShell> {
   /// notification of another account, or of a vehicle that is no longer
   /// active (D11), opens nothing.
   void _openNotification(String payload) {
+    final parkingOwner = ParkingNotification.ownerOf(payload);
+    if (parkingOwner != null) {
+      // Another account's parking reminder opens nothing (FMC-FR-14).
+      if (parkingOwner == widget.ownerId) _openParking(justSaved: false);
+      return;
+    }
     final target = ReminderPayload.decode(payload);
     if (target == null || target.ownerId != widget.ownerId) return;
     if (!_garage.hasLoaded) {
@@ -145,9 +204,33 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  /// Opens FMC-SCR-01, from Home or from the parking reminder; once at a
+  /// time.
+  void _openParking({required bool justSaved}) {
+    final parking = _parking;
+    if (parking == null || _parkingOpen || !mounted) return;
+    _parkingOpen = true;
+    unawaited(
+      Navigator.of(context)
+          .push(
+            ParkingDetailsScreen.route(
+              parking: parking,
+              location: widget.services.garageFinder.location,
+              links: widget.services.garageFinder.links,
+              justSaved: justSaved,
+            ),
+          )
+          .whenComplete(() => _parkingOpen = false),
+    );
+  }
+
   @override
   void dispose() {
     _garage.removeListener(_onGarageChanged);
+    // Nothing queued schedules a reminder after sign-out; the device's
+    // marker stays for the same account (FMC-FR-14).
+    _parkingNotifications?.close();
+    _parking?.dispose();
     _taps?.cancel();
     _lifecycle?.dispose();
     _notificationSync?.dispose();
@@ -199,6 +282,8 @@ class _MainShellState extends State<MainShell> {
               services: widget.services,
               onAddVehicle: _addVehicle,
               onOpenGarage: _openGarage,
+              parking: _parking,
+              onOpenParking: _parking == null ? null : _openParking,
             ),
             MyCarScreen(
               garage: _garage,
@@ -214,6 +299,7 @@ class _MainShellState extends State<MainShell> {
                 repository: widget.authRepository,
                 services: widget.services,
                 ownerId: widget.ownerId,
+                parkingCleanup: _parkingCleanup,
               )
             else
               const SizedBox.shrink(),

@@ -2538,9 +2538,434 @@ void main() {
     });
   });
 
+  _findMyCarRules(alice: alice, bob: bob);
+
   test('anything outside the defined paths is denied', () async {
     expect((await _write('users/alice', {'x': 1}, auth: alice)).status, 403);
     expect((await _get('users/alice', auth: bob)).status, 403);
     expect((await _write('public/x', {'x': 1}, auth: alice)).status, 403);
+  });
+}
+
+// ------------------------------------------------------------ Find My Car
+
+/// Find My Car (FMC PRD §9.1): users/{uid}/parking/current, as
+/// FirestoreParkingRepository writes it. Traceability: FMC-FR-02/04/05/06/
+/// 08/12/13/14/15, FMC-AC-06/08/10/14, decision D3.
+void _findMyCarRules({required String alice, required String bob}) {
+  group('Find My Car (FMC §9.1)', () {
+    const spot = 'users/alice/parking/current';
+
+    DateTime inMinutes(int minutes) =>
+        DateTime.now().add(Duration(minutes: minutes));
+
+    Map<String, Object?> parking({
+      String ownerId = 'alice',
+      Object? latitude = 32.0853,
+      Object? longitude = 34.7818,
+      Object? accuracy = 12.5,
+      Object? note,
+      Object? endTime,
+      Object? reminder,
+    }) => {
+      'ownerId': ownerId,
+      'latitude': latitude,
+      'longitude': longitude,
+      'accuracyMeters': accuracy,
+      'note': note,
+      'endTime': endTime,
+      'reminderMinutes': reminder,
+    };
+
+    Map<String, Object?> noteOnly(Object? note, {Object? endTime}) => parking(
+      latitude: null,
+      longitude: null,
+      accuracy: null,
+      note: note,
+      endTime: endTime,
+    );
+
+    /// A new or replacing spot (`tx.set`, savedAt = server time).
+    Future<_Response> save(
+      Map<String, Object?> data, {
+      String? auth,
+      String path = spot,
+    }) =>
+        _write(path, data, auth: auth ?? alice, serverTime: const ['savedAt']);
+
+    /// An edit (`tx.update` of the given fields only).
+    Future<_Response> edit(Map<String, Object?> changes, {String? auth}) =>
+        _write(spot, changes, auth: auth ?? alice, merge: true);
+
+    /// A stored spot written past the rules (test setup), e.g. one whose
+    /// end time has passed.
+    Future<void> seed(Map<String, Object?> data) async {
+      final r = await _write(spot, {
+        ...data,
+        'savedAt': DateTime.now().subtract(const Duration(hours: 3)),
+      }, auth: _admin);
+      expect(r.ok, isTrue, reason: r.body);
+    }
+
+    Future<Map<String, dynamic>> fields() async {
+      final r = await _get(spot, auth: alice);
+      expect(r.ok, isTrue, reason: r.body);
+      return (jsonDecode(r.body) as Map<String, dynamic>)['fields']
+          as Map<String, dynamic>;
+    }
+
+    group('owner only (FMC-FR-14)', () {
+      test('the owner saves and reads the spot', () async {
+        final r = await save(parking(note: 'B14'));
+        expect(r.ok, isTrue, reason: r.body);
+        expect((await _get(spot, auth: alice)).ok, isTrue);
+      });
+
+      test('reading a missing spot is allowed for the owner', () async {
+        expect((await _get(spot, auth: alice)).status, 404);
+      });
+
+      test('another user cannot read, save, change or delete it', () async {
+        expect((await save(parking())).ok, isTrue);
+        expect((await _get(spot, auth: bob)).status, 403);
+        expect((await _get('users/alice/parking', auth: bob)).status, 403);
+        expect((await save(parking(), auth: bob)).status, 403);
+        expect((await edit({'note': 'x'}, auth: bob)).status, 403);
+        expect((await _delete(spot, auth: bob)).status, 403);
+        expect((await _get(spot, auth: alice)).ok, isTrue, reason: 'kept');
+      });
+
+      test('a signed-out visitor cannot read or write', () async {
+        expect((await save(parking())).ok, isTrue);
+        expect((await _get(spot)).status, 403);
+        final r = await _request(
+          'POST',
+          '$_db:commit',
+          body: {
+            'writes': [
+              _setOp(spot, parking(), serverTime: const ['savedAt']),
+            ],
+          },
+        );
+        expect(r.status, 403);
+      });
+
+      test('nobody saves a spot for someone else', () async {
+        expect(
+          (await save(parking(ownerId: 'bob'), auth: bob)).status,
+          403,
+          reason: 'own token, another user\'s path',
+        );
+        expect(
+          (await save(
+            parking(ownerId: 'alice'),
+            auth: bob,
+            path: 'users/bob/parking/current',
+          )).status,
+          403,
+          reason: 'own path, claiming another owner',
+        );
+        expect(
+          (await save(
+            parking(ownerId: 'bob'),
+            auth: bob,
+            path: 'users/bob/parking/current',
+          )).ok,
+          isTrue,
+        );
+      });
+    });
+
+    group('one spot per account', () {
+      test('no other document id', () async {
+        for (final id in ['other', 'current2', 'v1']) {
+          expect(
+            (await save(parking(), path: 'users/alice/parking/$id')).status,
+            403,
+            reason: id,
+          );
+          expect(
+            (await _get('users/alice/parking/$id', auth: alice)).status,
+            403,
+          );
+        }
+      });
+
+      test('a new spot replaces the current one (FMC-FR-13)', () async {
+        expect((await save(parking(note: 'first'))).ok, isTrue);
+        final r = await save(noteOnly('second', endTime: inMinutes(60)));
+        expect(r.ok, isTrue, reason: r.body);
+        final f = await fields();
+        expect(f['note'], {'stringValue': 'second'});
+        expect(f['latitude'], {'nullValue': null});
+      });
+
+      test('a rejected replacement keeps the current spot', () async {
+        expect((await save(parking(note: 'kept'))).ok, isTrue);
+        expect((await save(noteOnly(''))).status, 403);
+        expect((await fields())['note'], {'stringValue': 'kept'});
+      });
+
+      test('independent of vehicles: no vehicle is needed', () async {
+        expect((await _get('users/alice/vehicles', auth: alice)).ok, isTrue);
+        expect((await save(parking())).ok, isTrue);
+      });
+    });
+
+    group('structure and values', () {
+      test('the time saved is the server\'s', () async {
+        expect(
+          (await _write(spot, {
+            ...parking(),
+            'savedAt': DateTime.now(),
+          }, auth: alice)).status,
+          403,
+        );
+      });
+
+      test('missing or unknown fields are rejected', () async {
+        expect((await save(parking()..remove('note'))).status, 403);
+        expect((await save(parking()..remove('ownerId'))).status, 403);
+        expect((await save({...parking(), 'vehicleId': 'v1'})).status, 403);
+      });
+
+      test('invalid values are rejected', () async {
+        final invalid = <String, Map<String, Object?>>{
+          'latitude only': parking(longitude: null, accuracy: null),
+          'longitude only': parking(latitude: null, accuracy: null),
+          'latitude 90.5': parking(latitude: 90.5),
+          'latitude -90.5': parking(latitude: -90.5),
+          'longitude 180.5': parking(longitude: 180.5),
+          'longitude -181': parking(longitude: -181),
+          'latitude as text': parking(latitude: '32'),
+          'accuracy 0': parking(accuracy: 0),
+          'accuracy negative': parking(accuracy: -1.5),
+          'accuracy above 100 km': parking(accuracy: 100000.5),
+          'accuracy as text': parking(accuracy: '10'),
+          'accuracy without location': parking(
+            latitude: null,
+            longitude: null,
+            note: 'B14',
+          ),
+          'note as number': parking(note: 7),
+          'end time as text': parking(endTime: '18:00'),
+          'reminder without end time': parking(reminder: 15),
+          'reminder 20': parking(endTime: inMinutes(120), reminder: 20),
+          'reminder 0': parking(endTime: inMinutes(120), reminder: 0),
+          'reminder 15.0': parking(endTime: inMinutes(120), reminder: 15.0),
+        };
+        for (final MapEntry(:key, :value) in invalid.entries) {
+          expect((await save(value)).status, 403, reason: key);
+        }
+      });
+
+      test('valid boundaries are accepted', () async {
+        final valid = <String, Map<String, Object?>>{
+          'corner 90/180': parking(latitude: 90, longitude: 180),
+          'corner -90/-180': parking(latitude: -90.0, longitude: -180.0),
+          'no accuracy': parking(accuracy: null),
+          'accuracy 100 km': parking(accuracy: 100000),
+          'accuracy as int': parking(accuracy: 30),
+          'every reminder': parking(endTime: inMinutes(60), reminder: 30),
+        };
+        for (final MapEntry(:key, :value) in valid.entries) {
+          final r = await save(value);
+          expect(r.ok, isTrue, reason: '$key: ${r.body}');
+        }
+        for (final minutes in [5, 10, 15, 30]) {
+          expect(
+            (await save(parking(endTime: inMinutes(60), reminder: minutes))).ok,
+            isTrue,
+            reason: '$minutes',
+          );
+        }
+      });
+
+      test('a note-only spot needs a note (FMC-FR-04, FMC-AC-06)', () async {
+        expect((await save(noteOnly(null))).status, 403);
+        expect((await save(noteOnly(''))).status, 403);
+        expect((await save(noteOnly('   '))).status, 403);
+        expect((await save(noteOnly('Level -2, B14'))).ok, isTrue);
+      });
+
+      // Must match ParkingValidators.note (TextLimit, UTF-16 code units).
+      test('note: 100 units accepted, 101 rejected (FMC-AC-08)', () async {
+        for (final withLocation in [true, false]) {
+          Future<int> note(String text) async =>
+              (await save(withLocation ? parking(note: text) : noteOnly(text)))
+                  .status;
+          final where = withLocation ? 'with location' : 'note only';
+          expect(await note('a' * 100), 200, reason: where);
+          expect(await note('a' * 101), 403, reason: where);
+          expect(await note('ק' * 100), 200, reason: 'Hebrew, $where');
+          expect(await note('ק' * 101), 403, reason: 'Hebrew, $where');
+          expect(await note('\u{1F697}' * 50), 200, reason: 'emoji, $where');
+          expect(await note('\u{1F697}' * 51), 403, reason: 'emoji, $where');
+          expect(await note('${'a' * 98}\u{1F697}'), 200, reason: where);
+          expect(await note('${'a' * 99}\u{1F697}'), 403, reason: where);
+          expect(
+            await note('\u{1F44D}\u{1F3FD}' * 25),
+            200,
+            reason: 'skin tone, $where',
+          );
+          expect(
+            await note('\u{1F44D}\u{1F3FD}' * 26),
+            403,
+            reason: 'skin tone, $where',
+          );
+        }
+      });
+    });
+
+    group('end time and reminder (FMC-FR-06)', () {
+      test('a new spot needs a future end time (FMC-AC-10)', () async {
+        expect((await save(parking(endTime: inMinutes(-10)))).status, 403);
+        expect((await save(parking(endTime: inMinutes(2)))).ok, isTrue);
+      });
+
+      test('a new spot\'s reminder must still be ahead', () async {
+        expect(
+          (await save(parking(endTime: inMinutes(10), reminder: 15))).status,
+          403,
+        );
+        expect(
+          (await save(parking(endTime: inMinutes(10), reminder: 5))).ok,
+          isTrue,
+        );
+      });
+    });
+
+    group('editing', () {
+      test('the note, end time and reminder can change', () async {
+        expect((await save(parking(note: 'a'))).ok, isTrue);
+        final before = (await fields())['savedAt'];
+        final r = await edit({
+          'note': 'b',
+          'endTime': inMinutes(60),
+          'reminderMinutes': 15,
+        });
+        expect(r.ok, isTrue, reason: r.body);
+        expect((await edit({'note': null})).ok, isTrue, reason: 'cleared');
+        expect(
+          (await edit({'endTime': null, 'reminderMinutes': null})).ok,
+          isTrue,
+        );
+        expect((await fields())['savedAt'], before, reason: 'kept');
+      });
+
+      test('the time saved and the location never change', () async {
+        expect((await save(parking())).ok, isTrue);
+        expect((await edit({'savedAt': DateTime.now()})).status, 403);
+        expect((await edit({'latitude': 31.0})).status, 403);
+        expect((await edit({'accuracyMeters': 5.0})).status, 403);
+        expect((await edit({'ownerId': 'bob'})).status, 403);
+        expect(
+          (await edit({'latitude': null, 'longitude': null})).status,
+          403,
+          reason: 'turning it into a note-only spot',
+        );
+      });
+
+      test('a note-only spot keeps a note (FMC-FR-05)', () async {
+        expect((await save(noteOnly('B14'))).ok, isTrue);
+        expect((await edit({'note': null})).status, 403);
+        expect((await edit({'note': ' '})).status, 403);
+        expect((await edit({'note': 'C3'})).ok, isTrue);
+        expect((await edit({'note': 'ק' * 101})).status, 403);
+      });
+
+      test('a newly selected end time or reminder is checked', () async {
+        expect((await save(parking(endTime: inMinutes(60)))).ok, isTrue);
+        expect((await edit({'endTime': inMinutes(-5)})).status, 403);
+        expect((await edit({'reminderMinutes': 15})).ok, isTrue);
+        // A changed end time re-checks the kept reminder.
+        expect((await edit({'endTime': inMinutes(20)})).ok, isTrue);
+        expect((await edit({'endTime': inMinutes(10)})).status, 403);
+        // A changed reminder is checked against the kept end time.
+        expect((await edit({'reminderMinutes': 30})).status, 403);
+        expect((await edit({'reminderMinutes': 5})).ok, isTrue);
+      });
+    });
+
+    group('a spot whose time ended (FMC-FR-08, FMC-AC-14, D3)', () {
+      setUp(
+        () => seed(parking(note: 'a', endTime: inMinutes(-60), reminder: 30)),
+      );
+
+      test('stays readable', () async {
+        expect((await fields())['note'], {'stringValue': 'a'});
+      });
+
+      test('the note can still change', () async {
+        final r = await edit({'note': 'b'});
+        expect(r.ok, isTrue, reason: r.body);
+      });
+
+      test('the end time can be removed or moved ahead', () async {
+        expect(
+          (await edit({'endTime': inMinutes(90), 'reminderMinutes': 30})).ok,
+          isTrue,
+        );
+        await seed(parking(endTime: inMinutes(-60), reminder: 30));
+        expect(
+          (await edit({'endTime': null, 'reminderMinutes': null})).ok,
+          isTrue,
+        );
+      });
+
+      test('a reminder cannot be newly selected', () async {
+        expect((await edit({'reminderMinutes': 5})).status, 403);
+      });
+
+      test('a past end time cannot be newly selected', () async {
+        expect((await edit({'endTime': inMinutes(-30)})).status, 403);
+      });
+    });
+
+    group('removing (FMC-FR-12, FMC-FR-15)', () {
+      test('the owner removes the spot; nothing is kept', () async {
+        expect((await save(parking())).ok, isTrue);
+        expect((await _delete(spot, auth: alice)).ok, isTrue);
+        expect((await _get(spot, auth: alice)).status, 404);
+      });
+
+      test('removing a spot that is already gone succeeds', () async {
+        expect((await _delete(spot, auth: alice)).ok, isTrue);
+      });
+
+      test('no other document can be removed', () async {
+        expect(
+          (await _delete('users/alice/parking/other', auth: alice)).status,
+          403,
+        );
+      });
+
+      test('only the owner removes it (account deletion runs as the owner, '
+          'before the account)', () async {
+        expect((await save(parking())).ok, isTrue);
+        expect((await _delete(spot, auth: bob)).status, 403);
+        expect((await _get(spot, auth: alice)).ok, isTrue);
+        expect((await _delete(spot, auth: alice)).ok, isTrue);
+      });
+    });
+
+    group('independent of vehicles (FMC §6.4)', () {
+      test('archiving and deleting a vehicle leave the spot', () async {
+        expect((await _create('alice', 'v1', _vehicle())).ok, isTrue);
+        expect((await save(parking())).ok, isTrue);
+        expect(
+          (await _update('alice', 'v1', {'status': 'archived'})).ok,
+          isTrue,
+        );
+        expect((await _get(spot, auth: alice)).ok, isTrue);
+        expect((await _update('alice', 'v1', {'status': 'deleted'})).ok, isTrue);
+        expect(
+          (await _delete(_vehiclePath('alice', 'v1'), auth: alice)).ok,
+          isTrue,
+        );
+        expect((await _get(spot, auth: alice)).ok, isTrue);
+        expect((await edit({'note': 'Still here'})).ok, isTrue);
+      });
+    });
   });
 }
