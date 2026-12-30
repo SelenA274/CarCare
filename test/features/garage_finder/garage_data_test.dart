@@ -7,6 +7,7 @@ import 'package:car_care/features/garage_finder/domain/garage_directory.dart';
 import 'package:car_care/features/garage_finder/domain/repair_shop.dart';
 import 'package:car_care/features/garage_finder/domain/shop_links.dart';
 import 'package:car_care/shared/location/geo_point.dart';
+import 'package:car_care/shared/location/town.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_garage_finder.dart';
@@ -153,10 +154,10 @@ void main() {
     });
 
     test('town search ignores spaces, hyphens and quotation marks', () {
-      expect(directory.townsMatching(' גת '), [jatt]);
-      expect(directory.townsMatching('ג׳ת'), [jatt]);
-      expect(directory.townsMatching('ירוחם'), isEmpty);
-      expect(directory.townsMatching(''), hasLength(3));
+      expect(directory.towns.matching(' גת '), [jatt]);
+      expect(directory.towns.matching('ג׳ת'), [jatt]);
+      expect(directory.towns.matching('ירוחם'), isEmpty);
+      expect(directory.towns.matching(''), hasLength(3));
     });
   });
 

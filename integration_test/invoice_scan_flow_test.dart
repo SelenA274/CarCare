@@ -30,6 +30,8 @@ import 'package:car_care/features/invoices/data/ai_invoice_extractor.dart';
 import 'package:car_care/features/invoices/data/firestore_invoice_repository.dart';
 import 'package:car_care/features/invoices/presentation/linked_invoice_view.dart';
 import 'package:car_care/features/maintenance/data/firestore_maintenance_repository.dart';
+import 'package:car_care/features/station_finder/application/station_finder_controller.dart';
+import 'package:car_care/features/station_finder/data/asset_station_directory_source.dart';
 import 'package:car_care/features/vehicles/application/garage_services.dart';
 import 'package:car_care/features/vehicles/data/firestore_vehicle_repository.dart';
 import 'package:car_care/features/vehicles/domain/vehicle.dart';
@@ -153,6 +155,11 @@ void main() {
           fileOpener: DeviceFileOpener(),
           garageFinder: GarageFinderServices(
             directory: AssetGarageDirectorySource(),
+            location: const GeolocatorDeviceLocation(),
+            links: const DeviceLinkOpener(),
+          ),
+          stationFinder: StationFinderServices(
+            directory: AssetStationDirectorySource(),
             location: const GeolocatorDeviceLocation(),
             links: const DeviceLinkOpener(),
           ),

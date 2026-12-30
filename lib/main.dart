@@ -35,6 +35,8 @@ import 'features/invoices/data/firestore_invoice_repository.dart';
 import 'features/maintenance/data/firestore_maintenance_repository.dart';
 import 'features/reminders/data/firestore_reminder_repository.dart';
 import 'features/reminders/data/local_reminder_notifier.dart';
+import 'features/station_finder/application/station_finder_controller.dart';
+import 'features/station_finder/data/asset_station_directory_source.dart';
 import 'features/vehicles/application/garage_services.dart';
 import 'features/vehicles/data/firestore_vehicle_repository.dart';
 import 'shared/ai/ai_service.dart';
@@ -148,6 +150,11 @@ Future<void> main() async {
       fileOpener: DeviceFileOpener(),
       garageFinder: GarageFinderServices(
         directory: AssetGarageDirectorySource(),
+        location: const GeolocatorDeviceLocation(),
+        links: const DeviceLinkOpener(),
+      ),
+      stationFinder: StationFinderServices(
+        directory: AssetStationDirectorySource(),
         location: const GeolocatorDeviceLocation(),
         links: const DeviceLinkOpener(),
       ),

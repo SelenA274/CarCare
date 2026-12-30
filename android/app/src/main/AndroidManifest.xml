@@ -12,7 +12,8 @@
          enough, and it is read only while the app is in use. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- Find My Car (FMC-FR-02, FMC-FR-03): the parking spot needs a precise
-         location. Read only while the app is in use; no background location.
+         location. Fuel Station Finder (FSF-FR-05): so does the distance to a
+         station. Read only while the app is in use; no background location.
          The user may still allow only an approximate location. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application

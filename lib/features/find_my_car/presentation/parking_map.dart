@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/location/geo_point.dart';
+import '../../../shared/widgets/map_parts.dart';
 import '../../../shared/widgets/message_banner.dart';
 
 /// The map of FMC-SCR-01 (FMC-FR-09): OpenStreetMap tiles with their
@@ -31,11 +31,6 @@ class ParkingMap extends StatefulWidget {
   /// (replaced in tests).
   final TileProvider? tileProvider;
 
-  /// The OpenStreetMap tile usage policy asks every app to identify itself.
-  static const String userAgentPackageName = 'com.carcare.car_care';
-  static const String tileUrl =
-      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-
   @override
   State<ParkingMap> createState() => _ParkingMapState();
 }
@@ -56,12 +51,10 @@ class _ParkingMapState extends State<ParkingMap> {
     });
   }
 
-  static LatLng _latLng(GeoPoint p) => LatLng(p.latitude, p.longitude);
-
   CameraFit _fit() => CameraFit.coordinates(
     coordinates: [
-      _latLng(widget.car),
-      if (widget.you case final you?) _latLng(you),
+      widget.car.latLng,
+      if (widget.you case final you?) you.latLng,
     ],
     padding: const EdgeInsets.all(56),
     maxZoom: 18,
@@ -87,7 +80,6 @@ class _ParkingMapState extends State<ParkingMap> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final you = widget.you;
     final map = Semantics(
       label: l10n.parkingMapLabel,
@@ -107,8 +99,8 @@ class _ParkingMapState extends State<ParkingMap> {
             ),
             children: [
               TileLayer(
-                urlTemplate: ParkingMap.tileUrl,
-                userAgentPackageName: ParkingMap.userAgentPackageName,
+                urlTemplate: OsmTiles.url,
+                userAgentPackageName: OsmTiles.userAgentPackageName,
                 tileProvider: widget.tileProvider,
                 errorTileCallback: _onTileError,
               ),
@@ -117,18 +109,18 @@ class _ParkingMapState extends State<ParkingMap> {
                   if (you != null)
                     Marker(
                       key: const Key('parking.markerYou'),
-                      point: _latLng(you),
+                      point: you.latLng,
                       width: 48,
                       height: 48,
                       child: Semantics(
                         container: true,
                         label: l10n.parkingMarkerYou,
-                        child: const _YouDot(size: 24, halo: true),
+                        child: const YouDot(size: 24, halo: true),
                       ),
                     ),
                   Marker(
                     key: const Key('parking.markerCar'),
-                    point: _latLng(widget.car),
+                    point: widget.car.latLng,
                     width: 48,
                     height: 56,
                     alignment: Alignment.topCenter,
@@ -140,15 +132,7 @@ class _ParkingMapState extends State<ParkingMap> {
                   ),
                 ],
               ),
-              SimpleAttributionLayer(
-                backgroundColor: scheme.surface,
-                foregroundColor: scheme.onSurface,
-                builder: (_) => Text(
-                  l10n.parkingMapCredit,
-                  key: const Key('parking.mapCredit'),
-                  style: TextStyle(color: scheme.onSurface),
-                ),
-              ),
+              const OsmCredit(textKey: Key('parking.mapCredit')),
             ],
           ),
         ),
@@ -172,37 +156,6 @@ class _ParkingMapState extends State<ParkingMap> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// The user's marker: a small navy dot in a pale circle, unlike the car's in
-/// shape, size and icon, not only in colour. The colours are fixed because
-/// the map tiles are light in both themes.
-class _YouDot extends StatelessWidget {
-  const _YouDot({required this.size, this.halo = false});
-
-  final double size;
-  final bool halo;
-
-  @override
-  Widget build(BuildContext context) {
-    final dot = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: BrandColors.midnightNavy,
-        shape: BoxShape.circle,
-        border: Border.all(color: BrandColors.white, width: size / 7),
-      ),
-    );
-    if (!halo) return dot;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: BrandColors.midnightNavy.withValues(alpha: 0.2),
-        shape: BoxShape.circle,
-      ),
-      child: Center(child: dot),
     );
   }
 }
@@ -283,7 +236,7 @@ class _Legend extends StatelessWidget {
           if (showYou)
             entry(
               const Key('parking.legendYou'),
-              const _YouDot(size: 16),
+              const YouDot(size: 16),
               l10n.parkingMarkerYou,
             ),
           entry(

@@ -2577,4 +2577,120 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get parkingMapUnavailable =>
       'The map couldn\'t load. The car\'s position and walking directions are still available.';
+
+  @override
+  String get stationTitle => 'Fuel and charging';
+
+  @override
+  String get stationKindsLabel => 'Type of stations';
+
+  @override
+  String get stationKindFuel => 'Fuel';
+
+  @override
+  String get stationKindCharging => 'Charging';
+
+  @override
+  String get stationFuel => 'Fuel station';
+
+  @override
+  String get stationCharging => 'Charging site';
+
+  @override
+  String get stationCompanyAll => 'Company: all';
+
+  @override
+  String stationCompanyOne(String name) {
+    return 'Company: $name';
+  }
+
+  @override
+  String stationCompanyCount(int count) {
+    return 'Companies: $count';
+  }
+
+  @override
+  String get stationCompanyTitle => 'Filter by company';
+
+  @override
+  String get stationCompanyApply => 'Show stations';
+
+  @override
+  String get stationFastOnly => 'Fast charging only';
+
+  @override
+  String stationMetres(String distance) {
+    return '$distance m in a straight line';
+  }
+
+  @override
+  String stationKm(String distance) {
+    return '$distance km in a straight line';
+  }
+
+  @override
+  String stationMetresFromTown(String distance, String town) {
+    return '$distance m in a straight line from the centre of $town';
+  }
+
+  @override
+  String stationKmFromTown(String distance, String town) {
+    return '$distance km in a straight line from the centre of $town';
+  }
+
+  @override
+  String stationOperator(String name) {
+    return 'Operator: $name';
+  }
+
+  @override
+  String stationPoints(int fast, int slow) {
+    return 'Fast points: $fast · Slow points: $slow';
+  }
+
+  @override
+  String get stationAvailability =>
+      'It isn\'t known whether a point is free right now.';
+
+  @override
+  String get stationMapLabel => 'Map of the stations';
+
+  @override
+  String stationCluster(int count) {
+    return '$count stations close together. Zoom in';
+  }
+
+  @override
+  String get stationMapOffline =>
+      'The map needs an internet connection. The list is available.';
+
+  @override
+  String stationSource(String fuelDate, String chargingDate) {
+    return 'Sources: fuel stations – Israel Ministry of Energy, as of $fuelDate. Charging sites – Israel Ministry of Transport and Road Safety, as of $chargingDate. data.gov.il. Town centres: © OpenStreetMap contributors.';
+  }
+
+  @override
+  String get stationLoading => 'Loading stations';
+
+  @override
+  String get stationLoadFailed => 'The list of stations couldn\'t be read.';
+
+  @override
+  String get stationLocationWhy =>
+      'To show the stations nearest to you, CarCare needs your device\'s location. It is used only on the device to work out the distance, and is not saved or sent to CarCare\'s servers. To draw the map, the area it shows is sent to the map provider, OpenStreetMap.';
+
+  @override
+  String get stationLocationDenied =>
+      'Location isn\'t allowed. It is needed only to show the stations nearest to you. Choose a town from the list, or allow the location in the settings.';
+
+  @override
+  String get stationLocationOff =>
+      'Location is turned off on this device. It is needed only to show the stations nearest to you. Choose a town from the list, or turn the location on in the settings.';
+
+  @override
+  String get stationEmpty => 'No station matches the filter.';
+
+  @override
+  String get stationOpenFailed =>
+      'The app couldn\'t be opened. The station\'s details are on the screen.';
 }

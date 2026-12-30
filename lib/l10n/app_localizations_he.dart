@@ -2546,4 +2546,118 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get parkingMapUnavailable =>
       'לא ניתן לטעון את המפה. מיקום הרכב וניווט ההליכה עדיין זמינים.';
+
+  @override
+  String get stationTitle => 'דלק וטעינה';
+
+  @override
+  String get stationKindsLabel => 'סוג התחנות';
+
+  @override
+  String get stationKindFuel => 'דלק';
+
+  @override
+  String get stationKindCharging => 'טעינה';
+
+  @override
+  String get stationFuel => 'תחנת דלק';
+
+  @override
+  String get stationCharging => 'אתר טעינה';
+
+  @override
+  String get stationCompanyAll => 'חברה: הכול';
+
+  @override
+  String stationCompanyOne(String name) {
+    return 'חברה: $name';
+  }
+
+  @override
+  String stationCompanyCount(int count) {
+    return 'חברות: $count';
+  }
+
+  @override
+  String get stationCompanyTitle => 'סינון לפי חברה';
+
+  @override
+  String get stationCompanyApply => 'הצגת התחנות';
+
+  @override
+  String get stationFastOnly => 'טעינה מהירה בלבד';
+
+  @override
+  String stationMetres(String distance) {
+    return '$distance מ\' בקו אווירי';
+  }
+
+  @override
+  String stationKm(String distance) {
+    return '$distance ק\"מ בקו אווירי';
+  }
+
+  @override
+  String stationMetresFromTown(String distance, String town) {
+    return '$distance מ\' בקו אווירי ממרכז $town';
+  }
+
+  @override
+  String stationKmFromTown(String distance, String town) {
+    return '$distance ק\"מ בקו אווירי ממרכז $town';
+  }
+
+  @override
+  String stationOperator(String name) {
+    return 'מפעיל: $name';
+  }
+
+  @override
+  String stationPoints(int fast, int slow) {
+    return 'עמדות מהירות: $fast · עמדות איטיות: $slow';
+  }
+
+  @override
+  String get stationAvailability => 'לא ידוע אם יש כרגע עמדה פנויה.';
+
+  @override
+  String get stationMapLabel => 'מפת התחנות';
+
+  @override
+  String stationCluster(int count) {
+    return '$count תחנות קרובות זו לזו. הגדלת המפה';
+  }
+
+  @override
+  String get stationMapOffline => 'המפה דורשת חיבור לאינטרנט. הרשימה זמינה.';
+
+  @override
+  String stationSource(String fuelDate, String chargingDate) {
+    return 'מקורות: תחנות דלק – משרד האנרגיה, נכון ל-$fuelDate. אתרי טעינה – משרד התחבורה והבטיחות בדרכים, נכון ל-$chargingDate. data.gov.il. מרכזי היישובים: © OpenStreetMap contributors.';
+  }
+
+  @override
+  String get stationLoading => 'טוען תחנות';
+
+  @override
+  String get stationLoadFailed => 'לא הצלחנו לקרוא את רשימת התחנות.';
+
+  @override
+  String get stationLocationWhy =>
+      'כדי להציג את התחנות הקרובות אליך, נדרש מיקום המכשיר. הוא משמש לחישוב המרחק במכשיר בלבד, ולא נשמר ולא נשלח לשרתי CarCare. כדי להציג את המפה, האזור המוצג בה נשלח לספק המפות, OpenStreetMap.';
+
+  @override
+  String get stationLocationDenied =>
+      'אין הרשאת מיקום. המיקום נדרש רק כדי להציג את התחנות הקרובות אליך. אפשר לבחור יישוב מהרשימה, או לאשר את המיקום בהגדרות.';
+
+  @override
+  String get stationLocationOff =>
+      'המיקום כבוי במכשיר. הוא נדרש רק כדי להציג את התחנות הקרובות אליך. אפשר לבחור יישוב מהרשימה, או להפעיל את המיקום בהגדרות.';
+
+  @override
+  String get stationEmpty => 'אין תחנות שמתאימות לסינון.';
+
+  @override
+  String get stationOpenFailed =>
+      'לא הצלחנו לפתוח את האפליקציה. פרטי התחנה מופיעים במסך.';
 }

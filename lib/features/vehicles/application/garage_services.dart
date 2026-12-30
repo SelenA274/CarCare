@@ -16,6 +16,7 @@ import '../../invoices/domain/invoice_repository.dart';
 import '../../maintenance/domain/maintenance_repository.dart';
 import '../../reminders/application/reminder_notifier.dart';
 import '../../reminders/domain/reminder_repository.dart';
+import '../../station_finder/application/station_finder_controller.dart';
 import '../domain/vehicle_repository.dart';
 
 /// The services of the vehicle area: My Garage and the records stored under
@@ -34,6 +35,7 @@ class GarageServices {
     required this.settings,
     required this.fileOpener,
     required this.garageFinder,
+    required this.stationFinder,
     this.invoices,
     this.invoiceScanning,
     this.assistant,
@@ -69,6 +71,9 @@ class GarageServices {
 
   /// Garages and vehicle test centres (GRF).
   final GarageFinderServices garageFinder;
+
+  /// Fuel stations and charging sites (FSF).
+  final StationFinderServices stationFinder;
 
   /// Stored invoices, to show the original invoice of a record created
   /// from one (MNT US03 AC4). Independent of [invoiceScanning], so the

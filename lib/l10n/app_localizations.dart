@@ -4469,6 +4469,186 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא ניתן לטעון את המפה. מיקום הרכב וניווט ההליכה עדיין זמינים.'**
   String get parkingMapUnavailable;
+
+  /// Fuel Station Finder: tile in Services and page title (FSF-FR-01).
+  ///
+  /// In he, this message translates to:
+  /// **'דלק וטעינה'**
+  String get stationTitle;
+
+  /// Screen-reader name of the fuel / charging choice (FSF-FR-03).
+  ///
+  /// In he, this message translates to:
+  /// **'סוג התחנות'**
+  String get stationKindsLabel;
+
+  /// Choice: fuel stations.
+  ///
+  /// In he, this message translates to:
+  /// **'דלק'**
+  String get stationKindFuel;
+
+  /// Choice: electric charging sites.
+  ///
+  /// In he, this message translates to:
+  /// **'טעינה'**
+  String get stationKindCharging;
+
+  /// Type of one station.
+  ///
+  /// In he, this message translates to:
+  /// **'תחנת דלק'**
+  String get stationFuel;
+
+  /// Type of one station.
+  ///
+  /// In he, this message translates to:
+  /// **'אתר טעינה'**
+  String get stationCharging;
+
+  /// Company filter without a choice (FSF-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'חברה: הכול'**
+  String get stationCompanyAll;
+
+  /// Company filter with one company.
+  ///
+  /// In he, this message translates to:
+  /// **'חברה: {name}'**
+  String stationCompanyOne(String name);
+
+  /// Company filter with several companies; the number chosen.
+  ///
+  /// In he, this message translates to:
+  /// **'חברות: {count}'**
+  String stationCompanyCount(int count);
+
+  /// Title of the list of companies.
+  ///
+  /// In he, this message translates to:
+  /// **'סינון לפי חברה'**
+  String get stationCompanyTitle;
+
+  /// Closes the list of companies and applies the choice.
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת התחנות'**
+  String get stationCompanyApply;
+
+  /// Filter (FSF-FR-09).
+  ///
+  /// In he, this message translates to:
+  /// **'טעינה מהירה בלבד'**
+  String get stationFastOnly;
+
+  /// Distance from the user, up to 1,000 metres.
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} מ\' בקו אווירי'**
+  String stationMetres(String distance);
+
+  /// Distance from the user, above 1,000 metres.
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} ק\"מ בקו אווירי'**
+  String stationKm(String distance);
+
+  /// Distance from the centre of the chosen town (FSF-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} מ\' בקו אווירי ממרכז {town}'**
+  String stationMetresFromTown(String distance, String town);
+
+  /// Distance from the centre of the chosen town (FSF-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} ק\"מ בקו אווירי ממרכז {town}'**
+  String stationKmFromTown(String distance, String town);
+
+  /// The operator of a charging site (FSF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'מפעיל: {name}'**
+  String stationOperator(String name);
+
+  /// Charging points at a site (FSF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'עמדות מהירות: {fast} · עמדות איטיות: {slow}'**
+  String stationPoints(int fast, int slow);
+
+  /// Shown with a chosen charging site (FSF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'לא ידוע אם יש כרגע עמדה פנויה.'**
+  String get stationAvailability;
+
+  /// Screen-reader name of the map.
+  ///
+  /// In he, this message translates to:
+  /// **'מפת התחנות'**
+  String get stationMapLabel;
+
+  /// Screen-reader label of a group of markers (FSF-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'{count} תחנות קרובות זו לזו. הגדלת המפה'**
+  String stationCluster(int count);
+
+  /// Shown instead of the map (FSF-FR-14).
+  ///
+  /// In he, this message translates to:
+  /// **'המפה דורשת חיבור לאינטרנט. הרשימה זמינה.'**
+  String get stationMapOffline;
+
+  /// Sources and dates of the data (FSF-FR-02).
+  ///
+  /// In he, this message translates to:
+  /// **'מקורות: תחנות דלק – משרד האנרגיה, נכון ל-{fuelDate}. אתרי טעינה – משרד התחבורה והבטיחות בדרכים, נכון ל-{chargingDate}. data.gov.il. מרכזי היישובים: © OpenStreetMap contributors.'**
+  String stationSource(String fuelDate, String chargingDate);
+
+  /// Screen-reader text while the location is searched.
+  ///
+  /// In he, this message translates to:
+  /// **'טוען תחנות'**
+  String get stationLoading;
+
+  /// The bundled file cannot be read.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לקרוא את רשימת התחנות.'**
+  String get stationLoadFailed;
+
+  /// Before the system asks for the location (FSF PRD §9.4).
+  ///
+  /// In he, this message translates to:
+  /// **'כדי להציג את התחנות הקרובות אליך, נדרש מיקום המכשיר. הוא משמש לחישוב המרחק במכשיר בלבד, ולא נשמר ולא נשלח לשרתי CarCare. כדי להציג את המפה, האזור המוצג בה נשלח לספק המפות, OpenStreetMap.'**
+  String get stationLocationWhy;
+
+  /// Location permission denied (FSF-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאת מיקום. המיקום נדרש רק כדי להציג את התחנות הקרובות אליך. אפשר לבחור יישוב מהרשימה, או לאשר את המיקום בהגדרות.'**
+  String get stationLocationDenied;
+
+  /// Location is off for the whole device (FSF-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום כבוי במכשיר. הוא נדרש רק כדי להציג את התחנות הקרובות אליך. אפשר לבחור יישוב מהרשימה, או להפעיל את המיקום בהגדרות.'**
+  String get stationLocationOff;
+
+  /// No results (FSF-FR-13).
+  ///
+  /// In he, this message translates to:
+  /// **'אין תחנות שמתאימות לסינון.'**
+  String get stationEmpty;
+
+  /// Waze or Google Maps did not open (FSF-FR-10).
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את האפליקציה. פרטי התחנה מופיעים במסך.'**
+  String get stationOpenFailed;
 }
 
 class _AppLocalizationsDelegate

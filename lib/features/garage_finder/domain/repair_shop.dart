@@ -1,4 +1,4 @@
-import '../../../shared/location/geo_point.dart';
+import '../../../shared/location/town.dart';
 
 /// What a business in the Ministry of Transport's dataset is licensed as.
 /// The order is the order used in assets/data/garages.json.
@@ -15,16 +15,6 @@ enum RepairGroup {
   airConditioning,
   hybridAndElectric,
   vehicleChecks,
-}
-
-/// A town with its centre. The dataset has no location for a business, so
-/// distances are measured to the town centre (GRF-FR-03).
-class Town {
-  const Town({required this.name, required this.centre});
-
-  /// In Hebrew, as in the dataset.
-  final String name;
-  final GeoPoint centre;
 }
 
 /// An authorised garage or a vehicle test centre.
@@ -47,6 +37,9 @@ class RepairShop {
 
   /// `null` when the dataset has none: the town alone is then shown.
   final String? address;
+
+  /// The dataset has no location for a business, so distances are measured
+  /// to the centre of its town (GRF-FR-03).
   final Town town;
 
   /// `null` when the dataset has no valid number.

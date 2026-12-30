@@ -4,15 +4,14 @@ import '../../../app/theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
-import '../../../shared/widgets/message_banner.dart';
+import '../../../shared/widgets/nearby_page.dart';
 import '../../../shared/widgets/record_widgets.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../shared/widgets/town_picker.dart';
 import '../application/garage_finder_controller.dart';
 import '../domain/garage_directory.dart';
 import '../domain/repair_shop.dart';
 import 'garage_details_screen.dart';
 import 'garage_finder_messages.dart';
-import 'town_picker_screen.dart';
 import 'widgets.dart';
 
 /// Garages and vehicle test centres near the user or in a town
@@ -54,7 +53,7 @@ class _GarageFinderScreenState extends State<GarageFinderScreen> {
 
   Future<void> _choosePlace() async {
     final choice = await Navigator.of(context)
-        .push(TownPickerScreen.route(_finder.directory!));
+        .push(TownPickerScreen.route(_finder.directory!.towns));
     if (choice == null || !mounted) return;
     final town = choice.town;
     town == null ? await _finder.showNearMe() : _finder.showTown(town);
@@ -81,110 +80,21 @@ class _GarageFinderScreenState extends State<GarageFinderScreen> {
 
   Widget _body(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const gap = SizedBox(height: AppSpacing.lg);
     final kinds = _KindSwitch(kind: _finder.kind, onChanged: _finder.showKind);
-    final chooseTown = AppSecondaryButton(
-      key: const Key('finder.chooseTown'),
-      label: l10n.finderChooseTown,
-      icon: Icons.location_city_outlined,
-      onPressed: _choosePlace,
+    return NearbyPage(
+      finder: _finder,
+      texts: (
+        loading: l10n.finderLoading,
+        loadFailed: l10n.finderLoadFailed,
+        locationWhy: l10n.finderLocationWhy,
+        locationDenied: l10n.finderLocationDenied,
+        locationOff: l10n.finderLocationOff,
+      ),
+      towns: () => _finder.directory!.towns,
+      onChooseTown: _choosePlace,
+      header: kinds,
+      results: (context) => _results(context, kinds),
     );
-
-    switch (_finder.phase) {
-      case FinderPhase.loading:
-        return _Page(
-          children: [
-            SkeletonCards(
-              key: const Key('finder.loading'),
-              semanticsLabel: l10n.finderLoading,
-              items: 5,
-            ),
-          ],
-        );
-      case FinderPhase.loadFailed:
-        return _Page(
-          children: [
-            MessageBanner.error(
-              key: const Key('finder.loadFailed'),
-              message: l10n.finderLoadFailed,
-            ),
-            gap,
-            AppSecondaryButton(
-              key: const Key('finder.retryLoad'),
-              label: l10n.commonRetry,
-              icon: Icons.refresh,
-              onPressed: _finder.start,
-            ),
-          ],
-        );
-      case FinderPhase.explainLocation:
-        return _Page(
-          children: [
-            kinds,
-            gap,
-            MessageBanner.info(
-              key: const Key('finder.explainLocation'),
-              message: l10n.finderLocationWhy,
-              icon: Icons.my_location,
-            ),
-            gap,
-            AppPrimaryButton(
-              key: const Key('finder.allowLocation'),
-              label: l10n.finderLocationAllow,
-              icon: Icons.my_location,
-              onPressed: _finder.allowLocation,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            chooseTown,
-          ],
-        );
-      case FinderPhase.locationTimedOut:
-        return _Page(
-          children: [
-            kinds,
-            gap,
-            MessageBanner.error(
-              key: const Key('finder.locationTimeout'),
-              message: l10n.finderLocationTimeout,
-            ),
-            gap,
-            AppPrimaryButton(
-              key: const Key('finder.retryLocation'),
-              label: l10n.commonRetry,
-              icon: Icons.refresh,
-              onPressed: _finder.showNearMe,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            chooseTown,
-          ],
-        );
-      case FinderPhase.locationBlocked:
-        return TownSearch(
-          directory: _finder.directory!,
-          onChosen: _finder.showTown,
-          header: [
-            kinds,
-            gap,
-            MessageBanner.info(
-              key: const Key('finder.locationBlocked'),
-              message: _finder.isLocationOff
-                  ? l10n.finderLocationOff
-                  : l10n.finderLocationDenied,
-              icon: Icons.location_off_outlined,
-            ),
-            gap,
-            AppSecondaryButton(
-              key: const Key('finder.openSettings'),
-              label: l10n.finderOpenSettings,
-              icon: Icons.settings_outlined,
-              onPressed: _finder.openLocationSettings,
-            ),
-            gap,
-          ],
-        );
-      case FinderPhase.results:
-        return _results(context, kinds);
-    }
   }
 
   Widget _results(BuildContext context, Widget kinds) {
@@ -203,7 +113,7 @@ class _GarageFinderScreenState extends State<GarageFinderScreen> {
                   _Inset(child: kinds),
                   const SizedBox(height: AppSpacing.md),
                   _Inset(
-                    child: _PlaceButton(
+                    child: PlaceButton(
                       town: _finder.town,
                       onPressed: _choosePlace,
                     ),
@@ -290,26 +200,6 @@ class _GarageFinderScreenState extends State<GarageFinderScreen> {
   }
 }
 
-/// A short page of the finder: message and actions.
-class _Page extends StatelessWidget {
-  const _Page({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.page),
-    children: [
-      ContentWidth(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      ),
-    ],
-  );
-}
-
 class _Inset extends StatelessWidget {
   const _Inset({required this.child});
 
@@ -351,40 +241,6 @@ class _KindSwitch extends StatelessWidget {
       ],
       selected: {kind},
       onSelectionChanged: (selection) => onChanged(selection.single),
-    );
-  }
-}
-
-/// The search area now; opens the list of towns.
-class _PlaceButton extends StatelessWidget {
-  const _PlaceButton({required this.town, required this.onPressed});
-
-  final Town? town;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final place = town?.name ?? l10n.finderNearMe;
-    return Semantics(
-      button: true,
-      label: l10n.finderPlaceLabel(place),
-      excludeSemantics: true,
-      onTap: onPressed,
-      child: OutlinedButton(
-        key: const Key('finder.place'),
-        onPressed: onPressed,
-        child: Row(
-          children: [
-            Icon(
-              town == null ? Icons.my_location : Icons.location_city_outlined,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(child: Text(isolated(place))),
-            const Icon(Icons.expand_more),
-          ],
-        ),
-      ),
     );
   }
 }

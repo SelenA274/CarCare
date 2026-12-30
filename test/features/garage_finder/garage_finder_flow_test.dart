@@ -5,6 +5,7 @@ import 'package:car_care/features/garage_finder/application/garage_finder_contro
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:car_care/shared/links/link_opener.dart';
 import 'package:car_care/shared/location/device_location.dart';
+import 'package:car_care/shared/location/nearby_controller.dart';
 import 'package:car_care/shared/presentation/record_formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

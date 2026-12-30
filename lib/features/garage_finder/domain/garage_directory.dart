@@ -1,4 +1,5 @@
 import '../../../shared/location/geo_point.dart';
+import '../../../shared/location/town.dart';
 import 'repair_shop.dart';
 
 /// A business in the "near me" list with its approximate distance.
@@ -22,20 +23,6 @@ class GarageDirectory {
   /// The towns that have a business, by name.
   late final List<Town> towns = {for (final shop in shops) shop.town}.toList()
     ..sort((a, b) => a.name.compareTo(b.name));
-
-  /// Towns whose name contains [query]. Spaces, hyphens and quotation marks
-  /// do not matter.
-  List<Town> townsMatching(String query) {
-    final wanted = _plain(query);
-    if (wanted.isEmpty) return towns;
-    return [
-      for (final town in towns)
-        if (_plain(town.name).contains(wanted)) town,
-    ];
-  }
-
-  static String _plain(String text) =>
-      text.replaceAll(RegExp('[\\s\\-–־\'"׳״’().]+'), '');
 
   /// Businesses of [kind] licensed for at least one of [groups]; all of
   /// them when [groups] is empty (GRF-FR-06). [groups] applies to garages

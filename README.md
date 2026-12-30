@@ -76,6 +76,7 @@ Each official feature has its own document under [docs/features/](docs/features/
 | AI assistant (AI) | 🟡 | Questions with optional vehicle context, and analysis of a vehicle's history. Cost totals are calculated by the app, not by the model. Conversations are kept in memory only. The real model is verified by one synthetic request; real answers have not been evaluated yet | [docs/features/AI-ai-assistant.md](docs/features/AI-ai-assistant.md) |
 | Garage Finder (GRF) | 🟡 | Authorised garages and vehicle test centres near the user or in a town, from bundled Ministry of Transport data; filter by repair type, call, and navigation with Waze or Google Maps. Device checks are open | [docs/features/GRF-garage-finder.md](docs/features/GRF-garage-finder.md) |
 | Find My Car (FMC) | 🟡 | Sprint 02: "Parked here" on Home saves where the car is parked, with a note, an end time and a reminder on the device where it was set; a map with a legend, the distance and walking directions. Device checks on Android emulators done (18 of 19); approximate location and TalkBack swipe navigation not tested on a device; the account-deletion limitation (another signed-in device) is open for team review | [docs/features/FMC-find-my-car.md](docs/features/FMC-find-my-car.md) |
+| Fuel Station Finder (FSF) | 🟡 | Fuel stations and public charging sites near the user or in a town, on a map and in a list, from bundled government data; filters by company and fast charging, and navigation with Waze or Google Maps. Some device checks are open | [docs/features/FSF-fuel-station-finder.md](docs/features/FSF-fuel-station-finder.md) |
 | Design system | ✅ | Design tokens, Light, Dark and System theme (remembered), and the Heebo and Inter fonts bundled with the app | [docs/archive/sprint01/README.md](docs/archive/sprint01/README.md) (historical) |
 | Google / Apple sign-in | ⏳ | Not implemented | |
 | Invoice list screen | ⏳ | Not implemented; rejected invoices are not visible in the app | |
@@ -427,6 +428,7 @@ PRD title pages show a different division; the division below was decided on
 | INV | Invoice scanning (סריקת חשבונית) | `CarCare_PRD_InvoiceScan_v1.0.docx` | [docs/features/INV-invoice-scanning.md](docs/features/INV-invoice-scanning.md) |
 | AI | AI assistant and history analysis (עוזר AI וניתוח היסטוריה) | `CarCare_PRD_AIAssistant_v1.0.docx` | [docs/features/AI-ai-assistant.md](docs/features/AI-ai-assistant.md) |
 | FMC | Find My Car: where I parked (איפה החניתי – שמירת מיקום הרכב), Sprint 02 | `CarCare_PRD_FindMyCar_v1.0.docx` | [docs/features/FMC-find-my-car.md](docs/features/FMC-find-my-car.md) |
+| FSF | Fuel Station Finder (דלק וטעינה) | `CarCare_PRD_FuelStationFinder_v1.0.docx` | [docs/features/FSF-fuel-station-finder.md](docs/features/FSF-fuel-station-finder.md) |
 
 ## Current status and known limitations
 
