@@ -2693,4 +2693,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stationOpenFailed =>
       'The app couldn\'t be opened. The station\'s details are on the screen.';
+
+  @override
+  String stationMetresShort(String distance) {
+    return '$distance m';
+  }
+
+  @override
+  String stationKmShort(String distance) {
+    return '$distance km';
+  }
+
+  @override
+  String get stationFastPoints => 'Fast points';
+
+  @override
+  String get stationSlowPoints => 'Slow points';
+
+  @override
+  String stationCountFuel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fuel stations',
+      one: '1 fuel station',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stationCountCharging(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString charging sites',
+      one: '1 charging site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stationCountBoth(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString stations and charging sites',
+      one: '1 station',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stationNearest(String distance) {
+    return 'Nearest: $distance';
+  }
+
+  @override
+  String get stationListExpand => 'Show more of the list';
+
+  @override
+  String get stationListCollapse => 'Show the map';
+
+  @override
+  String get stationRecenter => 'Back to my location';
+
+  @override
+  String stationRecenterTown(String town) {
+    return 'Back to the centre of $town';
+  }
+
+  @override
+  String get stationSourcesTitle => 'Data sources';
 }

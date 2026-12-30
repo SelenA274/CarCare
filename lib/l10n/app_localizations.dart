@@ -4649,6 +4649,84 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא הצלחנו לפתוח את האפליקציה. פרטי התחנה מופיעים במסך.'**
   String get stationOpenFailed;
+
+  /// The start of stationMetres and stationMetresFromTown, shown stronger. Must match their first words.
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} מ\''**
+  String stationMetresShort(String distance);
+
+  /// The start of stationKm and stationKmFromTown, shown stronger. Must match their first words.
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} ק\"מ'**
+  String stationKmShort(String distance);
+
+  /// Label of the number of fast charging points (FSF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'עמדות מהירות'**
+  String get stationFastPoints;
+
+  /// Label of the number of slow charging points (FSF-FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'עמדות איטיות'**
+  String get stationSlowPoints;
+
+  /// Title of the list, with fuel only.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תחנת דלק אחת} other{{count} תחנות דלק}}'**
+  String stationCountFuel(int count);
+
+  /// Title of the list, with charging only.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{אתר טעינה אחד} other{{count} אתרי טעינה}}'**
+  String stationCountCharging(int count);
+
+  /// Title of the list, with fuel and charging.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תחנה אחת} other{{count} תחנות ואתרי טעינה}}'**
+  String stationCountBoth(int count);
+
+  /// Below the title of the list; the distance is a whole text such as stationMetres.
+  ///
+  /// In he, this message translates to:
+  /// **'הקרובה ביותר: {distance}'**
+  String stationNearest(String distance);
+
+  /// Button that raises the list over the map.
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת עוד מהרשימה'**
+  String get stationListExpand;
+
+  /// Button that lowers the list from the map.
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת המפה'**
+  String get stationListCollapse;
+
+  /// Map button; the map shows the user again.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה למיקום שלי'**
+  String get stationRecenter;
+
+  /// Map button; the map shows the chosen town again.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה למרכז {town}'**
+  String stationRecenterTown(String town);
+
+  /// Map button and title of the sheet with stationSource.
+  ///
+  /// In he, this message translates to:
+  /// **'מקורות הנתונים'**
+  String get stationSourcesTitle;
 }
 
 class _AppLocalizationsDelegate

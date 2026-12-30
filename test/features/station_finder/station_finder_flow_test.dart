@@ -4,6 +4,7 @@ import 'package:car_care/features/auth/domain/auth_repository.dart';
 import 'package:car_care/features/station_finder/application/station_finder_controller.dart';
 import 'package:car_care/features/station_finder/domain/station.dart';
 import 'package:car_care/features/station_finder/presentation/station_finder_screen.dart';
+import 'package:car_care/features/station_finder/presentation/station_kind_selector.dart';
 import 'package:car_care/features/vehicles/domain/vehicle.dart';
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:car_care/shared/links/link_opener.dart';
@@ -14,6 +15,7 @@ import 'package:car_care/shared/presentation/record_formats.dart';
 import 'package:car_care/shared/widgets/map_parts.dart';
 import 'package:car_care/shared/widgets/record_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +62,35 @@ Future<AppLocalizations> _open(
   return l10nFor(locale);
 }
 
+/// Raises the list: closed, half open, open.
+Future<void> _raise(WidgetTester tester, {int steps = 1}) async {
+  for (var i = 0; i < steps; i++) {
+    await tester.tap(_key('station.sheetButton'));
+    await tester.pumpAndSettle();
+  }
+}
+
+double _sheetTop(WidgetTester tester) =>
+    tester.getTopLeft(_key('station.sheetHeader')).dy;
+
+/// Where [station] is drawn on the screen.
+Offset _onScreen(WidgetTester tester, Station station) =>
+    tester.getTopLeft(_key('station.map')) +
+    _camera(tester).latLngToScreenOffset(station.location.latLng);
+
+/// In the part of the map that neither the filters nor the list cover.
+void _expectVisibleOnMap(WidgetTester tester, Station station) {
+  final point = _onScreen(tester, station);
+  expect(point.dy, lessThan(_sheetTop(tester)));
+  expect(
+    point.dy,
+    greaterThan(tester.getBottomLeft(_key('station.filters')).dy),
+  );
+}
+
+Set<StationKind> _shownKinds(WidgetTester tester) =>
+    tester.widget<StationKindSelector>(find.byType(StationKindSelector)).kinds;
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -67,7 +98,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Scrolls the list itself: a drag may start on the pinned map.
+/// Scrolls the list itself: a drag may move the sheet instead.
 Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
   final list = tester
       .widget<CustomScrollView>(_key('station.results'))
@@ -101,18 +132,14 @@ void main() {
       ),
     );
     await openFromNav(tester, 'services.stationFinder');
-    expect(
-      tester
-          .widget<SegmentedButton<StationKind>>(_key('station.kinds'))
-          .selected,
-      {StationKind.fuel, StationKind.charging},
-    );
+    expect(_shownKinds(tester), {StationKind.fuel, StationKind.charging});
   });
 
   testWidgets('FSF-AC-02: the sources and both dates are at the end', (
     tester,
   ) async {
     final l10n = await _open(tester);
+    await _raise(tester, steps: 2);
     await tester.drag(_fuel(2), const Offset(0, -3000));
     await tester.pumpAndSettle();
     final source = find.textContaining(l10n.formatDate(DateTime(2025, 12)));
@@ -123,10 +150,27 @@ void main() {
     expect(text, contains('OpenStreetMap'));
   });
 
+  testWidgets('FSF-AC-02: the same sources open from the map', (tester) async {
+    final l10n = await _open(tester);
+    await _tap(tester, _key('station.sources'));
+    final text = tester
+        .widget<Text>(
+          find.descendant(
+            of: _key('station.sourcesSheet'),
+            matching: find.textContaining('data.gov.il'),
+          ),
+        )
+        .data!;
+    expect(text, contains(l10n.formatDate(DateTime(2025, 12))));
+    expect(text, contains(l10n.formatDate(DateTime(2026, 3, 19))));
+    expect(text, contains('OpenStreetMap'));
+  });
+
   testWidgets('FSF-AC-03: an electric vehicle shows charging only', (
     tester,
   ) async {
     await _open(tester, vehicle: VehicleType.electric);
+    await _raise(tester);
     expect(_charging(1), findsOneWidget);
     expect(_fuel(2), findsNothing);
   });
@@ -135,6 +179,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, vehicle: VehicleType.plugInHybrid);
+    await _raise(tester);
     Finder icon(Finder card, IconData icon) =>
         find.descendant(of: card, matching: find.byIcon(icon));
     expect(icon(_fuel(2), Icons.local_gas_station), findsOneWidget);
@@ -143,6 +188,7 @@ void main() {
 
   testWidgets('FSF-AC-05: the last kind stays chosen', (tester) async {
     final l10n = await _open(tester, vehicle: VehicleType.petrol);
+    await _raise(tester);
     await _tap(tester, find.text(l10n.stationKindFuel));
     expect(_fuel(2), findsOneWidget);
     expect(_charging(1), findsNothing);
@@ -154,6 +200,8 @@ void main() {
     tester,
   ) async {
     final l10n = await _open(tester, vehicle: VehicleType.petrol);
+    expect(find.text(l10n.stationCountFuel(3)), findsOneWidget);
+    await _raise(tester, steps: 2);
     final tops = [
       for (final id in [2, 3, 1]) tester.getTopLeft(_fuel(id)).dy,
     ];
@@ -177,6 +225,9 @@ void main() {
     for (final action in ['station.navigate', 'station.openMaps']) {
       expect(find.descendant(of: card, matching: _key(action)), findsOneWidget);
     }
+    // In view without scrolling, on the map and in the list.
+    expect(_key('station.navigate').hitTestable(), findsOneWidget);
+    _expectVisibleOnMap(tester, testStations[2]);
     // First in the list, and there once.
     expect(
       tester.getTopLeft(_fuel(3)).dy,
@@ -207,24 +258,34 @@ void main() {
     await tester.tap(_key('station.marker.fuel.900'));
     await tester.pumpAndSettle();
     expect(_fuel(900).hitTestable(), findsOneWidget);
+    expect(_key('station.navigate').hitTestable(), findsOneWidget);
   });
 
   testWidgets('FSF-AC-08: operator, both numbers and the availability note', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     final l10n = await _open(tester, vehicle: VehicleType.electric);
+    await _raise(tester);
     expect(find.text(l10n.stationAvailability), findsNothing);
     await _tap(tester, _charging(1));
     expect(
-      find.text(l10n.stationOperator(isolated('Operator A'))),
+      find.textContaining(l10n.stationOperator(isolated('Operator A'))),
       findsOneWidget,
     );
-    expect(find.text(l10n.stationPoints(2, 4)), findsOneWidget);
+    expect(find.text('${l10n.stationFastPoints} 2'), findsOneWidget);
+    expect(find.text('${l10n.stationSlowPoints} 4'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(RegExp.escape(l10n.stationPoints(2, 4)))),
+      findsOneWidget,
+    );
     expect(find.text(l10n.stationAvailability), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('FSF-AC-09: one company, and all of them again', (tester) async {
     final l10n = await _open(tester, vehicle: VehicleType.petrol);
+    await _raise(tester);
     await _tap(tester, _key('station.companies'));
     expect(_key('station.company.Operator A'), findsNothing);
     await _tap(tester, _key('station.company.חברה ב'));
@@ -259,6 +320,7 @@ void main() {
     tester,
   ) async {
     await _open(tester);
+    await _raise(tester, steps: 2);
     await _tap(tester, _key('station.fastOnly'));
     expect(_charging(2), findsNothing);
     expect(_charging(1), findsOneWidget);
@@ -270,6 +332,7 @@ void main() {
   ) async {
     final links = FakeLinkOpener();
     await _open(tester, services: fakeStationFinder(links: links));
+    await _raise(tester);
     await _tap(tester, _fuel(2));
     await _tap(tester, _key('station.navigate'));
     await _tap(tester, _key('finder.waze'));
@@ -291,6 +354,7 @@ void main() {
   ) async {
     final links = FakeLinkOpener()..result = LinkResult.offline;
     await _open(tester, services: fakeStationFinder(links: links));
+    await _raise(tester);
     await _tap(tester, _fuel(2));
     await _tap(tester, _key('station.openMaps'));
     expect(_key('finder.offline'), findsOneWidget);
@@ -348,7 +412,11 @@ void main() {
     await _tap(tester, _fuel(2));
     expect(_key('station.navigate'), findsOneWidget);
     // Retry tries the map again.
-    await tester.ensureVisible(_key('station.retryMap'));
+    tester
+        .widget<CustomScrollView>(_key('station.results'))
+        .controller!
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     await tester.tap(_key('station.retryMap'));
     await tester.pump();
     expect(_key('station.map'), findsOneWidget);
@@ -409,11 +477,13 @@ void main() {
     tester,
   ) async {
     await _open(tester, vehicle: VehicleType.petrol);
+    await _raise(tester, steps: 2);
     await _tap(tester, _fuel(1));
-    final centre = _camera(tester).center;
-    final station = testStations.first.location;
-    expect(centre.latitude, closeTo(station.latitude, 1e-4));
-    expect(centre.longitude, closeTo(station.longitude, 1e-4));
+    // In the middle of what the filters and the list leave of the map.
+    final point = _onScreen(tester, testStations.first);
+    final top = tester.getBottomLeft(_key('station.filters')).dy;
+    expect(point.dx, closeTo(200, 1));
+    expect(point.dy, closeTo((top + _sheetTop(tester)) / 2, 6));
     expect(_key('station.selectedMarker'), findsOneWidget);
     expect(_key('station.navigate'), findsOneWidget);
     // It keeps its place in the list.
@@ -432,6 +502,7 @@ void main() {
         location: FakeDeviceLocation(here: const GeoPoint(37.42, -122.08)),
       ),
     );
+    await _raise(tester);
     await _tap(tester, _fuel(2));
     tester
         .widget<FlutterMap>(find.byType(FlutterMap))
@@ -446,17 +517,124 @@ void main() {
     tester,
   ) async {
     final l10n = await _open(tester, vehicle: VehicleType.petrol);
+    await _raise(tester);
     await _tap(tester, _key('finder.place'));
     await _tap(tester, _key('finder.town.חיפה'));
-    expect(
-      _camera(tester).center.latitude,
-      closeTo(haifa.centre.latitude, 0.01),
-    );
+    _expectVisibleOnMap(tester, testStation(0, '', at: haifa.centre));
     expect(find.textContaining(isolated('חיפה')), findsWidgets);
     expect(find.text(l10n.stationMetres(ltr('556'))), findsNothing);
     await _tap(tester, _key('finder.place'));
     await _tap(tester, _key('finder.nearMe'));
     expect(find.text(l10n.stationMetres(ltr('556'))), findsOneWidget);
+  });
+
+  testWidgets('the recenter button shows the user again, without reading the '
+      'location', (tester) async {
+    final location = FakeDeviceLocation();
+    await _open(
+      tester,
+      vehicle: VehicleType.petrol,
+      services: fakeStationFinder(location: location),
+    );
+    final before = _camera(tester);
+    tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!
+        .move(haifa.centre.latLng, 8);
+    await tester.pumpAndSettle();
+    await _tap(tester, _key('station.recenter'));
+    expect(
+      _camera(tester).center.latitude,
+      closeTo(before.center.latitude, 1e-4),
+    );
+    expect(_camera(tester).zoom, closeTo(before.zoom, 1e-3));
+    expect(location.preciseReads, 1);
+  });
+
+  testWidgets('the sheet has three positions, by button and by dragging; the '
+      'filters stay free', (tester) async {
+    await _open(tester, size: PhoneSizes.standard);
+    final closed = _sheetTop(tester);
+    await _raise(tester);
+    final half = _sheetTop(tester);
+    await _raise(tester);
+    final open = _sheetTop(tester);
+    expect(closed, greaterThan(half));
+    expect(half, greaterThan(open));
+    expect(_key('station.recenter'), findsNothing);
+    expect(_key('station.companies').hitTestable(), findsOneWidget);
+    await _raise(tester);
+    expect(_sheetTop(tester), closed);
+    // The map has most of the screen.
+    expect(closed / tester.view.physicalSize.height * 3, greaterThan(0.8));
+
+    await tester.drag(_key('station.sheetHeader'), const Offset(0, -260));
+    await tester.pumpAndSettle();
+    expect(_sheetTop(tester), closeTo(half, 1));
+    await tester.fling(_key('station.sheetHeader'), const Offset(0, 120), 1500);
+    await tester.pumpAndSettle();
+    expect(_sheetTop(tester), closeTo(closed, 1));
+  });
+
+  testWidgets("the sheet's header has room for the town's whole name", (
+    tester,
+  ) async {
+    final l10n = await _open(tester, vehicle: VehicleType.petrol);
+    await _tap(tester, _key('finder.place'));
+    await _tap(tester, _key('finder.town.חיפה'));
+    final nearest = find.textContaining(l10n.stationNearest('').trim());
+    final text = tester.renderObject<RenderParagraph>(
+      find.descendant(of: nearest, matching: find.byType(RichText)),
+    );
+    expect(text.didExceedMaxLines, isFalse);
+    expect(
+      tester.getBottomLeft(nearest).dy,
+      lessThanOrEqualTo(tester.getBottomLeft(_key('station.sheetHeader')).dy),
+    );
+  });
+
+  testWidgets('groups are small, and smaller on a map of a wide area', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      vehicle: VehicleType.petrol,
+      services: fakeStationFinder(
+        directory: FakeStationDirectorySource([
+          for (var i = 0; i < 60; i++) testStation(i, 'תחנה $i'),
+        ]),
+      ),
+    );
+    Size group() => tester.getSize(
+      find.ancestor(
+        of: find.text('60'),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    map.mapController!.move(testUser.latLng, 12);
+    await tester.pumpAndSettle();
+    expect(group(), const Size.square(36));
+    map.mapController!.move(testUser.latLng, 8);
+    await tester.pumpAndSettle();
+    expect(group(), const Size.square(32));
+  });
+
+  testWidgets('with reduced motion the map and the sheet move at once', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _open(tester, vehicle: VehicleType.petrol);
+    final closed = _sheetTop(tester);
+    await tester.tap(_key('station.sheetButton'));
+    await tester.pump();
+    expect(_sheetTop(tester), lessThan(closed));
+    await tester.tap(_fuel(2));
+    await tester.pump();
+    await tester.pump();
+    _expectVisibleOnMap(tester, testStations[1]);
   });
 
   testWidgets('a file that cannot be read shows a message and retry', (
@@ -497,6 +675,13 @@ void main() {
               await tester.pumpWidget(const SizedBox());
               await _open(
                 tester,
+                // Without the far one: the map's edge would cut its marker,
+                // and a cut marker is smaller than it is.
+                services: fakeStationFinder(
+                  directory: FakeStationDirectorySource(
+                    testStations.skip(1).toList(),
+                  ),
+                ),
                 tiles: tiles,
                 locale: locale,
                 dark: dark,
@@ -504,15 +689,14 @@ void main() {
                 textScale: scale,
               );
               await check();
+              if (tiles is BlankTiles) await _raise(tester);
+              await check();
+              await _raise(tester);
+              await check();
               await _scrollTo(tester, _charging(1));
               await _tap(tester, _charging(1));
               await check();
             }
-            tester
-                .state<ScrollableState>(find.byType(Scrollable).first)
-                .position
-                .jumpTo(0);
-            await tester.pumpAndSettle();
             await _tap(tester, _key('station.companies'));
             await _tap(tester, _key('station.company.Operator B'));
             await check();

@@ -7,7 +7,7 @@
 | Feature PRD | `CarCare_PRD_FuelStationFinder_v1.0.docx`, based on main PRD V1.3 |
 | Responsible | Selen Amasha |
 | Code | `lib/features/station_finder/`, `lib/shared/location/`, `lib/shared/widgets/` (`nearby_page.dart`, `town_picker.dart`, `map_parts.dart`, `open_links.dart`), `tool/build_stations.dart` |
-| Last checked | 30/12/2026, branch `feature/fuel-station-finder` |
+| Last checked | 30/12/2026, branch `feature/station-finder-ui-redesign` |
 
 Status legend: [README.md](../README.md#status-legend).
 
@@ -28,7 +28,7 @@ first. It works without a vehicle.
 
 | Screen | File |
 |---|---|
-| FSF-SCR-01 fuel and charging | `presentation/station_finder_screen.dart`, `station_map.dart`, `company_filter_sheet.dart` |
+| FSF-SCR-01 fuel and charging | `presentation/station_finder_screen.dart` (layout, sheet, map buttons), `station_map.dart`, `station_card.dart`, `station_kind_selector.dart`, `station_filter_bar.dart`, `company_filter_sheet.dart`, `station_sources.dart`; colours in `station_style.dart` |
 
 Opened from Services ([navigation.md](../architecture/navigation.md)).
 
@@ -37,9 +37,21 @@ Opened from Services ([navigation.md](../architecture/navigation.md)).
 - **Shared with Garage Finder.** Location, permission and town choice are in
   `NearbyController` and `NearbyPage`, used by both features.
 - **Map.** `flutter_map` with OpenStreetMap tiles;
-  `flutter_map_marker_cluster` groups close markers. The map stays in place
-  while the list scrolls. After three failed tiles in a row a message with
-  "try again" replaces it; the list keeps working.
+  `flutter_map_marker_cluster` groups close markers. The map fills the
+  screen. After three failed tiles in a row a message with "try again"
+  replaces it; the list keeps working. In the dark theme a colour filter
+  darkens the tiles, on this screen only.
+- **List.** A sheet over the map with three positions: closed (number of
+  stations and the nearest distance), half and open. It never covers the
+  filters. It is dragged or moved with its button. It starts half open for
+  screen readers and without a map.
+- **Map and list.** A station chosen on the map opens the sheet to half, with
+  its card first. One chosen in the list moves the map to it, in the middle of
+  the part that stays visible.
+- **Colours.** Fuel: blue circle. Charging: teal (`#0F766E`) rounded square.
+  Groups take the kind's colour, or a neutral one for both kinds; their size
+  follows the number of stations and the zoom.
+- **Motion.** Durations and curves from `AppMotion`; none with reduced motion.
 - **Location.** In use only, after an explanation. It stays in the memory of
   the controller. Limit: 15 s. The map tiles requested from OpenStreetMap
   show it the area being viewed.
@@ -68,10 +80,22 @@ dataset's own latitude and longitude it is 77 m.
 | `test/features/station_finder/station_data_test.dart` | The bundled file, sorting, filters, links |
 | `test/features/station_finder/station_finder_flow_test.dart` | The screen by acceptance criterion, languages, themes, 2× text, accessibility |
 
-On 30/12/2026 `flutter analyze` was clean and `flutter test` passed (1,575 tests).
+On 30/12/2026 `flutter analyze` was clean and `flutter test` passed (1,581 tests).
 
-Checked by hand on 30/12/2026, Pixel 8 emulator (Android API 37), Hebrew,
-petrol vehicle:
+Checked by hand on 30/12/2026 after the redesign, same emulator as below:
+
+| Check | Result |
+|---|---|
+| Both kinds, fuel and charging, with a chosen station; Hebrew and English, light and dark | As designed |
+| Tapping a group and a marker | The group opens; the marker's card is first in the half-open sheet |
+| Dragging the sheet up and down | Open below the filters, then closed |
+| Recenter button after moving the map | Back to the town |
+| Sources button | Names and dates of all sources |
+| 2× text | No cut text or overflow, after fixing the sheet's header and the card's buttons |
+| Airplane mode, then retry | Message and list; retry shows the map and stations again. Its background was still loading when the check ended |
+
+Checked by hand on 30/12/2026 before the redesign, Pixel 8 emulator (Android
+API 37), Hebrew, petrol vehicle:
 
 | Check | Result |
 |---|---|
@@ -106,8 +130,12 @@ changed or the zip is not the version published now.
 | D2 | Spellings of one company are merged: דור-אלון, LishatechCPW, ZenEvCEP (approved) | One entry per company in the filter |
 | D3 | `flutter_map_marker_cluster` added (approved) | Grouping required by FR-04 |
 | D4 | A station chosen on the map moves to the top of the list while chosen; one chosen in the list stays in place | It may be far down the list |
-| D5 | The sources are shown above the list and at its end | The list is long |
+| D5 | The sources open from a button on the map, and are at the end of the list. The OpenStreetMap credit is always on the map | The list is long |
 | D6 | Companies are sorted by their number of stations | The common ones come first |
+| D7 | Map-first layout with a sheet (approved) | More map; the chosen station is seen without scrolling |
+| D8 | Dark map in the dark theme, on this screen only (approved) | A light map dazzles |
+| D9 | Charging is teal and not the app's green (approved) | Green means success |
+| D10 | The recenter button moves only the map, to the user or the chosen town (approved) | Distances do not change |
 
 ## 8. Known limitations
 

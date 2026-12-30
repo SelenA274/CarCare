@@ -1018,5 +1018,18 @@
   "stationLocationDenied": "Location isn't allowed. It is needed only to show the stations nearest to you. Choose a town from the list, or allow the location in the settings.",
   "stationLocationOff": "Location is turned off on this device. It is needed only to show the stations nearest to you. Choose a town from the list, or turn the location on in the settings.",
   "stationEmpty": "No station matches the filter.",
-  "stationOpenFailed": "The app couldn't be opened. The station's details are on the screen."
+  "stationOpenFailed": "The app couldn't be opened. The station's details are on the screen.",
+  "stationMetresShort": "{distance} m",
+  "stationKmShort": "{distance} km",
+  "stationFastPoints": "Fast points",
+  "stationSlowPoints": "Slow points",
+  "stationCountFuel": "{count, plural, =1{1 fuel station} other{{count} fuel stations}}",
+  "stationCountCharging": "{count, plural, =1{1 charging site} other{{count} charging sites}}",
+  "stationCountBoth": "{count, plural, =1{1 station} other{{count} stations and charging sites}}",
+  "stationNearest": "Nearest: {distance}",
+  "stationListExpand": "Show more of the list",
+  "stationListCollapse": "Show the map",
+  "stationRecenter": "Back to my location",
+  "stationRecenterTown": "Back to the centre of {town}",
+  "stationSourcesTitle": "Data sources"
 }

@@ -20,6 +20,7 @@ Station testStation(
   StationKind kind = StationKind.fuel,
   String company = 'חברה א',
   String? address = 'הדוגמה 1',
+  GeoPoint at = testUser,
   double north = 0,
   double east = 0,
   int fast = 0,
@@ -30,7 +31,7 @@ Station testStation(
   name: name,
   company: company,
   address: address,
-  location: GeoPoint(testUser.latitude + north, testUser.longitude + east),
+  location: GeoPoint(at.latitude + north, at.longitude + east),
   fastPoints: fast,
   slowPoints: slow,
 );

@@ -30,16 +30,20 @@ extension StationTexts on AppLocalizations {
     StationKind.charging => stationOperator(isolated(station.company)),
   };
 
-  /// Metres up to 1,000 and kilometres above (FSF PRD §8.4); with [town],
-  /// marked as measured from its centre (FSF-FR-12).
-  String stationDistance(double metres, Town? town) {
+  static String _number(double metres, String localeName) {
     final whole = metres.round();
-    final inMetres = whole <= 1000;
-    final distance = ltr(
-      inMetres
+    return ltr(
+      whole <= 1000
           ? NumberFormat.decimalPattern(localeName).format(whole)
           : NumberFormat('#,##0.0', localeName).format(metres / 1000),
     );
+  }
+
+  /// Metres up to 1,000 and kilometres above (FSF PRD §8.4); with [town],
+  /// marked as measured from its centre (FSF-FR-12).
+  String stationDistance(double metres, Town? town) {
+    final inMetres = metres.round() <= 1000;
+    final distance = _number(metres, localeName);
     if (town == null) {
       return inMetres ? stationMetres(distance) : stationKm(distance);
     }
@@ -48,6 +52,23 @@ extension StationTexts on AppLocalizations {
         ? stationMetresFromTown(distance, name)
         : stationKmFromTown(distance, name);
   }
+
+  /// The number and unit that [stationDistance] starts with.
+  String stationDistanceShort(double metres) {
+    final distance = _number(metres, localeName);
+    return metres.round() <= 1000
+        ? stationMetresShort(distance)
+        : stationKmShort(distance);
+  }
+
+  String stationCount(int count, Set<StationKind> kinds) => switch ((
+    kinds.contains(StationKind.fuel),
+    kinds.contains(StationKind.charging),
+  )) {
+    (true, false) => stationCountFuel(count),
+    (false, true) => stationCountCharging(count),
+    _ => stationCountBoth(count),
+  };
 
   String stationSources(StationDirectory directory) => stationSource(
     formatDate(directory.fuelDate),

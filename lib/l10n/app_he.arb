@@ -3455,5 +3455,95 @@
   "stationOpenFailed": "לא הצלחנו לפתוח את האפליקציה. פרטי התחנה מופיעים במסך.",
   "@stationOpenFailed": {
     "description": "Waze or Google Maps did not open (FSF-FR-10)."
+  },
+  "stationMetresShort": "{distance} מ'",
+  "@stationMetresShort": {
+    "description": "The start of stationMetres and stationMetresFromTown, shown stronger. Must match their first words.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "stationKmShort": "{distance} ק\"מ",
+  "@stationKmShort": {
+    "description": "The start of stationKm and stationKmFromTown, shown stronger. Must match their first words.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "stationFastPoints": "עמדות מהירות",
+  "@stationFastPoints": {
+    "description": "Label of the number of fast charging points (FSF-FR-07)."
+  },
+  "stationSlowPoints": "עמדות איטיות",
+  "@stationSlowPoints": {
+    "description": "Label of the number of slow charging points (FSF-FR-07)."
+  },
+  "stationCountFuel": "{count, plural, =1{תחנת דלק אחת} other{{count} תחנות דלק}}",
+  "@stationCountFuel": {
+    "description": "Title of the list, with fuel only.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stationCountCharging": "{count, plural, =1{אתר טעינה אחד} other{{count} אתרי טעינה}}",
+  "@stationCountCharging": {
+    "description": "Title of the list, with charging only.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stationCountBoth": "{count, plural, =1{תחנה אחת} other{{count} תחנות ואתרי טעינה}}",
+  "@stationCountBoth": {
+    "description": "Title of the list, with fuel and charging.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stationNearest": "הקרובה ביותר: {distance}",
+  "@stationNearest": {
+    "description": "Below the title of the list; the distance is a whole text such as stationMetres.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "stationListExpand": "הצגת עוד מהרשימה",
+  "@stationListExpand": {
+    "description": "Button that raises the list over the map."
+  },
+  "stationListCollapse": "הצגת המפה",
+  "@stationListCollapse": {
+    "description": "Button that lowers the list from the map."
+  },
+  "stationRecenter": "חזרה למיקום שלי",
+  "@stationRecenter": {
+    "description": "Map button; the map shows the user again."
+  },
+  "stationRecenterTown": "חזרה למרכז {town}",
+  "@stationRecenterTown": {
+    "description": "Map button; the map shows the chosen town again.",
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "stationSourcesTitle": "מקורות הנתונים",
+  "@stationSourcesTitle": {
+    "description": "Map button and title of the sheet with stationSource."
   }
 }

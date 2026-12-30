@@ -2660,4 +2660,87 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get stationOpenFailed =>
       'לא הצלחנו לפתוח את האפליקציה. פרטי התחנה מופיעים במסך.';
+
+  @override
+  String stationMetresShort(String distance) {
+    return '$distance מ\'';
+  }
+
+  @override
+  String stationKmShort(String distance) {
+    return '$distance ק\"מ';
+  }
+
+  @override
+  String get stationFastPoints => 'עמדות מהירות';
+
+  @override
+  String get stationSlowPoints => 'עמדות איטיות';
+
+  @override
+  String stationCountFuel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString תחנות דלק',
+      one: 'תחנת דלק אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stationCountCharging(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString אתרי טעינה',
+      one: 'אתר טעינה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stationCountBoth(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString תחנות ואתרי טעינה',
+      one: 'תחנה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stationNearest(String distance) {
+    return 'הקרובה ביותר: $distance';
+  }
+
+  @override
+  String get stationListExpand => 'הצגת עוד מהרשימה';
+
+  @override
+  String get stationListCollapse => 'הצגת המפה';
+
+  @override
+  String get stationRecenter => 'חזרה למיקום שלי';
+
+  @override
+  String stationRecenterTown(String town) {
+    return 'חזרה למרכז $town';
+  }
+
+  @override
+  String get stationSourcesTitle => 'מקורות הנתונים';
 }
