@@ -58,6 +58,8 @@ dependencies:
   # Find My Car (FMC): the map of the parking spot (OpenStreetMap tiles).
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  # Fuel Station Finder (FSF): groups close markers on the map (FSF-FR-04).
+  flutter_map_marker_cluster: ^8.4.4
 
 dev_dependencies:
   flutter_test:
@@ -88,6 +90,8 @@ flutter:
   # Garages and vehicle test centres (GRF), made by tool/build_garages.dart.
   assets:
     - assets/data/garages.json
+    # Fuel stations and charging sites (FSF), made by tool/build_stations.dart.
+    - assets/data/stations.json
 
   # Brand typefaces (Design System V1), bundled so no font is fetched at
   # runtime. Both are licensed under the SIL Open Font License 1.1; see

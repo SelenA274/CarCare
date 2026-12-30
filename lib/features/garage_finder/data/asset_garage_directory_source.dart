@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../../shared/location/geo_point.dart';
+import '../../../shared/location/town.dart';
 import '../domain/garage_directory.dart';
 import '../domain/repair_shop.dart';
 

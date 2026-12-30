@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/assistant/presentation/assistant_screen.dart';
 import '../../features/garage_finder/presentation/garage_finder_screen.dart';
+import '../../features/station_finder/presentation/station_finder_screen.dart';
 import '../../features/vehicles/application/garage_controller.dart';
 import '../../features/vehicles/application/garage_services.dart';
 import '../../l10n/app_localizations.dart';
@@ -45,6 +46,17 @@ class ServicesScreen extends StatelessWidget {
         onTap: () =>
             Navigator.of(context)
                 .push(GarageFinderScreen.route(services.garageFinder)),
+      ),
+      _ServiceTile(
+        key: const Key('services.stationFinder'),
+        icon: Icons.local_gas_station_outlined,
+        label: l10n.stationTitle,
+        onTap: () => Navigator.of(context).push(
+          StationFinderScreen.route(
+            services.stationFinder,
+            vehicle: garage.selectedVehicle?.details.vehicleType,
+          ),
+        ),
       ),
     ];
     return Scaffold(

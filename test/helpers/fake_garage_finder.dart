@@ -6,6 +6,7 @@ import 'package:car_care/features/garage_finder/domain/repair_shop.dart';
 import 'package:car_care/shared/links/link_opener.dart';
 import 'package:car_care/shared/location/device_location.dart';
 import 'package:car_care/shared/location/geo_point.dart';
+import 'package:car_care/shared/location/town.dart';
 
 const Town tiberias = Town(name: 'טבריה', centre: GeoPoint(32.7922, 35.5312));
 const Town haifa = Town(name: 'חיפה', centre: GeoPoint(32.8191, 34.9984));

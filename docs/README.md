@@ -8,7 +8,7 @@ documents were compared again against commit `3125fcd`
 
 ```
 docs/
-├── features/        one document per official feature (GAR, MNT, EXP, FUEL, REM, INV, AI, GRF, FMC)
+├── features/        one document per official feature (GAR, MNT, EXP, FUEL, REM, INV, AI, GRF, FMC, FSF)
 ├── architecture/    architecture, navigation, environment, account and settings
 ├── archive/         historical documents, not updated
 ├── evidence/        screenshots and test output used by the documents
@@ -47,6 +47,7 @@ The feature IDs are the requirement prefixes of the official PRDs
 | AI | AI Assistant & History Analysis | v1.0 (13/12/2026) | Lana Safadi | 🟡 Real answers not evaluated (AI-NFR-05) | [features/AI-ai-assistant.md](features/AI-ai-assistant.md) |
 | GRF | Garage Finder | v1.0 | Selen Amasha | 🟡 Device checks open | [features/GRF-garage-finder.md](features/GRF-garage-finder.md) |
 | FMC | Find My Car | v1.0 (27/12/2026) | Lana Safadi | 🟡 Implemented; device checks done, approximate location and TalkBack swipe not tested on a device; account-deletion limitation open | [features/FMC-find-my-car.md](features/FMC-find-my-car.md) |
+| FSF | Fuel Station Finder | v1.0 | Selen Amasha | 🟡 Some device checks open | [features/FSF-fuel-station-finder.md](features/FSF-fuel-station-finder.md) |
 
 The responsibilities follow the root `README.md`, which is authoritative for
 them (decided 22/12/2026). The PRD title pages show a different division
@@ -142,6 +143,7 @@ repository and are the source of truth. Current versions:
 | `CarCare_PRD_AIAssistant_v1.0.docx` | 1.0, 13/12/2026 | AI | V1.1 |
 | `CarCare_PRD_GarageFinder_v1.0.docx` | 1.0 | GRF | V1.3 |
 | `CarCare_PRD_FindMyCar_v1.0.docx` | 1.0, 27/12/2026 | FMC | V1.3 |
+| `CarCare_PRD_FuelStationFinder_v1.0.docx` | 1.0, 27/12/2026 | FSF | V1.3 |
 
 Account requirements (FR-001 – FR-005) exist only in the main PRD.
 

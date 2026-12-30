@@ -8,6 +8,7 @@ import 'package:car_care/features/garage_finder/application/garage_finder_contro
 import 'package:car_care/features/invoices/application/invoice_scan_controller.dart';
 import 'package:car_care/features/invoices/domain/invoice_repository.dart';
 import 'package:car_care/features/reminders/application/reminder_notifier.dart';
+import 'package:car_care/features/station_finder/application/station_finder_controller.dart';
 import 'package:car_care/features/vehicles/application/garage_services.dart';
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import 'fake_auth_repository.dart';
 import 'fake_files.dart';
 import 'fake_garage_finder.dart';
 import 'fake_record_repositories.dart';
+import 'fake_station_finder.dart';
 import 'fake_vehicle_repository.dart';
 
 /// Logical phone sizes used by the responsive tests.
@@ -50,6 +52,7 @@ GarageServices fakeGarageServices({
   ReminderNotifier? notifications,
   UserRecordStore? userRecord,
   GarageFinderServices? garageFinder,
+  StationFinderServices? stationFinder,
   FindMyCarServices? findMyCar,
 }) {
   final reminderRepository = reminders ?? FakeReminderRepository();
@@ -66,6 +69,7 @@ GarageServices fakeGarageServices({
     expenses: expenses ?? FakeExpenseRepository(),
     fileOpener: fileOpener ?? FakeFileOpener(),
     garageFinder: garageFinder ?? fakeGarageFinder(),
+    stationFinder: stationFinder ?? fakeStationFinder(),
     invoices: invoices ?? invoiceScanning?.invoices,
     invoiceScanning: invoiceScanning,
     assistant: assistant,

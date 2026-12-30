@@ -27,7 +27,7 @@ booking.
 
 | Screen | File |
 |---|---|
-| GRF-SCR-01 list | `presentation/garage_finder_screen.dart`, `presentation/town_picker_screen.dart` |
+| GRF-SCR-01 list | `presentation/garage_finder_screen.dart`, `lib/shared/widgets/town_picker.dart` |
 | GRF-SCR-02 details | `presentation/garage_details_screen.dart` |
 
 Opened from Services ([navigation.md](../architecture/navigation.md)).

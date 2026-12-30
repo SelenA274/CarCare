@@ -31,6 +31,8 @@ import 'package:car_care/features/garage_finder/data/asset_garage_directory_sour
 import 'package:car_care/features/maintenance/data/firestore_maintenance_repository.dart';
 import 'package:car_care/features/maintenance/domain/maintenance_record.dart';
 import 'package:car_care/features/maintenance/presentation/maintenance_messages.dart';
+import 'package:car_care/features/station_finder/application/station_finder_controller.dart';
+import 'package:car_care/features/station_finder/data/asset_station_directory_source.dart';
 import 'package:car_care/features/vehicles/application/garage_services.dart';
 import 'package:car_care/features/vehicles/data/firestore_vehicle_repository.dart';
 import 'package:car_care/features/vehicles/domain/vehicle.dart';
@@ -159,6 +161,11 @@ void main() {
           fileOpener: DeviceFileOpener(),
           garageFinder: GarageFinderServices(
             directory: AssetGarageDirectorySource(),
+            location: const GeolocatorDeviceLocation(),
+            links: const DeviceLinkOpener(),
+          ),
+          stationFinder: StationFinderServices(
+            directory: AssetStationDirectorySource(),
             location: const GeolocatorDeviceLocation(),
             links: const DeviceLinkOpener(),
           ),
