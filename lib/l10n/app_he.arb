@@ -2880,5 +2880,398 @@
   "finderOpenFailed": "לא הצלחנו לפתוח את האפליקציה. הכתובת והטלפון מופיעים במסך.",
   "@finderOpenFailed": {
     "description": "Another app could not be opened."
+  },
+  "parkingParkedHere": "חניתי כאן",
+  "@parkingParkedHere": {
+    "description": "Home button that saves the parking spot (FMC-FR-01, FR-02)."
+  },
+  "parkingLocating": "מאתרים את המיקום…",
+  "@parkingLocating": {
+    "description": "Screen-reader text while the location is read (FMC §8.3)."
+  },
+  "parkingSaving": "שומרים את החניה…",
+  "@parkingSaving": {
+    "description": "Screen-reader text while the parking is saved (FMC §8.3)."
+  },
+  "parkingLoading": "טוענים את החניה…",
+  "@parkingLoading": {
+    "description": "Screen-reader text while the saved parking loads."
+  },
+  "parkingSaved": "החניה נשמרה",
+  "@parkingSaved": {
+    "description": "Short confirmation after the server confirmed the save (FMC §8.3)."
+  },
+  "parkingSavedLate": "השינוי האחרון בחניה נשמר בכל זאת.",
+  "@parkingSavedLate": {
+    "description": "A change reported as failed reached the server later."
+  },
+  "parkingSaveFailed": "החניה לא נשמרה. {reason}",
+  "@parkingSaveFailed": {
+    "description": "Nothing was saved (FMC-FR-11). reason: the data error message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingLoadFailed": "לא הצלחנו להציג את החניה. {reason}",
+  "@parkingLoadFailed": {
+    "description": "The saved parking cannot be shown without a connection (FMC-FR-11). reason: the data error message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingCardTitle": "הרכב חונה",
+  "@parkingCardTitle": {
+    "description": "Title of the Home card of the saved parking (FMC-FR-08)."
+  },
+  "parkingCardOpen": "פתיחת פרטי החניה",
+  "@parkingCardOpen": {
+    "description": "Screen-reader hint of the parking card (opens FMC-SCR-01)."
+  },
+  "parkingTimeLeft": "נותרו {time}",
+  "@parkingTimeLeft": {
+    "description": "Time left until the parking ends (FMC-FR-08). time: e.g. '1 שע׳ 20 דק׳'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingEndsAt": "עד {time}",
+  "@parkingEndsAt": {
+    "description": "The parking end time. time: a time, or a date and time on another day.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingDurationHoursMinutes": "{hours} שע׳ {minutes} דק׳",
+  "@parkingDurationHoursMinutes": {
+    "description": "A duration of hours and minutes.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingDurationMinutes": "{minutes} דק׳",
+  "@parkingDurationMinutes": {
+    "description": "A duration in minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingTimeEnded": "זמן החניה הסתיים",
+  "@parkingTimeEnded": {
+    "description": "The end time has passed; shown until Found (FMC-FR-08, FMC-AC-14)."
+  },
+  "parkingSheetTitle": "שמירת מקום החניה",
+  "@parkingSheetTitle": {
+    "description": "Title of the location and note sheet (FMC-FR-04)."
+  },
+  "parkingLocationWhy": "כדי לשמור איפה החנית, נדרש מיקום המכשיר בזמן השימוש באפליקציה. המקום נשמר בחשבון שלך. הצגת המפה שולחת לספק המפות את האזור המוצג, וניווט ברגל מעביר ל-Google Maps את מיקום הרכב.",
+  "@parkingLocationWhy": {
+    "description": "Explanation before the system asks for location (FMC §9.3)."
+  },
+  "parkingLocationAllow": "שיתוף מיקום",
+  "@parkingLocationAllow": {
+    "description": "Continues to the system's location question."
+  },
+  "parkingLocationDenied": "אין הרשאת מיקום. אפשר לאשר אותה בהגדרות, או לשמור הערה בלבד.",
+  "@parkingLocationDenied": {
+    "description": "Location declined (FMC-FR-04, FMC-AC-06)."
+  },
+  "parkingLocationOff": "המיקום כבוי במכשיר. אפשר להפעיל אותו בהגדרות, או לשמור הערה בלבד.",
+  "@parkingLocationOff": {
+    "description": "Location services off (FMC-FR-04)."
+  },
+  "parkingLocationTimeout": "לא הצלחנו לאתר את המיקום תוך 15 שניות. אפשר לנסות שוב, או לשמור הערה בלבד.",
+  "@parkingLocationTimeout": {
+    "description": "No location within 15 s (FMC-FR-04, FMC-AC-07)."
+  },
+  "parkingLocationFound": "המיקום אותר.",
+  "@parkingLocationFound": {
+    "description": "Location read after returning from the settings."
+  },
+  "parkingSaveLocation": "שמירת המיקום",
+  "@parkingSaveLocation": {
+    "description": "Saves the location read."
+  },
+  "parkingOpenSettings": "פתיחת ההגדרות",
+  "@parkingOpenSettings": {
+    "description": "Opens the settings where location can be allowed or turned on."
+  },
+  "parkingNoteOnlyTitle": "או לשמור הערה בלבד",
+  "@parkingNoteOnlyTitle": {
+    "description": "Heading of the note-only part of the sheet (FMC-FR-04)."
+  },
+  "parkingNoteLabel": "הערה",
+  "@parkingNoteLabel": {
+    "description": "Label of the parking note field (FMC-FR-05)."
+  },
+  "parkingNoteHint": "למשל: קומה מינוס 2, עמוד B14",
+  "@parkingNoteHint": {
+    "description": "Hint of the parking note field."
+  },
+  "parkingNoteRequired": "כדי לשמור חניה בלי מיקום, יש לכתוב הערה.",
+  "@parkingNoteRequired": {
+    "description": "A note-only parking needs a note (FMC-AC-06)."
+  },
+  "parkingNoteTooLong": "ההערה יכולה להכיל עד 100 תווים.",
+  "@parkingNoteTooLong": {
+    "description": "FMC-FR-05, FMC-AC-08."
+  },
+  "parkingSaveNoteOnly": "שמירת הערה בלבד",
+  "@parkingSaveNoteOnly": {
+    "description": "Saves the parking with a note and no location (FMC-FR-04)."
+  },
+  "parkingDetailsTitle": "איפה החניתי",
+  "@parkingDetailsTitle": {
+    "description": "Title of FMC-SCR-01."
+  },
+  "parkingMapLabel": "מפת האזור של הרכב",
+  "@parkingMapLabel": {
+    "description": "Screen-reader label of the map (FMC-FR-09)."
+  },
+  "parkingMapCredit": "© OpenStreetMap contributors",
+  "@parkingMapCredit": {
+    "description": "Required credit of the map data (FMC §9.2). Not translated."
+  },
+  "parkingMarkerCar": "הרכב שלך",
+  "@parkingMarkerCar": {
+    "description": "Screen-reader label of the car's marker."
+  },
+  "parkingMarkerYou": "המיקום שלך",
+  "@parkingMarkerYou": {
+    "description": "Screen-reader label of the user's marker; also the user's entry in the map legend."
+  },
+  "parkingLegendCar": "הרכב החונה",
+  "@parkingLegendCar": {
+    "description": "Map legend entry next to the car's pin on FMC-SCR-01."
+  },
+  "parkingApproximate": "המיקום משוער, כדאי להוסיף הערה",
+  "@parkingApproximate": {
+    "description": "Accuracy worse than 50 m (FMC-FR-03, FMC-AC-05). Hebrew text from the PRD."
+  },
+  "parkingDistance": "{distance} ממך בקו אווירי",
+  "@parkingDistance": {
+    "description": "Distance between the user and the car (FMC-FR-09).",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingMeters": "{meters} מ׳",
+  "@parkingMeters": {
+    "description": "A distance under 1,000 m (FMC §8.4).",
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingKilometers": "{km} ק״מ",
+  "@parkingKilometers": {
+    "description": "A distance from 1,000 m (FMC §8.4).",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingYouExplain": "כדי להציג את המיקום שלך ואת המרחק לרכב, יש לשתף את המיקום.",
+  "@parkingYouExplain": {
+    "description": "Location not asked yet on FMC-SCR-01."
+  },
+  "parkingYouDenied": "אין הרשאת מיקום, ולכן המיקום שלך והמרחק לא מוצגים. אפשר לאשר אותה בהגדרות.",
+  "@parkingYouDenied": {
+    "description": "Location declined on FMC-SCR-01."
+  },
+  "parkingYouOff": "המיקום כבוי במכשיר, ולכן המיקום שלך והמרחק לא מוצגים.",
+  "@parkingYouOff": {
+    "description": "Location services off on FMC-SCR-01."
+  },
+  "parkingYouTimeout": "לא הצלחנו לאתר את המיקום שלך, ולכן המרחק לא מוצג.",
+  "@parkingYouTimeout": {
+    "description": "No user location within 15 s on FMC-SCR-01."
+  },
+  "parkingSavedAt": "נשמרה {time}",
+  "@parkingSavedAt": {
+    "description": "When the parking was saved. time: a time, or a date and time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingDetailsSection": "פרטי החניה",
+  "@parkingDetailsSection": {
+    "description": "Heading of the editable details."
+  },
+  "parkingEndTimeLabel": "שעת סיום",
+  "@parkingEndTimeLabel": {
+    "description": "Label of the optional end time (FMC-FR-06)."
+  },
+  "parkingEndTimeNone": "לא נקבעה",
+  "@parkingEndTimeNone": {
+    "description": "No end time."
+  },
+  "parkingSetEndTime": "קביעת שעת סיום",
+  "@parkingSetEndTime": {
+    "description": "Adds an end time."
+  },
+  "parkingEndDate": "תאריך",
+  "@parkingEndDate": {
+    "description": "Changes the end date."
+  },
+  "parkingEndHour": "שעה",
+  "@parkingEndHour": {
+    "description": "Changes the end time of day."
+  },
+  "parkingRemoveEndTime": "הסרת שעת הסיום",
+  "@parkingRemoveEndTime": {
+    "description": "Removes the end time and the reminder."
+  },
+  "parkingEndTimeInPast": "שעת הסיום עברה. יש לבחור שעה מאוחרת יותר.",
+  "@parkingEndTimeInPast": {
+    "description": "A newly chosen end time in the past (FMC-AC-10)."
+  },
+  "parkingReminderLabel": "תזכורת לפני הסיום",
+  "@parkingReminderLabel": {
+    "description": "Label of the reminder options (FMC-FR-06)."
+  },
+  "parkingReminderNone": "ללא",
+  "@parkingReminderNone": {
+    "description": "No reminder."
+  },
+  "parkingReminderOption": "{minutes} דק׳ לפני",
+  "@parkingReminderOption": {
+    "description": "A reminder option.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingReminderPassedHint": "תזכורת שמועדה כבר עבר אינה זמינה.",
+  "@parkingReminderPassedHint": {
+    "description": "Some options are disabled (FMC-FR-06)."
+  },
+  "parkingReminderPassed": "מועד התזכורת כבר עבר. אפשר לבחור תזכורת קצרה יותר או ללא.",
+  "@parkingReminderPassed": {
+    "description": "A newly chosen reminder already due."
+  },
+  "parkingEditDetails": "עריכת פרטי החניה",
+  "@parkingEditDetails": {
+    "description": "The pencil on FMC-SCR-01: opens the note, end time and reminder (FMC-FR-05 to FR-07)."
+  },
+  "parkingReminderTime": "תזכורת",
+  "@parkingReminderTime": {
+    "description": "Label of the time the parking reminder is shown, on FMC-SCR-01."
+  },
+  "parkingSaveChanges": "שמירת השינויים",
+  "@parkingSaveChanges": {
+    "description": "Saves the note, end time and reminder."
+  },
+  "parkingChangesSaved": "השינויים נשמרו",
+  "@parkingChangesSaved": {
+    "description": "The server confirmed the changes."
+  },
+  "parkingChangesFailed": "השינויים לא נשמרו. {reason}",
+  "@parkingChangesFailed": {
+    "description": "Nothing was changed (FMC-FR-11). reason: the data error message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingReminderNotAllowed": "ההתראות כבויות, ולכן לא תתקבל תזכורת. שעת הסיום נשמרה.",
+  "@parkingReminderNotAllowed": {
+    "description": "Notification permission denied (FMC-FR-07, FMC-AC-12)."
+  },
+  "parkingReminderUnavailable": "אין תזכורות במכשיר הזה. שעת הסיום נשמרה.",
+  "@parkingReminderUnavailable": {
+    "description": "No notifications in this build."
+  },
+  "parkingNavigate": "ניווט ברגל",
+  "@parkingNavigate": {
+    "description": "Opens a walking route in Google Maps (FMC-FR-10)."
+  },
+  "parkingNavigateOffline": "נדרש חיבור לאינטרנט כדי לפתוח ניווט.",
+  "@parkingNavigateOffline": {
+    "description": "No internet (FMC-FR-10, FR-11)."
+  },
+  "parkingNavigateFailed": "לא הצלחנו לפתוח את Google Maps.",
+  "@parkingNavigateFailed": {
+    "description": "No app or browser opened the route (FMC-FR-10)."
+  },
+  "parkingFound": "מצאתי",
+  "@parkingFound": {
+    "description": "Removes the parking and its reminder (FMC-FR-12)."
+  },
+  "parkingFoundTitle": "מצאת את הרכב?",
+  "@parkingFoundTitle": {
+    "description": "Confirmation before Found removes the parking (FMC-FR-12)."
+  },
+  "parkingFoundBody": "החניה השמורה והתזכורת שלה יימחקו.",
+  "@parkingFoundBody": {
+    "description": "Confirmation text before Found."
+  },
+  "parkingFoundFailed": "החניה לא הוסרה. {reason}",
+  "@parkingFoundFailed": {
+    "description": "Found failed (FMC-FR-11). reason: the data error message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingParkedElsewhere": "חניתי במקום חדש",
+  "@parkingParkedElsewhere": {
+    "description": "Replaces the parking, after a confirmation (FMC-FR-13)."
+  },
+  "parkingReplaceTitle": "להחליף את החניה השמורה?",
+  "@parkingReplaceTitle": {
+    "description": "Confirmation before replacing (FMC-FR-13)."
+  },
+  "parkingReplaceBody": "החניה הנוכחית והתזכורת שלה יוחלפו במיקום הנוכחי שלך.",
+  "@parkingReplaceBody": {
+    "description": "Confirmation text before replacing."
+  },
+  "parkingReplaceConfirm": "החלפה",
+  "@parkingReplaceConfirm": {
+    "description": "Confirms the replacement."
+  },
+  "parkingGone": "החניה הזו כבר לא שמורה.",
+  "@parkingGone": {
+    "description": "The spot was found or removed, e.g. on another device."
+  },
+  "parkingNotificationTitle": "זמן החניה עומד להסתיים",
+  "@parkingNotificationTitle": {
+    "description": "Parking reminder notification title (FMC-FR-07). Never contains the location or the note."
+  },
+  "parkingNotificationBody": "החניה מסתיימת בעוד {minutes} דקות.",
+  "@parkingNotificationBody": {
+    "description": "Parking reminder notification text. Never contains the location or the note.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingMapUnavailable": "לא ניתן לטעון את המפה. מיקום הרכב וניווט ההליכה עדיין זמינים.",
+  "@parkingMapUnavailable": {
+    "description": "Map tiles failed to load (offline or the tile server is unavailable)."
   }
 }

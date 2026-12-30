@@ -3,6 +3,7 @@ import 'package:car_care/app/app.dart';
 import 'package:car_care/app/appearance/language_preference.dart';
 import 'package:car_care/app/appearance/theme_preference.dart';
 import 'package:car_care/features/assistant/domain/assistant.dart';
+import 'package:car_care/features/find_my_car/application/find_my_car_services.dart';
 import 'package:car_care/features/garage_finder/application/garage_finder_controller.dart';
 import 'package:car_care/features/invoices/application/invoice_scan_controller.dart';
 import 'package:car_care/features/invoices/domain/invoice_repository.dart';
@@ -49,6 +50,7 @@ GarageServices fakeGarageServices({
   ReminderNotifier? notifications,
   UserRecordStore? userRecord,
   GarageFinderServices? garageFinder,
+  FindMyCarServices? findMyCar,
 }) {
   final reminderRepository = reminders ?? FakeReminderRepository();
   return GarageServices(
@@ -69,6 +71,7 @@ GarageServices fakeGarageServices({
     assistant: assistant,
     notifications: notifications,
     userRecord: userRecord,
+    findMyCar: findMyCar,
   );
 }
 
@@ -83,6 +86,10 @@ Future<void> pumpCarCareApp(
   LanguageController? languageController,
   Size size = PhoneSizes.standard,
   double textScale = 1,
+
+  /// `false` while something keeps a progress indicator running: a few
+  /// frames are pumped instead of settling.
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -103,7 +110,12 @@ Future<void> pumpCarCareApp(
       languageController: languageController,
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
 }
 
 /// The localized strings for [locale], to assert on real resource text

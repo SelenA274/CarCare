@@ -814,5 +814,179 @@
   "finderNavigateWith": "Navigate with",
   "finderOpenMaps": "Show in Google Maps",
   "finderOffline": "An internet connection is needed to open navigation or maps.",
-  "finderOpenFailed": "The app couldn't be opened. The address and phone are on the screen."
+  "finderOpenFailed": "The app couldn't be opened. The address and phone are on the screen.",
+  "parkingParkedHere": "Parked here",
+  "parkingLocating": "Finding your location…",
+  "parkingSaving": "Saving your parking…",
+  "parkingLoading": "Loading your parking…",
+  "parkingSaved": "Parking saved",
+  "parkingSavedLate": "Your last parking change was saved after all.",
+  "parkingSaveFailed": "The parking wasn't saved. {reason}",
+  "@parkingSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingLoadFailed": "Your parking can't be shown. {reason}",
+  "@parkingLoadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingCardTitle": "Car parked",
+  "parkingCardOpen": "Open parking details",
+  "parkingTimeLeft": "{time} left",
+  "@parkingTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingEndsAt": "Until {time}",
+  "@parkingEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingDurationHoursMinutes": "{hours} h {minutes} min",
+  "@parkingDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingDurationMinutes": "{minutes} min",
+  "@parkingDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingTimeEnded": "Parking time has ended",
+  "parkingSheetTitle": "Save where you parked",
+  "parkingLocationWhy": "To save where you parked, CarCare needs your device's location while you use the app. The spot is saved in your account. Showing the map sends the area shown to the map provider, and walking directions send the car's location to Google Maps.",
+  "parkingLocationAllow": "Share location",
+  "parkingLocationDenied": "Location isn't allowed. You can allow it in the settings, or save a note only.",
+  "parkingLocationOff": "Location is turned off on this device. You can turn it on in the settings, or save a note only.",
+  "parkingLocationTimeout": "We couldn't find your location within 15 seconds. Try again, or save a note only.",
+  "parkingLocationFound": "Your location was found.",
+  "parkingSaveLocation": "Save this location",
+  "parkingOpenSettings": "Open settings",
+  "parkingNoteOnlyTitle": "Or save a note only",
+  "parkingNoteLabel": "Note",
+  "parkingNoteHint": "For example: level -2, pillar B14",
+  "parkingNoteRequired": "Write a note to save your parking without a location.",
+  "parkingNoteTooLong": "The note can be up to 100 characters.",
+  "parkingSaveNoteOnly": "Save note only",
+  "parkingDetailsTitle": "Where I parked",
+  "parkingMapLabel": "Map of the area around your car",
+  "parkingMapCredit": "© OpenStreetMap contributors",
+  "parkingMarkerCar": "Your car",
+  "parkingMarkerYou": "Your location",
+  "parkingLegendCar": "Parked car",
+  "parkingApproximate": "The location is approximate. Consider adding a note.",
+  "parkingDistance": "{distance} from you in a straight line",
+  "@parkingDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingMeters": "{meters} m",
+  "@parkingMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingKilometers": "{km} km",
+  "@parkingKilometers": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingYouExplain": "To show where you are and the distance to your car, share your location.",
+  "parkingYouDenied": "Location isn't allowed, so your location and the distance aren't shown. You can allow it in the settings.",
+  "parkingYouOff": "Location is turned off on this device, so your location and the distance aren't shown.",
+  "parkingYouTimeout": "We couldn't find your location, so the distance isn't shown.",
+  "parkingSavedAt": "Saved {time}",
+  "@parkingSavedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingDetailsSection": "Parking details",
+  "parkingEndTimeLabel": "End time",
+  "parkingEndTimeNone": "Not set",
+  "parkingSetEndTime": "Set end time",
+  "parkingEndDate": "Date",
+  "parkingEndHour": "Time",
+  "parkingRemoveEndTime": "Remove end time",
+  "parkingEndTimeInPast": "That time has passed. Choose a later time.",
+  "parkingReminderLabel": "Reminder before the end",
+  "parkingReminderNone": "None",
+  "parkingReminderOption": "{minutes} min before",
+  "@parkingReminderOption": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingReminderPassedHint": "Reminders whose time has already passed aren't available.",
+  "parkingReminderPassed": "That reminder's time has passed. Choose a shorter one or none.",
+  "parkingEditDetails": "Edit parking details",
+  "parkingReminderTime": "Reminder",
+  "parkingSaveChanges": "Save changes",
+  "parkingChangesSaved": "Changes saved",
+  "parkingChangesFailed": "The changes weren't saved. {reason}",
+  "@parkingChangesFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingReminderNotAllowed": "Notifications are off, so you won't get a reminder. The end time was saved.",
+  "parkingReminderUnavailable": "Reminders aren't available on this device. The end time was saved.",
+  "parkingNavigate": "Navigate to car",
+  "parkingNavigateOffline": "An internet connection is needed to open directions.",
+  "parkingNavigateFailed": "Google Maps couldn't be opened.",
+  "parkingFound": "Found my car",
+  "parkingFoundTitle": "Found your car?",
+  "parkingFoundBody": "The saved parking and its reminder will be removed.",
+  "parkingFoundFailed": "The parking wasn't removed. {reason}",
+  "@parkingFoundFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingParkedElsewhere": "New parking",
+  "parkingReplaceTitle": "Replace the saved parking?",
+  "parkingReplaceBody": "The current parking and its reminder will be replaced by where you are now.",
+  "parkingReplaceConfirm": "Replace",
+  "parkingGone": "This parking is no longer saved.",
+  "parkingNotificationTitle": "Parking time is almost up",
+  "parkingNotificationBody": "Your parking ends in {minutes} minutes.",
+  "parkingMapUnavailable": "The map couldn't load. The car's position and walking directions are still available."
 }

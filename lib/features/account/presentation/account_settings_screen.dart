@@ -10,6 +10,7 @@ import '../../../shared/presentation/record_formats.dart';
 import '../../auth/application/sign_out_controller.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/auth_messages.dart';
+import '../../find_my_car/application/parking_account_cleanup.dart';
 import '../../reminders/application/reminder_notifier.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../application/account_deletion.dart';
@@ -24,10 +25,16 @@ class AccountSettingsScreen extends StatefulWidget {
     required this.repository,
     required this.services,
     required this.ownerId,
+    this.parkingCleanup,
   });
 
   final AuthRepository repository;
   final GarageServices services;
+
+  /// Find My Car's part of account deletion, with the signed-in session's
+  /// parking controller and reminder. Without it, but with Find My Car in
+  /// this build, the spot and the marker are still deleted.
+  final ParkingAccountCleanup? parkingCleanup;
   final String ownerId;
 
   static const int maxDisplayNameLength = 50;
@@ -50,7 +57,19 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           vehicles: widget.services.repository,
           userRecord: widget.services.userRecord!,
           notifications: widget.services.notifications,
+          parking: widget.parkingCleanup ?? _parkingCleanupOf(widget.services),
         );
+
+  static ParkingAccountCleanup? _parkingCleanupOf(GarageServices services) {
+    final findMyCar = services.findMyCar;
+    return findMyCar == null
+        ? null
+        : ParkingAccountCleanup(
+            repository: findMyCar.repository,
+            markers: findMyCar.markers,
+          );
+  }
+
   bool _savingName = false;
   NotificationPermission? _permission;
 

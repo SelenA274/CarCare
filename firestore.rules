@@ -41,6 +41,85 @@ service cloud.firestore {
       allow delete: if signedInAs(uid);
     }
 
+    // ------------------------------------------------------- Find My Car
+    // users/{uid}/parking/current – the account's single parking spot
+    // (FMC PRD §9.1), independent of vehicles (FMC-FR-15). Owner only
+    // (FMC-FR-14); no other document id exists.
+    //
+    // A new or replacing spot ("Parked somewhere new", FMC-FR-13) gets the
+    // server's time, and its end time and reminder must be ahead. An edit
+    // keeps the time saved and the location and changes only the note, the
+    // end time and the reminder; an end time or reminder kept unchanged is
+    // not checked against the clock, so a spot whose time ended stays
+    // editable until "Found" (FMC-FR-08, decision D3).
+    match /users/{uid}/parking/{spotId} {
+      allow read: if signedInAs(uid) && spotId == 'current';
+
+      allow create: if signedInAs(uid) && spotId == 'current'
+        && isValidParkingSpot(request.resource.data, uid)
+        && isNewParkingSpot(request.resource.data);
+
+      allow update: if signedInAs(uid) && spotId == 'current'
+        && isValidParkingSpot(request.resource.data, uid)
+        && (isNewParkingSpot(request.resource.data)
+            || isParkingEdit(resource.data, request.resource.data));
+
+      // "Found" (FMC-FR-12) and account deletion (FMC-FR-15).
+      allow delete: if signedInAs(uid) && spotId == 'current';
+    }
+
+    // ParkingValidators.stored() in the app; the note is counted in UTF-16
+    // code units on both sides (TextLimit).
+    function isValidParkingSpot(data, uid) {
+      return data.keys().hasAll(['ownerId', 'savedAt', 'latitude',
+            'longitude', 'accuracyMeters', 'note', 'endTime',
+            'reminderMinutes'])
+        && data.keys().hasOnly(['ownerId', 'savedAt', 'latitude',
+            'longitude', 'accuracyMeters', 'note', 'endTime',
+            'reminderMinutes'])
+        && data.ownerId == uid
+        && data.savedAt is timestamp
+        && ((data.latitude == null && data.longitude == null
+             && data.accuracyMeters == null
+             && isRequiredText(data.note, 100))
+          || (data.latitude is number && data.longitude is number
+             && data.latitude >= -90 && data.latitude <= 90
+             && data.longitude >= -180 && data.longitude <= 180
+             && (data.accuracyMeters == null
+                 || (data.accuracyMeters is number
+                     && data.accuracyMeters > 0
+                     && data.accuracyMeters <= 100000))
+             && isOptionalText(data.note, 100)))
+        && (data.endTime == null || data.endTime is timestamp)
+        && (data.reminderMinutes == null
+            || (data.endTime != null
+                && data.reminderMinutes is int
+                && data.reminderMinutes in [5, 10, 15, 30]));
+    }
+
+    function isNewParkingSpot(data) {
+      return data.savedAt == request.time
+        && (data.endTime == null || data.endTime > request.time)
+        && isParkingReminderAhead(data);
+    }
+
+    function isParkingEdit(before, after) {
+      return after.diff(before).affectedKeys()
+          .hasOnly(['note', 'endTime', 'reminderMinutes'])
+        && (after.endTime == before.endTime
+            || after.endTime == null
+            || after.endTime > request.time)
+        && ((after.endTime == before.endTime
+             && after.reminderMinutes == before.reminderMinutes)
+            || isParkingReminderAhead(after));
+    }
+
+    function isParkingReminderAhead(data) {
+      return data.reminderMinutes == null
+        || data.endTime - duration.value(data.reminderMinutes, 'm')
+            > request.time;
+    }
+
     // ---------------------------------------------------------------- F1
     // users/{uid}/vehicles/{vehicleId} – My Garage (GAR §9.1).
     //

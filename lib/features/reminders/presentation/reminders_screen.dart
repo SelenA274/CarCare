@@ -8,6 +8,7 @@ import '../../../shared/application/live_list.dart';
 import '../../../shared/formatting/calendar_date.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../../shared/widgets/result_snack_bar.dart';
+import '../../find_my_car/domain/parking_notification.dart';
 import '../../vehicles/application/garage_controller.dart';
 import '../../vehicles/application/garage_services.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -386,8 +387,9 @@ class _DebugMenu extends StatelessWidget {
     if (test == _DebugTest.clear) {
       // Scheduled and already shown ones (cancel removes both).
       final ids = {
+        // The parking reminder (Find My Car) is not a test notification.
         for (final id in await notifier.pendingIds())
-          if (id < 0) id,
+          if (id < 0 && id != ParkingNotification.id) id,
         -1,
         -301,
         for (var i = 1; i <= _count; i++) ...[-100 - i, -200 - i],

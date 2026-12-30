@@ -3989,6 +3989,486 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא הצלחנו לפתוח את האפליקציה. הכתובת והטלפון מופיעים במסך.'**
   String get finderOpenFailed;
+
+  /// Home button that saves the parking spot (FMC-FR-01, FR-02).
+  ///
+  /// In he, this message translates to:
+  /// **'חניתי כאן'**
+  String get parkingParkedHere;
+
+  /// Screen-reader text while the location is read (FMC §8.3).
+  ///
+  /// In he, this message translates to:
+  /// **'מאתרים את המיקום…'**
+  String get parkingLocating;
+
+  /// Screen-reader text while the parking is saved (FMC §8.3).
+  ///
+  /// In he, this message translates to:
+  /// **'שומרים את החניה…'**
+  String get parkingSaving;
+
+  /// Screen-reader text while the saved parking loads.
+  ///
+  /// In he, this message translates to:
+  /// **'טוענים את החניה…'**
+  String get parkingLoading;
+
+  /// Short confirmation after the server confirmed the save (FMC §8.3).
+  ///
+  /// In he, this message translates to:
+  /// **'החניה נשמרה'**
+  String get parkingSaved;
+
+  /// A change reported as failed reached the server later.
+  ///
+  /// In he, this message translates to:
+  /// **'השינוי האחרון בחניה נשמר בכל זאת.'**
+  String get parkingSavedLate;
+
+  /// Nothing was saved (FMC-FR-11). reason: the data error message.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה לא נשמרה. {reason}'**
+  String parkingSaveFailed(String reason);
+
+  /// The saved parking cannot be shown without a connection (FMC-FR-11). reason: the data error message.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו להציג את החניה. {reason}'**
+  String parkingLoadFailed(String reason);
+
+  /// Title of the Home card of the saved parking (FMC-FR-08).
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב חונה'**
+  String get parkingCardTitle;
+
+  /// Screen-reader hint of the parking card (opens FMC-SCR-01).
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת פרטי החניה'**
+  String get parkingCardOpen;
+
+  /// Time left until the parking ends (FMC-FR-08). time: e.g. '1 שע׳ 20 דק׳'.
+  ///
+  /// In he, this message translates to:
+  /// **'נותרו {time}'**
+  String parkingTimeLeft(String time);
+
+  /// The parking end time. time: a time, or a date and time on another day.
+  ///
+  /// In he, this message translates to:
+  /// **'עד {time}'**
+  String parkingEndsAt(String time);
+
+  /// A duration of hours and minutes.
+  ///
+  /// In he, this message translates to:
+  /// **'{hours} שע׳ {minutes} דק׳'**
+  String parkingDurationHoursMinutes(int hours, int minutes);
+
+  /// A duration in minutes.
+  ///
+  /// In he, this message translates to:
+  /// **'{minutes} דק׳'**
+  String parkingDurationMinutes(int minutes);
+
+  /// The end time has passed; shown until Found (FMC-FR-08, FMC-AC-14).
+  ///
+  /// In he, this message translates to:
+  /// **'זמן החניה הסתיים'**
+  String get parkingTimeEnded;
+
+  /// Title of the location and note sheet (FMC-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'שמירת מקום החניה'**
+  String get parkingSheetTitle;
+
+  /// Explanation before the system asks for location (FMC §9.3).
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לשמור איפה החנית, נדרש מיקום המכשיר בזמן השימוש באפליקציה. המקום נשמר בחשבון שלך. הצגת המפה שולחת לספק המפות את האזור המוצג, וניווט ברגל מעביר ל-Google Maps את מיקום הרכב.'**
+  String get parkingLocationWhy;
+
+  /// Continues to the system's location question.
+  ///
+  /// In he, this message translates to:
+  /// **'שיתוף מיקום'**
+  String get parkingLocationAllow;
+
+  /// Location declined (FMC-FR-04, FMC-AC-06).
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאת מיקום. אפשר לאשר אותה בהגדרות, או לשמור הערה בלבד.'**
+  String get parkingLocationDenied;
+
+  /// Location services off (FMC-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום כבוי במכשיר. אפשר להפעיל אותו בהגדרות, או לשמור הערה בלבד.'**
+  String get parkingLocationOff;
+
+  /// No location within 15 s (FMC-FR-04, FMC-AC-07).
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לאתר את המיקום תוך 15 שניות. אפשר לנסות שוב, או לשמור הערה בלבד.'**
+  String get parkingLocationTimeout;
+
+  /// Location read after returning from the settings.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום אותר.'**
+  String get parkingLocationFound;
+
+  /// Saves the location read.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירת המיקום'**
+  String get parkingSaveLocation;
+
+  /// Opens the settings where location can be allowed or turned on.
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחת ההגדרות'**
+  String get parkingOpenSettings;
+
+  /// Heading of the note-only part of the sheet (FMC-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'או לשמור הערה בלבד'**
+  String get parkingNoteOnlyTitle;
+
+  /// Label of the parking note field (FMC-FR-05).
+  ///
+  /// In he, this message translates to:
+  /// **'הערה'**
+  String get parkingNoteLabel;
+
+  /// Hint of the parking note field.
+  ///
+  /// In he, this message translates to:
+  /// **'למשל: קומה מינוס 2, עמוד B14'**
+  String get parkingNoteHint;
+
+  /// A note-only parking needs a note (FMC-AC-06).
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לשמור חניה בלי מיקום, יש לכתוב הערה.'**
+  String get parkingNoteRequired;
+
+  /// FMC-FR-05, FMC-AC-08.
+  ///
+  /// In he, this message translates to:
+  /// **'ההערה יכולה להכיל עד 100 תווים.'**
+  String get parkingNoteTooLong;
+
+  /// Saves the parking with a note and no location (FMC-FR-04).
+  ///
+  /// In he, this message translates to:
+  /// **'שמירת הערה בלבד'**
+  String get parkingSaveNoteOnly;
+
+  /// Title of FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'איפה החניתי'**
+  String get parkingDetailsTitle;
+
+  /// Screen-reader label of the map (FMC-FR-09).
+  ///
+  /// In he, this message translates to:
+  /// **'מפת האזור של הרכב'**
+  String get parkingMapLabel;
+
+  /// Required credit of the map data (FMC §9.2). Not translated.
+  ///
+  /// In he, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get parkingMapCredit;
+
+  /// Screen-reader label of the car's marker.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב שלך'**
+  String get parkingMarkerCar;
+
+  /// Screen-reader label of the user's marker; also the user's entry in the map legend.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום שלך'**
+  String get parkingMarkerYou;
+
+  /// Map legend entry next to the car's pin on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכב החונה'**
+  String get parkingLegendCar;
+
+  /// Accuracy worse than 50 m (FMC-FR-03, FMC-AC-05). Hebrew text from the PRD.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום משוער, כדאי להוסיף הערה'**
+  String get parkingApproximate;
+
+  /// Distance between the user and the car (FMC-FR-09).
+  ///
+  /// In he, this message translates to:
+  /// **'{distance} ממך בקו אווירי'**
+  String parkingDistance(String distance);
+
+  /// A distance under 1,000 m (FMC §8.4).
+  ///
+  /// In he, this message translates to:
+  /// **'{meters} מ׳'**
+  String parkingMeters(String meters);
+
+  /// A distance from 1,000 m (FMC §8.4).
+  ///
+  /// In he, this message translates to:
+  /// **'{km} ק״מ'**
+  String parkingKilometers(String km);
+
+  /// Location not asked yet on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'כדי להציג את המיקום שלך ואת המרחק לרכב, יש לשתף את המיקום.'**
+  String get parkingYouExplain;
+
+  /// Location declined on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאת מיקום, ולכן המיקום שלך והמרחק לא מוצגים. אפשר לאשר אותה בהגדרות.'**
+  String get parkingYouDenied;
+
+  /// Location services off on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'המיקום כבוי במכשיר, ולכן המיקום שלך והמרחק לא מוצגים.'**
+  String get parkingYouOff;
+
+  /// No user location within 15 s on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לאתר את המיקום שלך, ולכן המרחק לא מוצג.'**
+  String get parkingYouTimeout;
+
+  /// When the parking was saved. time: a time, or a date and time.
+  ///
+  /// In he, this message translates to:
+  /// **'נשמרה {time}'**
+  String parkingSavedAt(String time);
+
+  /// Heading of the editable details.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי החניה'**
+  String get parkingDetailsSection;
+
+  /// Label of the optional end time (FMC-FR-06).
+  ///
+  /// In he, this message translates to:
+  /// **'שעת סיום'**
+  String get parkingEndTimeLabel;
+
+  /// No end time.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נקבעה'**
+  String get parkingEndTimeNone;
+
+  /// Adds an end time.
+  ///
+  /// In he, this message translates to:
+  /// **'קביעת שעת סיום'**
+  String get parkingSetEndTime;
+
+  /// Changes the end date.
+  ///
+  /// In he, this message translates to:
+  /// **'תאריך'**
+  String get parkingEndDate;
+
+  /// Changes the end time of day.
+  ///
+  /// In he, this message translates to:
+  /// **'שעה'**
+  String get parkingEndHour;
+
+  /// Removes the end time and the reminder.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת שעת הסיום'**
+  String get parkingRemoveEndTime;
+
+  /// A newly chosen end time in the past (FMC-AC-10).
+  ///
+  /// In he, this message translates to:
+  /// **'שעת הסיום עברה. יש לבחור שעה מאוחרת יותר.'**
+  String get parkingEndTimeInPast;
+
+  /// Label of the reminder options (FMC-FR-06).
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורת לפני הסיום'**
+  String get parkingReminderLabel;
+
+  /// No reminder.
+  ///
+  /// In he, this message translates to:
+  /// **'ללא'**
+  String get parkingReminderNone;
+
+  /// A reminder option.
+  ///
+  /// In he, this message translates to:
+  /// **'{minutes} דק׳ לפני'**
+  String parkingReminderOption(int minutes);
+
+  /// Some options are disabled (FMC-FR-06).
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורת שמועדה כבר עבר אינה זמינה.'**
+  String get parkingReminderPassedHint;
+
+  /// A newly chosen reminder already due.
+  ///
+  /// In he, this message translates to:
+  /// **'מועד התזכורת כבר עבר. אפשר לבחור תזכורת קצרה יותר או ללא.'**
+  String get parkingReminderPassed;
+
+  /// The pencil on FMC-SCR-01: opens the note, end time and reminder (FMC-FR-05 to FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת פרטי החניה'**
+  String get parkingEditDetails;
+
+  /// Label of the time the parking reminder is shown, on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורת'**
+  String get parkingReminderTime;
+
+  /// Saves the note, end time and reminder.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירת השינויים'**
+  String get parkingSaveChanges;
+
+  /// The server confirmed the changes.
+  ///
+  /// In he, this message translates to:
+  /// **'השינויים נשמרו'**
+  String get parkingChangesSaved;
+
+  /// Nothing was changed (FMC-FR-11). reason: the data error message.
+  ///
+  /// In he, this message translates to:
+  /// **'השינויים לא נשמרו. {reason}'**
+  String parkingChangesFailed(String reason);
+
+  /// Notification permission denied (FMC-FR-07, FMC-AC-12).
+  ///
+  /// In he, this message translates to:
+  /// **'ההתראות כבויות, ולכן לא תתקבל תזכורת. שעת הסיום נשמרה.'**
+  String get parkingReminderNotAllowed;
+
+  /// No notifications in this build.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תזכורות במכשיר הזה. שעת הסיום נשמרה.'**
+  String get parkingReminderUnavailable;
+
+  /// Opens a walking route in Google Maps (FMC-FR-10).
+  ///
+  /// In he, this message translates to:
+  /// **'ניווט ברגל'**
+  String get parkingNavigate;
+
+  /// No internet (FMC-FR-10, FR-11).
+  ///
+  /// In he, this message translates to:
+  /// **'נדרש חיבור לאינטרנט כדי לפתוח ניווט.'**
+  String get parkingNavigateOffline;
+
+  /// No app or browser opened the route (FMC-FR-10).
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את Google Maps.'**
+  String get parkingNavigateFailed;
+
+  /// Removes the parking and its reminder (FMC-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'מצאתי'**
+  String get parkingFound;
+
+  /// Confirmation before Found removes the parking (FMC-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'מצאת את הרכב?'**
+  String get parkingFoundTitle;
+
+  /// Confirmation text before Found.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה השמורה והתזכורת שלה יימחקו.'**
+  String get parkingFoundBody;
+
+  /// Found failed (FMC-FR-11). reason: the data error message.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה לא הוסרה. {reason}'**
+  String parkingFoundFailed(String reason);
+
+  /// Replaces the parking, after a confirmation (FMC-FR-13).
+  ///
+  /// In he, this message translates to:
+  /// **'חניתי במקום חדש'**
+  String get parkingParkedElsewhere;
+
+  /// Confirmation before replacing (FMC-FR-13).
+  ///
+  /// In he, this message translates to:
+  /// **'להחליף את החניה השמורה?'**
+  String get parkingReplaceTitle;
+
+  /// Confirmation text before replacing.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה הנוכחית והתזכורת שלה יוחלפו במיקום הנוכחי שלך.'**
+  String get parkingReplaceBody;
+
+  /// Confirms the replacement.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפה'**
+  String get parkingReplaceConfirm;
+
+  /// The spot was found or removed, e.g. on another device.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה הזו כבר לא שמורה.'**
+  String get parkingGone;
+
+  /// Parking reminder notification title (FMC-FR-07). Never contains the location or the note.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן החניה עומד להסתיים'**
+  String get parkingNotificationTitle;
+
+  /// Parking reminder notification text. Never contains the location or the note.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה מסתיימת בעוד {minutes} דקות.'**
+  String parkingNotificationBody(int minutes);
+
+  /// Map tiles failed to load (offline or the tile server is unavailable).
+  ///
+  /// In he, this message translates to:
+  /// **'לא ניתן לטעון את המפה. מיקום הרכב וניווט ההליכה עדיין זמינים.'**
+  String get parkingMapUnavailable;
 }
 
 class _AppLocalizationsDelegate

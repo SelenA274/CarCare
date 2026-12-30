@@ -52,8 +52,12 @@
 
 ## Graphify
 - Use the existing AST-only graph for code navigation.
+- For development tasks, consult the existing `graphify-out/` graph before exploring the codebase.
+- Use it to identify relevant files, architecture, and dependencies.
 - Verify graph findings against source code.
-- Update only when needed using `graphify update .`.
+- Inform the user if the graph is outdated.
+- Never rebuild or update the graph without the user's approval.
+- Once approved, update only when needed using `graphify update .`.
 - Preserve existing exclusions.
 - Never launch AI-based graph analysis without approval.
 - Read PRDs, security rules, and SQL directly when needed.
