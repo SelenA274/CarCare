@@ -2501,6 +2501,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'That reminder\'s time has passed. Choose a shorter one or none.';
 
   @override
+  String get parkingEditDetails => 'Edit parking details';
+
+  @override
+  String get parkingReminderTime => 'Reminder';
+
+  @override
   String get parkingSaveChanges => 'Save changes';
 
   @override
@@ -2520,7 +2526,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminders aren\'t available on this device. The end time was saved.';
 
   @override
-  String get parkingNavigate => 'Walking directions';
+  String get parkingNavigate => 'Navigate to car';
 
   @override
   String get parkingNavigateOffline =>
@@ -2530,7 +2536,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parkingNavigateFailed => 'Google Maps couldn\'t be opened.';
 
   @override
-  String get parkingFound => 'Found it';
+  String get parkingFound => 'Found my car';
+
+  @override
+  String get parkingFoundTitle => 'Found your car?';
+
+  @override
+  String get parkingFoundBody =>
+      'The saved parking and its reminder will be removed.';
 
   @override
   String parkingFoundFailed(String reason) {
@@ -2538,7 +2551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get parkingParkedElsewhere => 'Parked somewhere new';
+  String get parkingParkedElsewhere => 'New parking';
 
   @override
   String get parkingReplaceTitle => 'Replace the saved parking?';

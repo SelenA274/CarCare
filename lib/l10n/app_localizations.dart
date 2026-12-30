@@ -4338,6 +4338,18 @@ abstract class AppLocalizations {
   /// **'מועד התזכורת כבר עבר. אפשר לבחור תזכורת קצרה יותר או ללא.'**
   String get parkingReminderPassed;
 
+  /// The pencil on FMC-SCR-01: opens the note, end time and reminder (FMC-FR-05 to FR-07).
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת פרטי החניה'**
+  String get parkingEditDetails;
+
+  /// Label of the time the parking reminder is shown, on FMC-SCR-01.
+  ///
+  /// In he, this message translates to:
+  /// **'תזכורת'**
+  String get parkingReminderTime;
+
   /// Saves the note, end time and reminder.
   ///
   /// In he, this message translates to:
@@ -4391,6 +4403,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מצאתי'**
   String get parkingFound;
+
+  /// Confirmation before Found removes the parking (FMC-FR-12).
+  ///
+  /// In he, this message translates to:
+  /// **'מצאת את הרכב?'**
+  String get parkingFoundTitle;
+
+  /// Confirmation text before Found.
+  ///
+  /// In he, this message translates to:
+  /// **'החניה השמורה והתזכורת שלה יימחקו.'**
+  String get parkingFoundBody;
 
   /// Found failed (FMC-FR-11). reason: the data error message.
   ///

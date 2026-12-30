@@ -3171,6 +3171,14 @@
   "@parkingReminderPassed": {
     "description": "A newly chosen reminder already due."
   },
+  "parkingEditDetails": "עריכת פרטי החניה",
+  "@parkingEditDetails": {
+    "description": "The pencil on FMC-SCR-01: opens the note, end time and reminder (FMC-FR-05 to FR-07)."
+  },
+  "parkingReminderTime": "תזכורת",
+  "@parkingReminderTime": {
+    "description": "Label of the time the parking reminder is shown, on FMC-SCR-01."
+  },
   "parkingSaveChanges": "שמירת השינויים",
   "@parkingSaveChanges": {
     "description": "Saves the note, end time and reminder."
@@ -3211,6 +3219,14 @@
   "parkingFound": "מצאתי",
   "@parkingFound": {
     "description": "Removes the parking and its reminder (FMC-FR-12)."
+  },
+  "parkingFoundTitle": "מצאת את הרכב?",
+  "@parkingFoundTitle": {
+    "description": "Confirmation before Found removes the parking (FMC-FR-12)."
+  },
+  "parkingFoundBody": "החניה השמורה והתזכורת שלה יימחקו.",
+  "@parkingFoundBody": {
+    "description": "Confirmation text before Found."
   },
   "parkingFoundFailed": "החניה לא הוסרה. {reason}",
   "@parkingFoundFailed": {

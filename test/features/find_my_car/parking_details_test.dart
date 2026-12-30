@@ -1,7 +1,7 @@
 // FMC-SCR-01 "Where I parked". Traceability: FMC-FR-03, FR-05 to FR-13,
 // FMC-AC-05, 08 to 12, 14 to 20, FMC §8.3 to §8.5.
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:car_care/app/theme.dart';
 import 'package:car_care/features/find_my_car/application/parking_controller.dart';
@@ -17,6 +17,7 @@ import 'package:car_care/shared/links/link_opener.dart';
 import 'package:car_care/shared/location/device_location.dart';
 import 'package:car_care/shared/location/geo_point.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -184,6 +185,16 @@ void main() {
 
   Future<void> tapKey(WidgetTester tester, String key) =>
       tap(tester, _key(key));
+
+  /// The pencil: the sheet with the note, end time and reminder.
+  Future<void> openEdit(WidgetTester tester) async {
+    expect(_key('parking.form'), findsNothing);
+    await tapKey(tester, 'parking.edit');
+    expect(_key('parking.form'), findsOneWidget);
+  }
+
+  String endTimeText(WidgetTester tester) =>
+      tester.widget<Text>(_key('parking.endTimeValue')).data!;
 
   bool enabled(WidgetTester tester, String key) {
     final widget = tester.widget(_key(key));
@@ -364,7 +375,8 @@ void main() {
               matching: find.byType(Text),
             ),
           )
-          .data!;
+          .textSpan!
+          .toPlainText();
       expect(text, contains('2.4'));
       expect(text, contains('km'));
     });
@@ -505,13 +517,15 @@ void main() {
       );
       expect(_key('parking.summaryNote'), findsOneWidget);
       expect(_key('parking.summaryTimeLeft'), findsOneWidget);
+      // Shown as a running clock, read in words.
+      const left = Duration(minutes: 45);
+      final time = tester.widget<Text>(
+        find.text(l10n.parkingTimeLeft(l10n.parkingCountdown(left))),
+      );
+      expect(time.textSpan!.toPlainText(), contains('45:00'));
       expect(
-        find.textContaining(
-          l10n.parkingTimeLeft(
-            l10n.parkingDuration(const Duration(minutes: 45)),
-          ),
-        ),
-        findsOneWidget,
+        time.semanticsLabel,
+        l10n.parkingTimeLeft(l10n.parkingDuration(left)),
       );
     });
 
@@ -522,6 +536,7 @@ void main() {
       final l10n = await pumpDetails(tester);
       expect(_key('parking.summaryEnded'), findsOneWidget);
       expect(find.text(l10n.parkingTimeEnded), findsOneWidget);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), 'B15');
       await tester.pump();
       await tapKey(tester, 'parking.saveChanges');
@@ -536,6 +551,7 @@ void main() {
     ) async {
       seed();
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       expect(enabled(tester, 'parking.saveChanges'), isFalse, reason: 'clean');
       await tester.enterText(_key('parking.editNote'), '  Level -3  ');
       await tester.pump();
@@ -544,6 +560,9 @@ void main() {
       expect(repo.updateCalls, 1);
       expect(repo.server['u1']!.note, 'Level -3');
       expect(find.text(l10n.parkingChangesSaved), findsOneWidget);
+      expect(_key('parking.form'), findsNothing, reason: 'closed once saved');
+      await openEdit(tester);
+      expect(noteText(tester).trim(), 'Level -3');
       expect(enabled(tester, 'parking.saveChanges'), isFalse);
     });
 
@@ -552,6 +571,7 @@ void main() {
     ) async {
       seed();
       await pumpDetails(tester);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), 'ב' * 101);
       await tester.pump();
       expect(noteText(tester), 'ב' * 100);
@@ -569,6 +589,7 @@ void main() {
     testWidgets('a note-only spot keeps a note: required', (tester) async {
       seed(withLocation: false, note: 'Gate 3');
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), '');
       await tester.pump();
       await tapKey(tester, 'parking.saveChanges');
@@ -581,6 +602,7 @@ void main() {
     ) async {
       seed();
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), 'B20');
       await tester.pump();
       repo.failNext = DataFailure.network;
@@ -601,6 +623,7 @@ void main() {
     ) async {
       final spot = seed();
       await pumpDetails(tester);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), 'Mine');
       await tester.pump();
       repo.server['u1'] = spot.copyWith(note: 'Theirs');
@@ -615,6 +638,7 @@ void main() {
     ) async {
       seed();
       await pumpDetails(tester);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), 'For the old spot');
       await tester.pump();
       seed(note: 'New spot');
@@ -628,6 +652,7 @@ void main() {
     ) async {
       final spot = seed();
       await pumpDetails(tester);
+      await openEdit(tester);
       repo.server['u1'] = spot.copyWith(note: 'Theirs');
       repo.emit('u1');
       await tester.pumpAndSettle();
@@ -639,6 +664,7 @@ void main() {
       notifier.current = NotificationPermission.notRequested;
       seed();
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       expect(_key('parking.reminder.15'), findsNothing, reason: 'no end time');
       await tapKey(tester, 'parking.setEndTime');
       final material = MaterialLocalizations.of(
@@ -664,6 +690,7 @@ void main() {
     testWidgets('FMC-AC-19: options already due are disabled', (tester) async {
       seed(endTime: now.add(const Duration(minutes: 12)));
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       expect(enabled(tester, 'parking.reminder.5'), isTrue);
       expect(enabled(tester, 'parking.reminder.10'), isTrue);
       expect(enabled(tester, 'parking.reminder.15'), isFalse);
@@ -685,6 +712,7 @@ void main() {
       notifier.current = NotificationPermission.denied;
       seed(endTime: now.add(const Duration(hours: 1)));
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       await tapKey(tester, 'parking.reminder.30');
       await tapKey(tester, 'parking.saveChanges');
       expect(repo.server['u1']!.reminderMinutes, 30);
@@ -695,8 +723,9 @@ void main() {
     testWidgets('removing the end time removes the reminder', (tester) async {
       seed(endTime: now.add(const Duration(hours: 1)), reminderMinutes: 15);
       final l10n = await pumpDetails(tester);
+      await openEdit(tester);
       await tapKey(tester, 'parking.removeEndTime');
-      expect(find.text(l10n.parkingEndTimeNone), findsOneWidget);
+      expect(endTimeText(tester), l10n.parkingEndTimeNone);
       expect(_key('parking.reminder.15'), findsNothing);
       await tapKey(tester, 'parking.saveChanges');
       expect(repo.server['u1']!.endTime, isNull);
@@ -706,6 +735,7 @@ void main() {
     testWidgets('while saving: everything waits, saved once', (tester) async {
       seed();
       await pumpDetails(tester);
+      await openEdit(tester);
       await tester.enterText(_key('parking.editNote'), 'B30');
       await tester.pump();
       repo.hold = Completer();
@@ -726,17 +756,276 @@ void main() {
     });
   });
 
+  group('the editing sheet', () {
+    testWidgets('closed until the pencil is tapped', (tester) async {
+      seed();
+      final l10n = await pumpDetails(tester);
+      expect(_key('parking.editNote'), findsNothing);
+      expect(find.byTooltip(l10n.parkingEditDetails), findsOneWidget);
+      await openEdit(tester);
+      expect(_key('parking.editNote'), findsOneWidget);
+      expect(_key('parking.setEndTime'), findsOneWidget);
+    });
+
+    testWidgets('closing it by mistake keeps what was typed', (tester) async {
+      seed();
+      await pumpDetails(tester);
+      await openEdit(tester);
+      await tester.enterText(_key('parking.editNote'), 'Half a no');
+      await tester.pump();
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(_key('parking.form'), findsNothing);
+      expect(repo.updateCalls, 0);
+      await openEdit(tester);
+      expect(noteText(tester), 'Half a no');
+      expect(enabled(tester, 'parking.saveChanges'), isTrue);
+    });
+
+    testWidgets('closed while saving: only the sheet closes, and a failure '
+        'is still said', (tester) async {
+      seed();
+      final l10n = await pumpDetails(tester);
+      await openEdit(tester);
+      await tester.enterText(_key('parking.editNote'), 'B40');
+      await tester.pump();
+      repo
+        ..hold = Completer()
+        ..failNext = DataFailure.network;
+      await tester.ensureVisible(_key('parking.saveChanges'));
+      await tester.tap(_key('parking.saveChanges'));
+      await tester.pump();
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pump(); // the closing animation starts
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(_key('parking.form'), findsNothing);
+      repo.hold!.complete();
+      repo.hold = null;
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.parkingChangesFailed(l10n.dataErrorNetwork)),
+        findsOneWidget,
+      );
+      expect(find.byType(ParkingDetailsScreen), findsOneWidget);
+      await openEdit(tester);
+      expect(noteText(tester), 'B40', reason: 'kept');
+    });
+
+    testWidgets('found on another device while it is open: says so', (
+      tester,
+    ) async {
+      seed();
+      final l10n = await pumpDetails(tester);
+      await openEdit(tester);
+      repo.server['u1'] = null;
+      repo.emit('u1');
+      await tester.pumpAndSettle();
+      expect(_key('parking.form'), findsNothing);
+      expect(find.text(l10n.parkingGone), findsNWidgets(2));
+    });
+  });
+
+  group('the layout', () {
+    testWidgets('the map takes 45 to 50% of the space, and everything fits '
+        'without scrolling on a usual phone', (tester) async {
+      seed(endTime: now.add(const Duration(hours: 1)), reminderMinutes: 15);
+      final l10n = await pumpDetails(tester);
+      final body = tester.getSize(_key('parking.details')).height;
+      final map = tester.getSize(find.byType(FlutterMap)).height;
+      expect(map / body, inInclusiveRange(0.45, 0.5));
+      final scroll = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: _key('parking.details'),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(scroll.position.maxScrollExtent, 0);
+      // The end time, and the reminder as a time.
+      for (final (key, time) in [
+        ('parking.factEnd', DateTime(2026, 12, 29, 18, 30)),
+        ('parking.factReminder', DateTime(2026, 12, 29, 18, 15)),
+      ]) {
+        expect(
+          find.descendant(
+            of: _key(key),
+            matching: find.text(l10n.parkingDateTime(time, now)),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('no end time: no countdown; "not set" and no reminder', (
+      tester,
+    ) async {
+      seed();
+      final l10n = await pumpDetails(tester);
+      expect(_key('parking.summaryTimeLeft'), findsNothing);
+      expect(_key('parking.summaryEnded'), findsNothing);
+      expect(find.text(l10n.parkingEndTimeNone), findsOneWidget);
+      expect(find.text(l10n.parkingReminderNone), findsOneWidget);
+    });
+  });
+
+  group('messages cover neither the parking nor the buttons', () {
+    void expectClear(WidgetTester tester) {
+      final bar = tester.getRect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byType(Material),
+        ),
+      );
+      final statusBar =
+          tester.view.viewPadding.top / tester.view.devicePixelRatio;
+      expect(bar.top, greaterThanOrEqualTo(statusBar));
+      expect(bar.overlaps(tester.getRect(find.byType(BackButton))), isFalse);
+      // The page scrolls, and is clipped, inside this area.
+      final page = tester.getRect(_key('parking.details'));
+      expect(bar.overlaps(page), isFalse);
+      for (final key in [
+        'parking.markerCar',
+        'parking.markerYou',
+        'parking.legend',
+        'parking.summary',
+        'parking.navigate',
+        'parking.found',
+        'parking.parkedElsewhere',
+      ]) {
+        if (_key(key).evaluate().isEmpty) continue;
+        final visible = tester.getRect(_key(key)).intersect(page);
+        if (visible.isEmpty) continue; // scrolled away
+        expect(bar.overlaps(visible), isFalse, reason: key);
+      }
+    }
+
+    for (final locale in [hebrew, english]) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        testWidgets('the pill: ${locale.languageCode} ${mode.name}', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          seed();
+          final l10n = await pumpDetails(tester, locale: locale, mode: mode);
+          await openEdit(tester);
+          await tester.enterText(_key('parking.editNote'), 'B61');
+          await tester.pumpAndSettle();
+          await tapKey(tester, 'parking.saveChanges');
+          final pill = tester.getRect(_key('parking.changesSaved'));
+          final icon = tester.getCenter(find.byIcon(Icons.check_circle));
+          final text = tester.getCenter(find.text(l10n.parkingChangesSaved));
+          if (locale == hebrew) {
+            expect(pill.right, PhoneSizes.standard.width - 16);
+            expect(icon.dx, greaterThan(text.dx));
+          } else {
+            expect(pill.left, 16);
+            expect(icon.dx, lessThan(text.dx));
+          }
+          final node = tester.getSemantics(find.text(l10n.parkingChangesSaved));
+          expect(node.label, l10n.parkingChangesSaved);
+          expect(node.flagsCollection.isLiveRegion, isTrue);
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          handle.dispose();
+        });
+      }
+    }
+
+    for (final (locale, scale) in [
+      (hebrew, 1.0),
+      (english, 1.0),
+      (hebrew, 2.0),
+      (english, 2.0),
+    ]) {
+      testWidgets('a long message makes room for itself, then gives it back '
+          '(${locale.languageCode}, text x$scale)', (tester) async {
+        tester.view.viewPadding = const FakeViewPadding(top: 90, bottom: 72);
+        tester.view.padding = const FakeViewPadding(top: 90, bottom: 72);
+        seed();
+        final l10n = await pumpDetails(
+          tester,
+          locale: locale,
+          textScale: scale,
+        );
+        final before = tester.getRect(_key('parking.details'));
+        await openEdit(tester);
+        await tester.enterText(_key('parking.editNote'), 'B50');
+        await tester.pump();
+        repo
+          ..hold = Completer()
+          ..failNext = DataFailure.network;
+        await tester.ensureVisible(_key('parking.saveChanges'));
+        await tester.tap(_key('parking.saveChanges'));
+        await tester.pump();
+        Navigator.of(tester.element(_key('parking.form'))).pop();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        repo.hold!.complete();
+        repo.hold = null;
+        await tester.pumpAndSettle();
+        expect(
+          find.text(l10n.parkingChangesFailed(l10n.dataErrorNetwork)),
+          findsOneWidget,
+        );
+        expectClear(tester);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.getRect(_key('parking.details')), before);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('"Parking saved", also for a note-only spot', (tester) async {
+      seed(withLocation: false);
+      final l10n = await pumpDetails(tester, justSaved: true);
+      expect(find.text(l10n.parkingSaved), findsOneWidget);
+      expectClear(tester);
+    });
+  });
+
   group('Found (FMC-FR-12)', () {
+    testWidgets('asks first; cancelling keeps the spot and the screen', (
+      tester,
+    ) async {
+      final spot = seed();
+      final l10n = await pumpDetails(tester);
+      await tapKey(tester, 'parking.found');
+      expect(find.text(l10n.parkingFoundTitle), findsOneWidget);
+      expect(find.text(l10n.parkingFoundBody), findsOneWidget);
+      await tapKey(tester, 'parking.foundCancel');
+      expect(repo.deleteCalls, 0);
+      expect(repo.server['u1'], spot);
+      expect(find.byType(ParkingDetailsScreen), findsOneWidget);
+    });
+
+    testWidgets('a spot saved elsewhere while it asks is kept', (tester) async {
+      seed();
+      await pumpDetails(tester);
+      await tapKey(tester, 'parking.found');
+      seed(note: 'New spot');
+      repo.emit('u1');
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'parking.foundConfirm');
+      expect(repo.deleteCalls, 0);
+      expect(find.text('New spot'), findsOneWidget);
+    });
+
     testWidgets('FMC-AC-12: removed with its reminder; back to Home', (
       tester,
     ) async {
       notifier.current = NotificationPermission.granted;
       seed(endTime: now.add(const Duration(hours: 1)));
       await pumpDetails(tester);
+      await openEdit(tester);
       await tapKey(tester, 'parking.reminder.15');
       await tapKey(tester, 'parking.saveChanges');
       expect(notifier.scheduled.keys, contains(ParkingNotification.id));
+      // At once: "Changes saved" does not cover the button.
+      expect(_key('parking.changesSaved'), findsOneWidget);
       await tapKey(tester, 'parking.found');
+      await tapKey(tester, 'parking.foundConfirm');
       expect(repo.deleteCalls, 1);
       expect(repo.server['u1'], isNull);
       expect(notifier.cancelled, contains(ParkingNotification.id));
@@ -749,6 +1038,7 @@ void main() {
       final l10n = await pumpDetails(tester);
       repo.failNext = DataFailure.network;
       await tapKey(tester, 'parking.found');
+      await tapKey(tester, 'parking.foundConfirm');
       expect(
         find.text(l10n.parkingFoundFailed(l10n.dataErrorNetwork)),
         findsOneWidget,
@@ -764,9 +1054,13 @@ void main() {
       await tester.ensureVisible(_key('parking.found'));
       await tester.pumpAndSettle();
       await tester.tap(_key('parking.found'));
-      await tester.pump();
       await tester.tap(_key('parking.found'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget, reason: 'asked once');
+      await tester.tap(_key('parking.foundConfirm'));
       await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(enabled(tester, 'parking.found'), isFalse);
       repo.hold!.complete();
       repo.hold = null;
       await tester.pumpAndSettle();
@@ -803,8 +1097,9 @@ void main() {
       expect(next.endTime, isNull);
       expect(find.text(l10n.parkingSaved), findsOneWidget);
       // The form shows the new spot.
+      await openEdit(tester);
       expect(noteText(tester), isEmpty);
-      expect(find.text(l10n.parkingEndTimeNone), findsOneWidget);
+      expect(endTimeText(tester), l10n.parkingEndTimeNone);
     });
 
     testWidgets('replaced here: the distance is from where the user is now, '
@@ -876,6 +1171,10 @@ void main() {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await openEdit(tester);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
           handle.dispose();
         });
       }
@@ -893,21 +1192,34 @@ void main() {
           textScale: 2,
         );
         expect(tester.takeException(), isNull);
-        for (final key in [
+        Future<void> check(List<String> keys) async {
+          for (final key in keys) {
+            await tester.ensureVisible(_key(key));
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull, reason: key);
+          }
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
+
+        await check([
           'parking.distance',
           'parking.navigate',
-          'parking.reminder.5',
-          'parking.saveChanges',
           'parking.found',
           'parking.parkedElsewhere',
-        ]) {
+        ]);
+        await openEdit(tester);
+        for (final key in ['parking.reminder.5', 'parking.saveChanges']) {
           await tester.ensureVisible(_key(key));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: key);
         }
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        // Tall enough for the whole sheet: a control half scrolled away
+        // would be measured by its visible part only.
+        tester.view.physicalSize = const Size(320, 1800) * 3;
+        await tester.pumpAndSettle();
+        await check(['parking.reminder.5', 'parking.saveChanges']);
         handle.dispose();
       });
     }
@@ -931,6 +1243,8 @@ void main() {
         final distance = l10n.parkingDistance(
           l10n.parkingDistanceText(near.distanceTo(car)),
         );
+        expect(tester.getSemantics(find.text(distance)).label, distance);
+        await openEdit(tester);
         final field = tester.getSemantics(_key('parking.editNote'));
         expect(field.flagsCollection.isTextField, isTrue);
         expect(field.flagsCollection.isHeader, isFalse);
@@ -949,12 +1263,82 @@ void main() {
         );
         expect(header.flagsCollection.isHeader, isTrue);
         expect(header.label, l10n.parkingDetailsSection);
-        expect(tester.getSemantics(find.text(distance)).label, distance);
         expect(
           tester.getSemantics(_key('parking.endTimeValue')).label,
           startsWith(l10n.parkingEndTimeLabel),
         );
         handle.dispose();
+      });
+    }
+  });
+
+  group('where the success pill is', () {
+    // The app's own fonts, so positions are measured as the user sees them. They
+    // stay loaded, and the contrast checks misread their thin letters: keep this
+    // group last.
+    setUpAll(() async {
+      for (final family in ['Heebo', 'Inter']) {
+        final loader = FontLoader(family);
+        for (final weight in ['Regular', 'Medium', 'SemiBold']) {
+          final file =
+              'assets/fonts/${family.toLowerCase()}/$family-$weight.ttf';
+          loader.addFont(
+            Future.value(ByteData.sublistView(File(file).readAsBytesSync())),
+          );
+        }
+        await loader.load();
+      }
+    });
+
+    for (final (name, size, scale) in [
+      ('usual phone', PhoneSizes.standard, 1.0),
+      ('small phone', PhoneSizes.small, 1.0),
+      ('small phone, text x2', PhoneSizes.small, 2.0),
+    ]) {
+      testWidgets('"Changes saved" ($name): a pill under the title that '
+          'moves nothing and leaves after 2 s', (tester) async {
+        tester.view.viewPadding = const FakeViewPadding(top: 90, bottom: 72);
+        tester.view.padding = const FakeViewPadding(top: 90, bottom: 72);
+        seed(endTime: now.add(const Duration(hours: 1)), reminderMinutes: 15);
+        final l10n = await pumpDetails(tester, size: size, textScale: scale);
+        await openEdit(tester);
+        await tester.enterText(_key('parking.editNote'), 'B60');
+        await tester.pumpAndSettle();
+        await tapKey(tester, 'parking.saveChanges');
+        final pill = _key('parking.changesSaved');
+        expect(find.text(l10n.parkingChangesSaved), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+
+        final rect = tester.getRect(pill);
+        final title = tester.getRect(find.text(l10n.parkingDetailsTitle));
+        // Under the title's text (its line box has space below the letters).
+        expect(rect.top, greaterThan(title.bottom - 6));
+        expect(rect.width, lessThan(size.width * 0.75));
+        for (final key in [
+          'parking.navigate',
+          'parking.found',
+          'parking.parkedElsewhere',
+          if (size == PhoneSizes.standard) ...[
+            'parking.markerCar',
+            'parking.markerYou',
+            'parking.legend',
+            'parking.summary',
+          ],
+        ]) {
+          final other = tester.getRect(_key(key));
+          expect(rect.overlaps(other), isFalse, reason: key);
+        }
+
+        Rect page() => tester.getRect(_key('parking.details'));
+        Rect map() => tester.getRect(find.byType(FlutterMap));
+        final during = (page(), map());
+        await tester.pump(const Duration(milliseconds: 1200));
+        expect(pill, findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pumpAndSettle();
+        expect(pill, findsNothing);
+        expect((page(), map()), during, reason: 'no layout shift');
+        expect(tester.takeException(), isNull);
       });
     }
   });

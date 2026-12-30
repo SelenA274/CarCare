@@ -6,11 +6,15 @@ import 'dart:async';
 import 'package:car_care/app/theme.dart';
 import 'package:car_care/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:car_care/features/find_my_car/application/parking_controller.dart';
+import 'package:car_care/features/find_my_car/application/parking_notifications.dart';
+import 'package:car_care/features/find_my_car/domain/parking_notification.dart';
 import 'package:car_care/features/find_my_car/domain/parking_spot.dart';
+import 'package:car_care/features/find_my_car/presentation/parking_details_screen.dart';
 import 'package:car_care/features/vehicles/application/garage_controller.dart';
 import 'package:car_care/features/vehicles/domain/vehicle.dart';
 import 'package:car_care/l10n/app_localizations.dart';
 import 'package:car_care/shared/data/data_failure.dart';
+import 'package:car_care/shared/links/link_opener.dart';
 import 'package:car_care/shared/location/device_location.dart';
 import 'package:car_care/shared/location/geo_point.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +23,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_garage_finder.dart';
+import '../../helpers/fake_notifier.dart';
 import '../../helpers/fake_parking.dart';
 import '../../helpers/fake_vehicle_repository.dart';
 import '../../helpers/pump_app.dart';
@@ -33,11 +38,15 @@ void main() {
   late FakeParkingRepository repo;
   late FakeDeviceLocation location;
   late ParkingController parking;
+  late FakeLinkOpener links;
+  late FakeReminderNotifier notifier;
   late List<bool> opened;
 
   setUp(() {
     repo = FakeParkingRepository();
     location = FakeDeviceLocation(here: here);
+    links = FakeLinkOpener();
+    notifier = FakeReminderNotifier();
     opened = [];
   });
 
@@ -84,6 +93,10 @@ void main() {
       ownerId: 'u1',
       repository: repo,
       location: location,
+      notifications: ParkingNotifications(
+        notifier: notifier,
+        markers: FakeParkingReminderMarkers(),
+      )..updateTexts(FakeParkingNotificationTexts()),
       locationTimeout: const Duration(milliseconds: 50),
     )..start();
     addTearDown(() {
@@ -107,7 +120,10 @@ void main() {
         ],
         home: DashboardScreen(
           garage: garage,
-          services: fakeGarageServices(vehicles: vehicleRepo),
+          services: fakeGarageServices(
+            vehicles: vehicleRepo,
+            garageFinder: fakeGarageFinder(links: links),
+          ),
           onAddVehicle: () {},
           onOpenGarage: () {},
           parking: withParking ? parking : null,
@@ -422,22 +438,32 @@ void main() {
       final l10n = await pumpHome(tester, locale: english);
       expect(_key('parking.parkedHere'), findsNothing);
       expect(find.text('Level -2, B14'), findsOneWidget);
-      expect(
-        find.textContaining(l10n.parkingTimeLeft('1 h 30 min')),
-        findsOneWidget,
+      final time = tester.widget<Text>(
+        find.descendant(
+          of: _key('parking.cardTimeLeft'),
+          matching: find.textContaining('left'),
+        ),
       );
+      expect(
+        time.textSpan!.toPlainText(),
+        matches(RegExp(r'1:(30:00|29:5\d)')),
+      );
+      expect(time.semanticsLabel, l10n.parkingTimeLeft('1 h 30 min'));
       expect(find.textContaining('Until'), findsOneWidget);
     });
 
     testWidgets('minutes only under an hour, in Hebrew', (tester) async {
       seed(endTime: DateTime.now().add(const Duration(minutes: 25)));
       final l10n = await pumpHome(tester);
-      expect(
-        find.textContaining(
-          l10n.parkingTimeLeft(l10n.parkingDurationMinutes(25)),
+      final time = tester.widget<Text>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              w.semanticsLabel ==
+                  l10n.parkingTimeLeft(l10n.parkingDurationMinutes(25)),
         ),
-        findsOneWidget,
       );
+      expect(time.textSpan!.toPlainText(), matches(RegExp(r'2(5:00|4:5\d)')));
     });
 
     testWidgets('no end time: no time line', (tester) async {
@@ -491,6 +517,120 @@ void main() {
       await tester.pumpAndSettle();
       expect(_key('parking.card'), findsNothing);
       expect(_key('parking.parkedHere'), findsOneWidget);
+    });
+  });
+
+  group('the actions of the card', () {
+    testWidgets('"Navigate" opens walking directions, not SCR-01', (
+      tester,
+    ) async {
+      seed();
+      await pumpHome(tester);
+      await tap(tester, 'parking.cardNavigate');
+      expect(links.web, [ParkingDetailsScreen.walkingRoute(here)]);
+      expect(opened, isEmpty);
+      expect(_key('parking.cardError'), findsNothing);
+    });
+
+    testWidgets('directions that do not open: a message', (tester) async {
+      seed();
+      final l10n = await pumpHome(tester);
+      links.result = LinkResult.offline;
+      await tap(tester, 'parking.cardNavigate');
+      expect(find.text(l10n.parkingNavigateOffline), findsOneWidget);
+      links.result = LinkResult.opened;
+      await tap(tester, 'parking.cardNavigate');
+      expect(_key('parking.cardError'), findsNothing);
+    });
+
+    testWidgets('a note-only spot has nowhere to navigate to', (tester) async {
+      seed(withLocation: false);
+      await pumpHome(tester);
+      expect(_key('parking.cardNavigate'), findsNothing);
+      expect(_key('parking.cardFound'), findsOneWidget);
+    });
+
+    testWidgets('"Found" removes the spot and its reminder; the button '
+        'returns', (tester) async {
+      seed();
+      await pumpHome(tester);
+      await tap(tester, 'parking.cardFound');
+      await tap(tester, 'parking.foundConfirm');
+      expect(repo.deleteCalls, 1);
+      expect(repo.server['u1'], isNull);
+      expect(notifier.cancelled, contains(ParkingNotification.id));
+      expect(_key('parking.card'), findsNothing);
+      expect(_key('parking.parkedHere'), findsOneWidget);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('"Found" asks first; cancelling or closing the question '
+        'keeps the spot', (tester) async {
+      final spot = seed();
+      final l10n = await pumpHome(tester);
+      await tap(tester, 'parking.cardFound');
+      expect(find.text(l10n.parkingFoundTitle), findsOneWidget);
+      expect(find.text(l10n.parkingFoundBody), findsOneWidget);
+      await tap(tester, 'parking.foundCancel');
+      await tap(tester, 'parking.cardFound');
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(repo.deleteCalls, 0);
+      expect(repo.server['u1'], spot);
+      expect(_key('parking.card'), findsOneWidget);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('a spot saved elsewhere while "Found" asks is kept', (
+      tester,
+    ) async {
+      seed();
+      await pumpHome(tester);
+      await tap(tester, 'parking.cardFound');
+      seed(note: 'New spot');
+      repo.emit('u1');
+      await tester.pumpAndSettle();
+      await tap(tester, 'parking.foundConfirm');
+      expect(repo.deleteCalls, 0);
+      expect(find.text('New spot'), findsOneWidget);
+    });
+
+    testWidgets('"Found" offline: the card stays, with a message that a new '
+        'spot does not keep', (tester) async {
+      seed();
+      final l10n = await pumpHome(tester);
+      repo.failNext = DataFailure.network;
+      await tap(tester, 'parking.cardFound');
+      await tap(tester, 'parking.foundConfirm');
+      expect(
+        find.text(l10n.parkingFoundFailed(l10n.dataErrorNetwork)),
+        findsOneWidget,
+      );
+      expect(repo.server['u1'], isNotNull);
+      expect(_key('parking.card'), findsOneWidget);
+      seed(note: 'Elsewhere');
+      repo.emit('u1');
+      await tester.pumpAndSettle();
+      expect(_key('parking.cardError'), findsNothing);
+    });
+
+    testWidgets('a double tap on "Found" removes once; both wait', (
+      tester,
+    ) async {
+      seed();
+      await pumpHome(tester);
+      repo.hold = Completer<void>();
+      await tester.tap(_key('parking.cardFound'));
+      await tester.tap(_key('parking.cardFound'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget, reason: 'asked once');
+      await tap(tester, 'parking.foundConfirm');
+      expect(enabled(tester, 'parking.cardFound'), isFalse);
+      expect(enabled(tester, 'parking.cardNavigate'), isFalse);
+      repo.hold!.complete();
+      await tester.pumpAndSettle();
+      expect(repo.deleteCalls, 1);
     });
   });
 

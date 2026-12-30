@@ -2472,6 +2472,12 @@ class AppLocalizationsHe extends AppLocalizations {
       'מועד התזכורת כבר עבר. אפשר לבחור תזכורת קצרה יותר או ללא.';
 
   @override
+  String get parkingEditDetails => 'עריכת פרטי החניה';
+
+  @override
+  String get parkingReminderTime => 'תזכורת';
+
+  @override
   String get parkingSaveChanges => 'שמירת השינויים';
 
   @override
@@ -2501,6 +2507,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get parkingFound => 'מצאתי';
+
+  @override
+  String get parkingFoundTitle => 'מצאת את הרכב?';
+
+  @override
+  String get parkingFoundBody => 'החניה השמורה והתזכורת שלה יימחקו.';
 
   @override
   String parkingFoundFailed(String reason) {

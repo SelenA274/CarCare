@@ -292,6 +292,8 @@ void main() {
     expect(_key('parking.markerYou'), findsOneWidget);
     expect(_key('parking.distance'), findsOneWidget);
 
+    // The pencil opens the note, end time and reminder.
+    await tapAndSettle(tester, _key('parking.edit'));
     // FMC-AC-08: the 101st character is not accepted.
     await tester.enterText(_key('parking.editNote'), 'B' * 101);
     await settle(tester);
@@ -320,10 +322,11 @@ void main() {
       notifier.scheduled[ParkingNotification.id]!.payload,
       ParkingNotification.payload(uid),
     );
-    await tester.ensureVisible(_key('parking.reminder.15'));
-    await settle(tester);
+    // The sheet closed once the server confirmed.
+    await waitFor(tester, () => _key('parking.form').evaluate().isEmpty);
+    await tapAndSettle(tester, _key('parking.edit'));
     await screenshot(tester, 'fmc_3_details_edit');
-    await tester.ensureVisible(_key('parking.summary'));
+    Navigator.of(tester.element(_key('parking.form'))).pop();
     await settle(tester);
     await screenshot(tester, 'fmc_4_details_summary');
 
@@ -345,6 +348,7 @@ void main() {
     // FMC-AC-19: Found removes it and its reminder; the button returns.
     await tapAndSettle(tester, _key('parking.card'));
     await tapAndSettle(tester, _key('parking.found'));
+    await tapAndSettle(tester, _key('parking.foundConfirm'));
     await waitFor(
       tester,
       () => _key('parking.parkedHere').evaluate().isNotEmpty,

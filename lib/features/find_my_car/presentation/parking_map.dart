@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -11,9 +13,16 @@ import '../../../shared/widgets/message_banner.dart';
 /// credit always visible (FMC §9.2), the car, and the user when their
 /// location is known. Never shows a location that was not read.
 class ParkingMap extends StatefulWidget {
-  const ParkingMap({super.key, required this.car, this.you, this.tileProvider});
+  const ParkingMap({
+    super.key,
+    required this.car,
+    required this.height,
+    this.you,
+    this.tileProvider,
+  });
 
   final GeoPoint car;
+  final double height;
 
   /// The user's location; `null` when it is not known.
   final GeoPoint? you;
@@ -86,7 +95,7 @@ class _ParkingMapState extends State<ParkingMap> {
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(AppRadii.card)),
         child: SizedBox(
-          height: 260,
+          height: widget.height,
           child: FlutterMap(
             mapController: _controller,
             options: MapOptions(
@@ -109,24 +118,24 @@ class _ParkingMapState extends State<ParkingMap> {
                     Marker(
                       key: const Key('parking.markerYou'),
                       point: _latLng(you),
-                      width: 28,
-                      height: 28,
+                      width: 48,
+                      height: 48,
                       child: Semantics(
                         container: true,
                         label: l10n.parkingMarkerYou,
-                        child: const _YouDot(border: 3),
+                        child: const _YouDot(size: 24, halo: true),
                       ),
                     ),
                   Marker(
                     key: const Key('parking.markerCar'),
                     point: _latLng(widget.car),
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 56,
                     alignment: Alignment.topCenter,
                     child: Semantics(
                       container: true,
                       label: l10n.parkingMarkerCar,
-                      child: const _CarPin(size: 44),
+                      child: const _CarPin(size: 48),
                     ),
                   ),
                 ],
@@ -167,37 +176,78 @@ class _ParkingMapState extends State<ParkingMap> {
   }
 }
 
-/// The user's marker: a dot with a ring of the surface colour.
+/// The user's marker: a small navy dot in a pale circle, unlike the car's in
+/// shape, size and icon, not only in colour. The colours are fixed because
+/// the map tiles are light in both themes.
 class _YouDot extends StatelessWidget {
-  const _YouDot({required this.border});
+  const _YouDot({required this.size, this.halo = false});
 
-  final double border;
+  final double size;
+  final bool halo;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
+    final dot = Container(
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        color: scheme.tertiary,
+        color: BrandColors.midnightNavy,
         shape: BoxShape.circle,
-        border: Border.all(color: scheme.surface, width: border),
+        border: Border.all(color: BrandColors.white, width: size / 7),
       ),
+    );
+    if (!halo) return dot;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: BrandColors.midnightNavy.withValues(alpha: 0.2),
+        shape: BoxShape.circle,
+      ),
+      child: Center(child: dot),
     );
   }
 }
 
-/// The car's marker: a pin in the primary colour.
+/// The car's marker: an Electric Blue badge with a car, its tip on the spot.
 class _CarPin extends StatelessWidget {
   const _CarPin({required this.size});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => Icon(
-    Icons.location_pin,
-    size: size,
-    color: Theme.of(context).colorScheme.primary,
-    shadows: const [Shadow(blurRadius: 4, color: Colors.black38)],
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size * 7 / 6,
+    child: Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        // The tip: a square on its corner, half behind the badge.
+        Positioned(
+          bottom: size / 14,
+          child: Transform.rotate(
+            angle: math.pi / 4,
+            child: SizedBox.square(
+              dimension: size / 3,
+              child: const ColoredBox(color: BrandColors.electricBlue),
+            ),
+          ),
+        ),
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: BrandColors.electricBlue,
+            shape: BoxShape.circle,
+            border: Border.all(color: BrandColors.white, width: size / 16),
+            boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black38)],
+          ),
+          child: Icon(
+            Icons.directions_car,
+            size: size * 0.58,
+            color: BrandColors.white,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -219,7 +269,7 @@ class _Legend extends StatelessWidget {
       key: key,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox.square(dimension: 20, child: Center(child: mark)),
+        SizedBox.square(dimension: 24, child: Center(child: mark)),
         const SizedBox(width: AppSpacing.xs),
         Flexible(child: Text(label, style: style)),
       ],
@@ -233,7 +283,7 @@ class _Legend extends StatelessWidget {
           if (showYou)
             entry(
               const Key('parking.legendYou'),
-              const SizedBox.square(dimension: 14, child: _YouDot(border: 2)),
+              const _YouDot(size: 16),
               l10n.parkingMarkerYou,
             ),
           entry(

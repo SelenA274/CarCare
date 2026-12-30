@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/links/link_opener.dart';
 import '../../../shared/widgets/record_widgets.dart';
 import '../../reminders/application/reminder_notifier.dart';
 import '../application/parking_notifications.dart';
@@ -17,6 +18,21 @@ extension ParkingTexts on AppLocalizations {
     return hours == 0
         ? parkingDurationMinutes(minutes)
         : parkingDurationHoursMinutes(hours, minutes % 60);
+  }
+
+  /// The time left as a running clock: "1:24:37", or "24:37" under an hour.
+  /// From a day up the seconds say nothing, so it is [parkingDuration].
+  String parkingCountdown(Duration left) {
+    final seconds = (left.inMilliseconds / 1000).ceil();
+    if (seconds >= Duration.secondsPerDay) return parkingDuration(left);
+    String two(int n) => n.toString().padLeft(2, '0');
+    final hours = seconds ~/ 3600;
+    final minutes = seconds ~/ 60 % 60;
+    return ltr(
+      hours == 0
+          ? '${two(minutes)}:${two(seconds % 60)}'
+          : '$hours:${two(minutes)}:${two(seconds % 60)}',
+    );
   }
 
   /// The end time; with the date when it is not on [now]'s day.
@@ -41,6 +57,13 @@ extension ParkingTexts on AppLocalizations {
     final km = NumberFormat('0.0', localeName).format(meters / 1000);
     return parkingKilometers(ltr(km));
   }
+
+  /// Why walking directions did not open, or `null` (FMC-FR-10).
+  String? parkingNavigateError(LinkResult result) => switch (result) {
+    LinkResult.opened => null,
+    LinkResult.offline => parkingNavigateOffline,
+    LinkResult.failed => parkingNavigateFailed,
+  };
 
   /// The message of an end time or reminder error, or `null`.
   String? parkingScheduleError(ParkingFieldError? error) => switch (error) {

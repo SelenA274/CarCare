@@ -34,7 +34,7 @@ button (GAR, FR-006) and the local notifications of Service Reminders
 | Screen | File |
 |---|---|
 | SCR-02 Home: "Parked here" button and "Car parked" card | `presentation/parking_home_entry.dart` in `dashboard_screen.dart`, below the refuel / charge buttons; the location and note sheet: `presentation/parking_location_sheet.dart`. In the app |
-| FMC-SCR-01 Where I parked | `presentation/parking_details_screen.dart` with the map in `parking_map.dart`. Opened from Home and from the parking reminder notification |
+| FMC-SCR-01 Where I parked | `presentation/parking_details_screen.dart` with the map in `parking_map.dart` and the editing sheet in `parking_edit_sheet.dart`; the countdown and the action buttons shared with Home are in `parking_widgets.dart`. Opened from Home and from the parking reminder notification |
 
 Opened from Home only ([navigation.md](../architecture/navigation.md)), and
 from the parking reminder notification.
@@ -137,11 +137,18 @@ Done so far (29/12/2026):
     saved, and a note typed in the sheet stays, also after closing and
     opening it again (FMC-AC-18). A save that reached the server late is
     announced.
-  - "Car parked" card from the server's data only: the note and the time
-    left with the end time ("1 h 30 min left · Until 17:30", the date when
-    on another day), or "Parking time has ended" with an icon; updated every
-    30 s. It stays without an active vehicle (FMC §6.4). One merged item for
-    screen readers; tapping calls `onOpenParking(justSaved: false)`.
+  - "Car parked" card from the server's data only: the note, a live
+    countdown ("1:24:37 left"; in words from a day up) with the end time
+    ("Until 17:30", the date when on another day) and a bar of the time
+    remaining since the spot was saved, or "Parking time has ended" with an
+    icon and the end time; without an end time, the time saved. It stays
+    without an active vehicle (FMC §6.4). One merged item for screen
+    readers, which get the time in words ("1 h 25 min left"); tapping calls
+    `onOpenParking(justSaved: false)`.
+  - On the card, walking directions (only with a location) and "Found", the
+    same `LinkOpener` route and `ParkingController.found()` as FMC-SCR-01.
+    "Found" asks first (`confirmParkingFound`, D12). A failure is shown on
+    the card.
   - Without the server's data: a message and "Try again", never cached data
     (FMC-FR-11).
   - Strings: `parking…` keys in Hebrew and English.
@@ -178,9 +185,15 @@ Done so far (29/12/2026):
     offline or failed shows a message.
   - Note-only spot: no map, distance, directions or location reading
     (FMC-AC-16).
-  - Details: the time saved, the note, the time left with the end time or
-    "Parking time has ended"; updated every 30 s.
-  - Editing: the note (limit as above), the end time (time and date
+  - Layout: the map takes 45% of the height below the app bar, then one
+    card with the note, the time saved, the live countdown and its bar (or
+    "Parking time has ended"), the distance, the end time and the time of
+    the reminder. Below it "Walking directions" (primary), "Found" and
+    "Parked somewhere new" (secondary). It fits a 390 x 844 phone without
+    scrolling. The car is a blue badge with a car, the user a navy dot.
+  - Editing, in a bottom sheet opened with the pencil (`ParkingEditSheet`).
+    The input is a `ParkingEditDraft` owned by the screen, so closing the
+    sheet keeps it. The sheet closes once the server confirmed. The note (limit as above), the end time (time and date
     pickers, keyboard closed first; removable), and the reminder (none, 5,
     10, 15, 30 min). 15 is preselected when an end time is first set and
     still ahead (D4); options already due are disabled with a hint
@@ -190,7 +203,14 @@ Done so far (29/12/2026):
     failure with the input kept (FMC-AC-18), or a note that the reminder
     won't be shown. A change from another device refills the form only
     when the user has not changed it, or when the spot was replaced.
-  - "Found": removes the spot and its reminder, then back (FMC-FR-12).
+  - "Found": a confirmation, then the spot and its reminder are removed and
+    the screen closes (FMC-FR-12). A spot saved on another device while the
+    question is open is not removed.
+  - "Changes saved" is a small pill under the title for 2 s
+    (`ParkingSuccessPill`), laid over the page's top edge without moving it.
+    Other messages are shown in the app bar's row next to the back button,
+    never over the map, the details or the buttons. A longer one moves the
+    page down while it is shown.
   - "Parked somewhere new": a confirmation, then the location here (or the
     location sheet with its note-only save); the current spot is kept if
     that fails (FMC-FR-13).
@@ -297,6 +317,7 @@ it (tested in the app, in the deletion flow and in the rules).
 | `test/features/find_my_car/parking_controller_test.dart` | Every location state and the 15 s limit, saving with the server as the only source, note only, invalid input, double taps, offline and rejected writes with input kept, late commits confirmed and never re-sent, replacing, editing (where the reminder goes), Found, same-device behaviour across sign-out and accounts |
 | `test/features/find_my_car/parking_home_test.dart` | Home: the button and its conditions (active, archived or no vehicle; loading), saving and its confirmation from the server, double tap, offline and late saves, the sheet (explanation, declined, location off, timeout, note required, no more than 100), the note kept after a failure, the card (note, time left, ended, without a vehicle, found elsewhere), offline viewing, and RTL/LTR, light/dark with the tap-target, label and contrast guidelines |
 | `test/features/find_my_car/parking_details_test.dart` | FMC-SCR-01: loading, offline viewing and retry, found elsewhere, the confirmation after saving; the map, both markers, the credit, metres and km; every state of the user's location (never invented, settings, return from settings, timeout); the approximate warning at 50 / 80 m and unknown; the note-only spot; walking directions (URL, offline, failed); time saved, time left, ended; editing the note (100 units, emoji not split, required without a location, offline with input kept, changes from another device, replaced elsewhere), the end time with the 15-minute default and its scheduled reminder, disabled options, permission denied, removing the end time, busy states; Found (reminder cancelled, offline, double tap); Parked somewhere new (cancel, confirm, the sheet, offline); RTL/LTR, light/dark with the tap-target, label and contrast guidelines, marker labels |
+| `test/features/find_my_car/parking_widgets_test.dart` | The countdown's format, the part of the time remaining, and the tick each second until the time has ended |
 | `test/features/find_my_car/parking_app_test.dart` | The running app: one controller per account, "Parked here" opening FMC-SCR-01 with its confirmation, the card opening it once on a double tap, Found back to Home, Find My Car only on Home, a build without it; the notification in the foreground/background and at a cold start (also before the spot loaded), repeated taps, from another page, another account's or malformed payloads, a spot already found; service reminder routing and Garage Finder unchanged; the reminder restored at sign-in, sign-out (screen closed, reminder cancelled and not scheduled again, marker kept, restored after signing in again), another account |
 | `test/features/find_my_car/parking_account_deletion_test.dart` | Account deletion: the order (spot after the vehicles, before the account), no spot or a newer spot, without the session, a running save finished then deleted, no change or reminder while it runs, wrong password, the spot or the marker failing, the account failing (session resumed), vehicles leaving the spot; in `parking_app_test.dart` the same through the settings screen |
 | `test/shared/stored_length_formatter_test.dart` | The note limit: typing and pasting at the limit, in the middle, Hebrew, emoji, skin tones, ZWJ families and flags never split, deleting, replacing a selection, spaces |
@@ -449,6 +470,7 @@ app (`userAgentPackageName`) and show the credit, following the
 | D9 | A change that failed without the server's answer counts as saved once the server's data shows it | A late commit must neither be reported as a failure forever nor be sent twice |
 | D10 | No more than 100 units can be entered in a note, counted as the rules count (UTF-16); a character (emoji, flag, ZWJ sequence) that does not fit whole is not entered, never split (revised in step 8) | FMC-AC-08; the same count as the domain and the rules |
 | D11 | When the location is read at once, "Parked here" saves without a sheet; the sheet opens only when the location can't be read | FMC §6.1: one tap, then FMC-SCR-01 |
+| D12 | "Found" asks for confirmation, on the Home card and on FMC-SCR-01 (approved 30/12/2026; FMC-FR-12 and AC-19 updated in the PRD) | With "Found" on Home, one tap by mistake would remove the parking and its reminder |
 
 ## 8. Known limitations
 

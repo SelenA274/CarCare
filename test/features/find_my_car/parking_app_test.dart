@@ -161,6 +161,7 @@ void main() {
       expect(find.text('Level -2, B14'), findsWidgets);
       // Found: back to Home and the button returns.
       await _tap(tester, _key('parking.found'));
+      await _tap(tester, _key('parking.foundConfirm'));
       expect(_detailsScreens(tester), 0);
       expect(_key('parking.parkedHere'), findsOneWidget);
     });

@@ -94,6 +94,7 @@ class DashboardScreen extends StatelessWidget {
           ParkingHomeEntry(
             parking: parking,
             hasActiveVehicle: false,
+            links: services.garageFinder.links,
             onOpenDetails: onOpenParking,
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
           ),
@@ -109,6 +110,7 @@ class DashboardScreen extends StatelessWidget {
           ParkingHomeEntry(
             parking: parking,
             hasActiveVehicle: true,
+            links: services.garageFinder.links,
             onOpenDetails: onOpenParking,
             padding: const EdgeInsets.only(top: AppSpacing.sm),
           ),

@@ -953,6 +953,8 @@
   },
   "parkingReminderPassedHint": "Reminders whose time has already passed aren't available.",
   "parkingReminderPassed": "That reminder's time has passed. Choose a shorter one or none.",
+  "parkingEditDetails": "Edit parking details",
+  "parkingReminderTime": "Reminder",
   "parkingSaveChanges": "Save changes",
   "parkingChangesSaved": "Changes saved",
   "parkingChangesFailed": "The changes weren't saved. {reason}",
@@ -965,10 +967,12 @@
   },
   "parkingReminderNotAllowed": "Notifications are off, so you won't get a reminder. The end time was saved.",
   "parkingReminderUnavailable": "Reminders aren't available on this device. The end time was saved.",
-  "parkingNavigate": "Walking directions",
+  "parkingNavigate": "Navigate to car",
   "parkingNavigateOffline": "An internet connection is needed to open directions.",
   "parkingNavigateFailed": "Google Maps couldn't be opened.",
-  "parkingFound": "Found it",
+  "parkingFound": "Found my car",
+  "parkingFoundTitle": "Found your car?",
+  "parkingFoundBody": "The saved parking and its reminder will be removed.",
   "parkingFoundFailed": "The parking wasn't removed. {reason}",
   "@parkingFoundFailed": {
     "placeholders": {
@@ -977,7 +981,7 @@
       }
     }
   },
-  "parkingParkedElsewhere": "Parked somewhere new",
+  "parkingParkedElsewhere": "New parking",
   "parkingReplaceTitle": "Replace the saved parking?",
   "parkingReplaceBody": "The current parking and its reminder will be replaced by where you are now.",
   "parkingReplaceConfirm": "Replace",
